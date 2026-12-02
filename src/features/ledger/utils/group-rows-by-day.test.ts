@@ -66,3 +66,12 @@ describe('groupRowsByDay', () => {
     expect(items.map(item => item.key)).toEqual(['day-2026-11-02', 'first', 'second']);
   });
 });
+
+describe('groupRowsByDay day net', () => {
+  it('sums income minus expense for each day', () => {
+    const income = { ...row('i', '2026-11-03T09:00:00.000Z'), kind: 'income' as const, amount: 500 };
+    const nets = groupRowsByDay([income, row('x', '2026-11-03T03:00:00.000Z'), row('y', '2026-11-02T03:00:00.000Z')])
+      .flatMap(item => (item.type === 'day' ? [item.net] : []));
+    expect(nets).toEqual([400, -100]);
+  });
+});

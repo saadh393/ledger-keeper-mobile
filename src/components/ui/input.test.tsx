@@ -102,25 +102,25 @@ describe('input rendering and typography', () => {
 });
 
 describe('input states, borders, and events', () => {
-  it('should have radius 12, surface-container fill, and no border at rest', () => {
+  it('should have radius 12, surface-container fill, and a visible border at rest', () => {
     render(<Input testID="input" />);
     const input = screen.getByTestId('input');
     expect(input.props.className).toContain('rounded-[12px]');
     expect(input.props.className).toContain('bg-surface-container');
-    expect(input.props.className).toContain('border-transparent');
-    expect(input.props.className).not.toContain('border-border-strong');
+    expect(input.props.className).toContain('border-border-strong');
+    expect(input.props.className).not.toContain('border-accent');
   });
 
-  it('should show border-strong border on focus', () => {
+  it('should show an accent border on focus', () => {
     render(<Input testID="input" />);
     const input = screen.getByTestId('input');
 
     fireEvent(input, 'focus');
-    expect(input.props.className).toContain('border-border-strong');
+    expect(input.props.className).toContain('border-accent');
 
     fireEvent(input, 'blur');
-    expect(input.props.className).not.toContain('border-border-strong');
-    expect(input.props.className).toContain('border-transparent');
+    expect(input.props.className).not.toContain('border-accent');
+    expect(input.props.className).toContain('border-border-strong');
   });
 
   it('should show clay-500 border when an error exists even when not focused', () => {

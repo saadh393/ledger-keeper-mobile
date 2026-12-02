@@ -14,6 +14,7 @@ export function CaptureAppIcon({ packageName, size = 32 }: CaptureAppIconProps) 
     queryKey: ['auto-capture', 'icon', packageName],
     queryFn: () => notificationCapture.getAppIcon(packageName),
     staleTime: Infinity,
+    networkMode: 'always',
   });
 
   return icon.data

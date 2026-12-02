@@ -15,6 +15,7 @@ import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { booksKeys } from '@/features/books/utils/query-keys';
 import { creditBalanceQueryKey } from '@/features/credits/api/credit-balance-query-key';
 import { sendReceipt } from '@/features/receipts/api/send-receipt';
+import { sendLiveVoice } from '@/features/voice/api/send-live-voice';
 import { sendVoice } from '@/features/voice/api/send-voice';
 import { deleteRecordingFile } from '@/features/voice/utils/delete-recording-file';
 import { toApiError } from '@/lib/api';
@@ -48,6 +49,8 @@ function getFileUri({ voice, receipt }: Attempt) {
 }
 
 function deliver(conversationId: string, { text, key, voice, receipt }: Attempt) {
+  if (voice?.live)
+    return sendLiveVoice(conversationId, voice.live);
   if (voice)
     return sendVoice(conversationId, voice, key);
   if (receipt)
@@ -136,7 +139,7 @@ export function useSendMessage() {
     if (pending?.voice || pending?.receipt)
       releasePending();
     open();
-    void attempt({ ...input, bookId, key: randomUUID() });
+    void attempt({ ...input, bookId, key: input.voice?.live?.clientAudioId ?? randomUUID() });
     return true;
   };
 
@@ -155,7 +158,9 @@ export function useSendMessage() {
     const pending = useAssistantStore.getState().pending;
     if (!bookId || !pending?.failure)
       return;
-    void attempt({ bookId, text: pending.text, voice: pending.voice, receipt: pending.receipt, key: getRetryKey(pending.failure, pending.key, randomUUID) });
+    const key = getRetryKey(pending.failure, pending.key, randomUUID);
+    const voice = pending.voice && (key === pending.key ? pending.voice : { ...pending.voice, live: null });
+    void attempt({ bookId, text: pending.text, voice, receipt: pending.receipt, key });
   };
 
   return { send, sendRecording, sendReceipt: sendReceiptImage, retry, dismiss: releasePending };

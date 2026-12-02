@@ -30,7 +30,7 @@ export function BookCurrencyField({ value, error, disabled, onPress }: BookCurre
         disabled={disabled}
         onPress={onPress}
         className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container px-4 py-3 ${
-          error ? 'border-clay-500' : 'border-transparent'
+          error ? 'border-clay-500' : 'border-border-strong'
         } ${disabled ? 'opacity-50' : ''}`}
       >
         <Text testID="book-form-currency-code" className="w-12 text-body-l font-semibold text-ink-900">

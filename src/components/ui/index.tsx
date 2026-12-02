@@ -14,6 +14,7 @@ export * from './image';
 export * from './input';
 export * from './list';
 export * from './logo';
+export * from './meter';
 export * from './progress-bar';
 export * from './segmented-control';
 export * from './select';

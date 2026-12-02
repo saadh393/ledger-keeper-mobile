@@ -15,7 +15,7 @@ async function fetchCaptureStatus() {
 }
 
 export function useCaptureStatus() {
-  const query = useQuery({ queryKey: captureStatusQueryKey, queryFn: fetchCaptureStatus, staleTime: 0 });
+  const query = useQuery({ queryKey: captureStatusQueryKey, queryFn: fetchCaptureStatus, staleTime: 0, networkMode: 'always' });
   useOnAppActive(() => void query.refetch());
   return query;
 }

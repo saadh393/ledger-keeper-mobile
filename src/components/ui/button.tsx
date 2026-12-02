@@ -68,8 +68,8 @@ const buttonTv = tv({
         label: 'text-row-title',
       },
       sm: {
-        container: 'min-h-[40px] min-w-[44px] px-4 py-1.5',
-        label: 'text-row-title',
+        container: 'min-h-[32px] min-w-[44px] px-3.5 py-1',
+        label: 'text-label',
       },
       lg: {
         container: 'min-h-[48px] min-w-[44px] px-6 py-2.5',
@@ -322,9 +322,11 @@ export function Button({
     [isDisabled, onPress],
   );
 
-  const defaultHitSlop = size === 'compact' || size === 'sm'
-    ? { top: 2, bottom: 2, left: 0, right: 0 }
-    : undefined;
+  const defaultHitSlop = size === 'sm'
+    ? { top: 6, bottom: 6, left: 0, right: 0 }
+    : size === 'compact'
+      ? { top: 2, bottom: 2, left: 0, right: 0 }
+      : undefined;
 
   const displayLabel = isPending && text ? (text.endsWith('…') ? text : `${text}…`) : text;
   const indicatorColor = getIndicatorColor(variant, themeColors);

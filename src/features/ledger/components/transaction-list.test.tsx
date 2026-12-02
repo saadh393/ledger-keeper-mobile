@@ -59,7 +59,7 @@ type Instance = typeof screen.root;
 
 function listOrder() {
   return screen.root
-    .findAll((node: Instance) => typeof node.type === 'string' && ['ledger-day-header', 'ledger-row-title'].includes(node.props.testID))
+    .findAll((node: Instance) => typeof node.type === 'string' && ['ledger-day-label', 'ledger-row-title'].includes(node.props.testID))
     .map((node: Instance) => node.props.children);
 }
 
@@ -101,7 +101,8 @@ describe('transactionList', () => {
     render(<TransactionList {...november} />);
 
     expect(await screen.findByText('Salary')).toBeOnTheScreen();
-    expect(listOrder()).toEqual(['Today', 'Salary', 'Yesterday', 'Lunch', '3 Oct', 'Bus', 'Rent']);
+    expect(listOrder()).toEqual([expect.stringMatching(/^Today · /), 'Salary', expect.stringMatching(/^Yesterday · /), 'Lunch', 'Sat 3 Oct', 'Bus', 'Rent']);
+    expect(screen.getAllByTestId('ledger-day-total')).toHaveLength(3);
     expect(mock.history.get.find(request => request.url === '/books/book-1/table')?.params).toEqual({ fromDate: '2026-11-01', toDate: '2026-11-30' });
   });
 
@@ -114,9 +115,9 @@ describe('transactionList', () => {
     await act(() => i18n.changeLanguage('bn'));
     render(<TransactionList {...november} />);
 
-    expect(await screen.findByText('আজ')).toBeOnTheScreen();
-    expect(screen.getByText('গতকাল')).toBeOnTheScreen();
-    expect(screen.getByText('৩ অক্টো')).toBeOnTheScreen();
+    expect(await screen.findByText(/^আজ · /)).toBeOnTheScreen();
+    expect(screen.getByText(/^গতকাল · /)).toBeOnTheScreen();
+    expect(screen.getByText(/৩ অক্টো$/)).toBeOnTheScreen();
   });
 
   it('shows the tone tile, title, meta and signed amount on each row', async () => {
@@ -138,8 +139,7 @@ describe('transactionList', () => {
       expect(amount.props.numberOfLines).toBeUndefined();
     });
     const tones = screen.getAllByTestId('ledger-row-tone', { includeHiddenElements: true });
-    expect(tones[0]?.props.className).toContain('bg-clay-100');
-    expect(tones[1]?.props.className).toContain('bg-forest-100');
+    expect(tones.map(tone => tone.props.className)).toEqual([expect.stringContaining('bg-paper-200'), expect.stringContaining('bg-paper-200')]);
   });
 
   it('truncates a long title to one line', async () => {
@@ -165,12 +165,12 @@ describe('transactionList', () => {
     expect(screen.getByTestId('ledger-list-footer-expense')).toHaveTextContent('Expense৳18,000');
   });
 
-  it('keeps the last row and footer clear of the floating add button', async () => {
+  it('leaves room under the last row and footer', async () => {
     mock.onGet('/books/book-1/table').reply(200, table([row({ id: 'Lunch', dateIso: today })]));
     render(<TransactionList {...november} />);
 
     await screen.findByText('Lunch');
-    expect(screen.getByTestId('ledger-list').props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 72 }));
+    expect(screen.getByTestId('ledger-list').props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 24 }));
   });
 
   it('shows 6 placeholder rows while loading the first time', async () => {

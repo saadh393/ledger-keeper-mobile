@@ -19,7 +19,7 @@ export function LedgerSortButton() {
         selected={sort !== 'newest'}
         accessibilityLabel={`${t('ledger.sort.button')}: ${t(getSortLabelKey(sort))}`}
         onPress={() => setIsOpen(true)}
-        className="px-2.5"
+        className="size-9 p-0"
       />
       {isOpen && <LedgerSortSheet onDismiss={() => setIsOpen(false)} />}
     </>

@@ -1,9 +1,11 @@
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { Installment } from '@/features/installments/schemas/installment-schema';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheet, useBottomSheetModalRef } from '@/components/ui';
+import { BottomSheet, Button, useBottomSheetModalRef } from '@/components/ui';
+import { SheetFooter } from '@/components/ui/sheet-footer';
 import { InstallmentFormFields } from '@/features/installments/components/installment-form-fields';
 import { useInstallmentForm } from '@/features/installments/hooks/use-installment-form';
 import { TransactionCategoryPicker } from '@/features/ledger/components/transaction-category-picker';
@@ -26,6 +28,18 @@ export function InstallmentFormSheet({ bookId, currency, installment, onDismiss 
     modal.present();
   }, [modal]);
 
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <SheetFooter {...props}>
+      <Button
+        testID="installment-form-submit"
+        label={t(form.isPending ? 'installments.form.saving' : form.isEditing ? 'installments.form.save' : 'installments.actions.add')}
+        pending={form.isPending}
+        disabled={form.isSaveDisabled}
+        onPress={form.submit}
+      />
+    </SheetFooter>
+  );
+
   return (
     <BottomSheet
       ref={modal.ref}
@@ -36,6 +50,7 @@ export function InstallmentFormSheet({ bookId, currency, installment, onDismiss 
       onDismiss={onDismiss}
       testID="installment-form-sheet"
       snapPoints={['90%']}
+      footerComponent={picking ? undefined : renderFooter}
     >
       <View className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
         {picking

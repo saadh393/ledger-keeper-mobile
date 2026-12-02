@@ -4,7 +4,7 @@ import { HandCoins } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Text, ToneTile } from '@/components/ui';
+import { Meter, Text, ToneTile } from '@/components/ui';
 import { LoanStatusBadge } from '@/features/loans/components/loan-status-badge';
 import { isDebtOverdue } from '@/features/loans/utils/is-debt-overdue';
 import { formatCurrency } from '@/lib/format/currency';
@@ -22,6 +22,7 @@ export function LoanSummary({ debt, locale }: LoanSummaryProps) {
   const overdue = isDebtOverdue(debt);
   const meta = [
     t(lent ? 'loans.direction.lent' : 'loans.direction.borrowed'),
+    formatDate(debt.dateIso, locale),
     debt.dueDateIso && !settled ? t('loans.row.due', { date: formatDate(debt.dueDateIso, locale) }) : null,
   ].filter(Boolean).join(' · ');
 
@@ -35,6 +36,7 @@ export function LoanSummary({ debt, locale }: LoanSummaryProps) {
           {overdue ? <LoanStatusBadge testID="loan-summary-overdue" tone="warning" label={t('loans.row.overdue')} /> : null}
         </View>
         <Text testID="loan-summary-meta" numberOfLines={1} className="mt-0.5 text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>{meta}</Text>
+        <Meter testID="loan-summary-progress" percent={debt.amount > 0 ? (debt.repaid / debt.amount) * 100 : 0} className="mt-1.5 h-1" fillClassName={lent ? 'bg-forest-500' : 'bg-clay-500'} />
       </View>
       <View className="shrink-0 items-end">
         {settled

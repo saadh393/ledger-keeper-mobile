@@ -25,7 +25,7 @@ export function LedgerMoreButton() {
         <EllipsisVertical size={24} strokeWidth={1.75} color={themeColors['ink-900']} />
       </Pressable>
       {isOpen
-        ? <LedgerMoreMenuSheet onManageCategories={() => router.push('/categories')} onDismiss={() => setIsOpen(false)} />
+        ? <LedgerMoreMenuSheet onManageCategories={() => router.push({ pathname: '/categories', params: { from: 'ledger' } })} onDismiss={() => setIsOpen(false)} />
         : null}
     </>
   );

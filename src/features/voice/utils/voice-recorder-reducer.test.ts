@@ -1,7 +1,7 @@
 import type { VoiceRecorderState } from '@/features/voice/utils/voice-recorder-reducer';
 import { initialVoiceRecorderState, voiceRecorderReducer } from '@/features/voice/utils/voice-recorder-reducer';
 
-const recording = { uri: 'file:///a.m4a', durationSeconds: 3, sizeBytes: 1000, mimeType: 'audio/mp4' as const };
+const recording = { uri: 'file:///a.m4a', durationSeconds: 3, sizeBytes: 1000, mimeType: 'audio/wav' as const, live: null };
 
 function run(...events: Parameters<typeof voiceRecorderReducer>[1][]): VoiceRecorderState {
   return events.reduce(voiceRecorderReducer, initialVoiceRecorderState);

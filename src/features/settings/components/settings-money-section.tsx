@@ -31,7 +31,7 @@ export function SettingsMoneySection({ profile }: SettingsMoneySectionProps) {
             </>
           )
         : null}
-      <SettingsRow testID="settings-categories" label={t('settings.categories')} onPress={() => router.push('/categories')} />
+      <SettingsRow testID="settings-categories" label={t('settings.categories')} onPress={() => router.push({ pathname: '/categories', params: { from: 'settings' } })} />
       {choosing && currency ? <SettingsCurrencySheet currency={currency} onDismiss={() => setChoosing(false)} /> : null}
     </SettingsSection>
   );

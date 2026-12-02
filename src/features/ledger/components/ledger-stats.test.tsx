@@ -183,7 +183,7 @@ describe('ledgerStats', () => {
     cells().forEach(cell => expect(cell.props.className).toContain('flex-1 basis-0'));
   });
 
-  it('switches to one row per value at a larger font size', async () => {
+  it('keeps the three-column grid at a larger font size', async () => {
     act(() => {
       ReactNative.Dimensions.set({
         window: { width: 360, height: 740, scale: 3, fontScale: 1.3 },
@@ -194,11 +194,8 @@ describe('ledgerStats', () => {
     render(<LedgerStats {...november} />);
 
     await waitFor(() => expect(values()).toHaveLength(3));
-    expect(screen.getByTestId('ledger-stats').props.className).not.toContain('flex-row');
-    cells().forEach((cell) => {
-      expect(cell.props.className).toContain('justify-between');
-      expect(cell.props.className).not.toContain('flex-1');
-    });
+    expect(screen.getByTestId('ledger-stats').props.className).toContain('flex-row');
+    cells().forEach(cell => expect(cell.props.className).toContain('flex-1 basis-0'));
   });
 
   it('shows a negative net position with − in clay-500', async () => {

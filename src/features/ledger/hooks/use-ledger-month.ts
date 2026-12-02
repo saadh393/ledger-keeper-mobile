@@ -2,7 +2,7 @@ import { useLedgerMonthStore } from '@/features/ledger/store/use-ledger-month-st
 import { getMonthRange, isCurrentMonth } from '@/features/ledger/utils/month';
 
 export function useLedgerMonth() {
-  const { now, month, goToPreviousMonth, goToNextMonth, goToCurrentMonth } = useLedgerMonthStore();
+  const { now, month, goToPreviousMonth, goToNextMonth, goToCurrentMonth, setMonth } = useLedgerMonthStore();
 
   return {
     month,
@@ -11,5 +11,7 @@ export function useLedgerMonth() {
     goToPreviousMonth,
     goToNextMonth,
     goToCurrentMonth,
+    setMonth,
+    now,
   };
 }

@@ -8,6 +8,12 @@ import { TransactionCategoryPicker } from '@/features/ledger/components/transact
 import { apiClient } from '@/lib/api/client';
 import { fireEvent, render, screen, waitFor, within } from '@/lib/test-utils';
 
+jest.mock('expo-router', () => ({
+  ...jest.requireActual('expo-router'),
+  useLocalSearchParams: () => ({}),
+  useFocusEffect: jest.fn(),
+}));
+
 const food: CategoryItem = { id: 'c-food', name: 'Food', color: '#4285F4', kind: 'expense', system: true };
 const rent: CategoryItem = { id: 'c-rent', name: 'Rent', color: '#EA4335', kind: 'expense', system: false };
 const salary: CategoryItem = { id: 'c-salary', name: 'Salary', color: '#34A853', kind: 'income', system: true };

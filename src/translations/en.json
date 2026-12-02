@@ -2,12 +2,17 @@
   "assistant": {
     "artifacts": {
       "deleted": "Deleted",
+      "in": "In {{amount}}",
       "insight": "Insight",
+      "noIncome": "No income logged this period",
       "noTransactions": "No transactions match yet.",
+      "out": "Out {{amount}}",
       "saved_one": "{{total}} transaction saved",
       "saved_other": "{{total}} transactions saved",
       "showAll": "Show all {{total}}",
       "summary": "Summary",
+      "totalExpense": "Total expense",
+      "totalIncome": "Total income",
       "transactions_one": "{{total}} transaction",
       "transactions_other": "{{total}} transactions",
       "unavailable": "This item can't be shown in this version",
@@ -15,13 +20,17 @@
     },
     "bar": {
       "camera": "Scan a receipt",
+      "closeKeyboard": "Back to voice",
       "counter": "{{length}} / {{max}}",
       "disclaimer": "AI can make mistakes",
       "hint": "≈{{credits}} credits per message · AI can make mistakes",
       "inputLabel": "Message the assistant",
+      "keyboard": "Type instead",
       "mic": "Record a voice note",
-      "placeholder": "Type, speak, or snap a receipt",
+      "processing": "Understanding…",
       "send": "Send message",
+      "speak": "Tap to speak",
+      "typePlaceholder": "Type a transaction",
       "unavailable": "AI chat is unavailable right now"
     },
     "charts": {
@@ -30,6 +39,7 @@
       "category": "Spending by category",
       "noData": "No data for this period",
       "noSpending": "No spending in this period",
+      "noSpendingHint": "No spending logged yet. Add an expense to see the daily trend.",
       "peak": "Peak day",
       "peakOn": "Peak {{amount}} on {{label}}",
       "total": "Total",
@@ -363,6 +373,7 @@
     "history": {
       "empty": "No credit activity yet",
       "error": "Couldn't load credit history",
+      "next": "Next page",
       "operation": {
         "chat_one": "Chat message · {{credits}} credit",
         "chat_other": "Chat message · {{credits}} credits",
@@ -371,6 +382,8 @@
         "voice_one": "Voice note · {{credits}} credit",
         "voice_other": "Voice note · {{credits}} credits"
       },
+      "page": "Page {{page}} of {{total}}",
+      "previous": "Previous page",
       "purchase": "Bought {{planName}}",
       "title": "History",
       "type": {
@@ -602,6 +615,11 @@
       "shownOfTotal": "{{shown}} of {{total}} transactions",
       "transactions": "Transactions"
     },
+    "monthPicker": {
+      "nextYear": "Next year",
+      "previousYear": "Previous year",
+      "title": "Choose month"
+    },
     "more": {
       "label": "More options",
       "manageCategories": "Manage categories"
@@ -626,6 +644,7 @@
       "error": "Could not load this month's totals",
       "expense": "Expense",
       "income": "Income",
+      "left": "{{amount}} left",
       "netPosition": "Net position",
       "retry": "Retry",
       "short": {
@@ -633,7 +652,8 @@
         "expense": "Expense",
         "income": "Income",
         "net": "Net"
-      }
+      },
+      "spentShare": "{{percent}}% of income spent"
     },
     "summary": {
       "hide": "Hide summary",
@@ -663,6 +683,8 @@
     "card": {
       "borrowedFrom": "Borrowed from {{name}}",
       "lentTo": "Lent to {{name}}",
+      "moneyBorrowed": "Money you borrowed",
+      "moneyLent": "Money you lent",
       "noOpenLoans": "No open loans",
       "original": "Original",
       "outstanding": "Outstanding",
@@ -872,11 +894,16 @@
     "credits": "≈{{credits}} credits",
     "discard": "Discard recording",
     "failed": "Couldn't transcribe this note",
+    "hint": "Speak in any language, like “lunch 250” or “দুপুরের খাবার ২৫০ টাকা”",
     "limitReached": "Time limit reached",
+    "listening": "Listening…",
+    "live": "Live",
     "noSpeech": "No speech detected",
     "note": "Voice note · {{duration}}",
+    "offlineHint": "Live text is off. Your words appear when you send.",
     "openSettings": "Open settings",
     "permission": "Microphone access is needed to record",
+    "recording": "Recording",
     "recordingFailed": "Couldn't record. Try again.",
     "send": "Send recording",
     "timer": "{{elapsed}} / {{max}}",

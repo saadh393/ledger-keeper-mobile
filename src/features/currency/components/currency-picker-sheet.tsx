@@ -1,3 +1,4 @@
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { UserProfile } from '@/features/currency/types';
 
 import { Book } from 'lucide-react-native';
@@ -10,6 +11,7 @@ import {
 } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { SheetFooter } from '@/components/ui/sheet-footer';
 import { Text } from '@/components/ui/text';
 import { ToneTile } from '@/components/ui/tone-tile';
 import { useAuthStore } from '@/features/auth';
@@ -70,7 +72,7 @@ function CurrencyPickerFooter({
   testID,
 }: CurrencyPickerFooterProps) {
   return (
-    <View className="mt-3 gap-2">
+    <View className="gap-2">
       {isError && (
         <View
           testID={testID ? `${testID}-error-banner` : undefined}
@@ -177,6 +179,12 @@ export function CurrencyPickerSheet({
     return null;
   }
 
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <SheetFooter {...props}>
+      <CurrencyPickerFooter isError={updateCurrencyMutation.isError} isPending={updateCurrencyMutation.isPending} selectedCurrency={selectedCurrency} onRetry={handleSave} onSave={handleSave} onSignOut={signOut} testID={testID} />
+    </SheetFooter>
+  );
+
   return (
     <BottomSheet
       ref={modal.ref}
@@ -185,6 +193,7 @@ export function CurrencyPickerSheet({
       dismissible={false}
       showCloseButton={false}
       testID={testID}
+      footerComponent={renderFooter}
     >
       <View testID={testID} className="flex-1 px-4 pb-4">
         <CurrencyPickerHeader testID={testID} />
@@ -210,15 +219,6 @@ export function CurrencyPickerSheet({
           testID={testID}
         />
 
-        <CurrencyPickerFooter
-          isError={updateCurrencyMutation.isError}
-          isPending={updateCurrencyMutation.isPending}
-          selectedCurrency={selectedCurrency}
-          onRetry={handleSave}
-          onSave={handleSave}
-          onSignOut={signOut}
-          testID={testID}
-        />
       </View>
     </BottomSheet>
   );

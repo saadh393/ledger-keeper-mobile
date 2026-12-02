@@ -30,19 +30,21 @@ const plan: Installment = { id: 'i1', title: 'Phone EMI', category: 'Gadgets', a
 describe('loanArtifact', () => {
   beforeEach(() => mockPush.mockClear());
 
-  it('renders an overdue debt with outstanding, original and repaid', () => {
+  it('renders an overdue debt with outstanding, original and repayment progress', () => {
     render(<LoanArtifact type="debt" data={debt} />);
-    expect(screen.getByText('Lent to Rahim')).toBeOnTheScreen();
-    expect(screen.getByTestId('debt-artifact-overdue')).toHaveTextContent('Overdue');
-    expect(screen.getByTestId('debt-artifact')).toHaveTextContent(/৳600.*৳1,000.*৳400/);
+    expect(screen.getByText('Money you lent')).toBeOnTheScreen();
+    expect(screen.getByTestId('loan-summary-overdue')).toHaveTextContent('Overdue');
+    expect(screen.getByTestId('debt-artifact')).toHaveTextContent(/Rahim.*৳600.*of ৳1,000/);
+    expect(screen.getByTestId('loan-summary-progress', { includeHiddenElements: true })).toHaveStyle({ width: '40%' });
     fireEvent.press(screen.getByTestId('debt-artifact-view'));
     expect(mockPush).toHaveBeenCalledWith('/loans');
   });
 
   it('reads a debt card as one summary line', () => {
     render(<LoanArtifact type="debt" data={{ ...debt, direction: 'borrowed', status: 'settled', outstanding: 0, repaid: 1000 }} />);
-    expect(screen.getByTestId('debt-artifact-settled')).toHaveTextContent('Settled');
-    expect(screen.queryByTestId('debt-artifact-overdue')).toBeNull();
+    expect(screen.getByText('Money you borrowed')).toBeOnTheScreen();
+    expect(screen.getByTestId('loan-summary-settled')).toHaveTextContent('Settled');
+    expect(screen.queryByTestId('loan-summary-overdue')).toBeNull();
     expect(screen.getByLabelText('Borrowed from Rahim, Settled, original ৳1,000')).toBeOnTheScreen();
   });
 

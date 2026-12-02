@@ -27,15 +27,11 @@ function Ledger() {
   );
 }
 
-function thisMonth() {
-  return screen.queryByTestId('month-switcher-this-month');
-}
-
 function label() {
   return screen.getByTestId('month-switcher-label');
 }
 
-function press(element: ReturnType<typeof screen.getByLabelText>) {
+function press(element: ReturnType<typeof screen.getByTestId>) {
   fireEvent.press(element);
   act(() => {
     jest.runAllTicks();
@@ -43,12 +39,17 @@ function press(element: ReturnType<typeof screen.getByLabelText>) {
   });
 }
 
-function pressPrevious() {
-  press(screen.getByLabelText('Previous month'));
+function openPicker() {
+  press(screen.getByTestId('month-switcher'));
 }
 
-function pressNext() {
-  press(screen.getByLabelText('Next month'));
+function cell(month: number) {
+  return screen.getByTestId(`ledger-month-cell-${month}`);
+}
+
+function pick(month: number) {
+  openPicker();
+  press(cell(month));
 }
 
 beforeEach(() => {
@@ -83,140 +84,90 @@ describe('monthSwitcher navigation', () => {
     expect(label()).toHaveTextContent('December 2026');
   });
 
-  it('shows the month in Bangla', async () => {
+  it('shows the month and the picker in Bangla', async () => {
     await act(() => i18n.changeLanguage('bn'));
     render(<Ledger />);
     expect(label()).toHaveTextContent('নভেম্বর ২০২৬');
-    expect(screen.getByLabelText('আগের মাস')).toBeOnTheScreen();
-    expect(screen.getByLabelText('পরের মাস')).toBeOnTheScreen();
-    press(screen.getByLabelText('আগের মাস'));
+    openPicker();
+    expect(screen.getByTestId('ledger-month-picker-year')).toHaveTextContent('২০২৬');
+    expect(screen.getByLabelText('আগের বছর')).toBeOnTheScreen();
+    press(cell(10));
     expect(label()).toHaveTextContent('অক্টোবর ২০২৬');
-    expect(thisMonth()!).toBeOnTheScreen();
-    press(thisMonth()!);
-    expect(label()).toHaveTextContent('নভেম্বর ২০২৬');
-    expect(thisMonth()).not.toBeOnTheScreen();
   });
 
-  it('disables next and hides This month on the current month', () => {
+  it('picks an earlier month and marks the label as a past month', () => {
     render(<Ledger />);
-    const next = screen.getByLabelText('Next month');
-    expect(next).toBeDisabled();
-    expect(next.props.accessibilityState).toMatchObject({ disabled: true });
-    expect(next.props.className).toContain('opacity-40');
-    pressNext();
+    pick(9);
+    expect(label()).toHaveTextContent('September 2026');
+    expect(label().props.className).toContain('text-link');
+    pick(11);
     expect(label()).toHaveTextContent('November 2026');
-    expect(thisMonth()).toBeNull();
+    expect(label().props.className).not.toContain('text-link');
+  });
+
+  it('marks the shown month and blocks months and years that have not happened', () => {
+    render(<Ledger />);
+    openPicker();
+    expect(cell(11).props.accessibilityState).toMatchObject({ selected: true, disabled: false });
+    expect(cell(12)).toBeDisabled();
+    expect(screen.getByLabelText('Next year')).toBeDisabled();
+    press(cell(12));
+    expect(label()).toHaveTextContent('November 2026');
   });
 
   it('moves back across years and forward again', () => {
-    jest.setSystemTime(new Date('2026-01-10T06:00:00Z'));
     render(<Ledger />);
-    expect(label()).toHaveTextContent('January 2026');
-    pressPrevious();
+    openPicker();
+    press(screen.getByLabelText('Previous year'));
+    expect(screen.getByTestId('ledger-month-picker-year')).toHaveTextContent('2025');
+    expect(cell(12)).toBeEnabled();
+    press(screen.getByLabelText('Next year'));
+    expect(screen.getByTestId('ledger-month-picker-year')).toHaveTextContent('2026');
+    press(screen.getByLabelText('Previous year'));
+    press(cell(12));
     expect(label()).toHaveTextContent('December 2025');
-    expect(screen.getByLabelText('Next month')).toBeEnabled();
-    expect(screen.getByLabelText('Next month').props.accessibilityState).toMatchObject({ disabled: false });
-    pressNext();
-    expect(label()).toHaveTextContent('January 2026');
-    expect(screen.getByLabelText('Next month')).toBeDisabled();
-  });
-
-  it('always allows going back', () => {
-    render(<Ledger />);
-    for (let index = 0; index < 13; index++)
-      pressPrevious();
-    expect(label()).toHaveTextContent('October 2025');
-  });
-
-  it('shows This month only on a past month and jumps back with it', () => {
-    render(<Ledger />);
-    pressPrevious();
-    pressPrevious();
-    expect(label()).toHaveTextContent('September 2026');
-    press(thisMonth()!);
-    expect(label()).toHaveTextContent('November 2026');
-    expect(thisMonth()).toBeNull();
   });
 });
 
 describe('monthSwitcher lifecycle', () => {
-  it('updates the current month when the app returns after month end', () => {
+  it('opens December once the app returns after month end', () => {
     jest.setSystemTime(lastMinuteOfNovember);
     render(<Ledger />);
-    expect(screen.getByLabelText('Next month')).toBeDisabled();
+    openPicker();
+    expect(cell(12)).toBeDisabled();
     jest.setSystemTime(firstMinuteOfDecember);
     emitAppState('background');
-    expect(screen.getByLabelText('Next month')).toBeDisabled();
     emitAppState('active');
     expect(label()).toHaveTextContent('November 2026');
-    expect(screen.getByLabelText('Next month')).toBeEnabled();
-    expect(thisMonth()!).toBeOnTheScreen();
-    pressNext();
-    expect(label()).toHaveTextContent('December 2026');
-    expect(screen.getByLabelText('Next month')).toBeDisabled();
-  });
-
-  it('keeps a past month and updates the controls when the app returns after month end', () => {
-    jest.setSystemTime(lastMinuteOfNovember);
-    render(<Ledger />);
-    pressPrevious();
-    expect(label()).toHaveTextContent('October 2026');
-    jest.setSystemTime(firstMinuteOfDecember);
-    emitAppState('active');
-    expect(label()).toHaveTextContent('October 2026');
-    expect(thisMonth()!).toBeOnTheScreen();
-    pressNext();
-    expect(label()).toHaveTextContent('November 2026');
-    expect(screen.getByLabelText('Next month')).toBeEnabled();
-    pressNext();
-    expect(label()).toHaveTextContent('December 2026');
-    expect(screen.getByLabelText('Next month')).toBeDisabled();
-    expect(thisMonth()).not.toBeOnTheScreen();
-  });
-
-  it('jumps to the new current month after month end', () => {
-    jest.setSystemTime(lastMinuteOfNovember);
-    render(<Ledger />);
-    pressPrevious();
-    jest.setSystemTime(firstMinuteOfDecember);
-    press(thisMonth()!);
+    expect(cell(12)).toBeEnabled();
+    press(cell(12));
     expect(label()).toHaveTextContent('December 2026');
   });
 
   it('keeps the selected month when the book changes', () => {
     render(<Ledger />);
-    pressPrevious();
+    pick(10);
     act(() => {
       useActiveBookStore.getState().setActiveBookId('book-2');
-    });
-    expect(label()).toHaveTextContent('October 2026');
-    act(() => {
-      useActiveBookStore.getState().setActiveBookId('book-3');
     });
     expect(label()).toHaveTextContent('October 2026');
   });
 
   it('opens on the current month again after a restart', () => {
     const { unmount } = render(<Ledger />);
-    pressPrevious();
+    pick(10);
     expect(label()).toHaveTextContent('October 2026');
     unmount();
     render(<Ledger />);
     expect(label()).toHaveTextContent('November 2026');
   });
 
-  it('gives the arrows and the month label 44 dp touch targets', () => {
+  it('gives the month label and month cells 44 dp touch targets', () => {
     render(<Ledger />);
-    pressPrevious();
-    [screen.getByLabelText('Previous month'), screen.getByLabelText('Next month')].forEach((button) => {
-      expect(button.props.accessibilityRole).toBe('button');
-      expect(button.props.className).toContain('h-11');
-      expect(button.props.className).toContain('w-9');
-      expect(button.props.hitSlop).toMatchObject({ left: 4, right: 4 });
-    });
-    const back = thisMonth()!;
-    expect(back.props.className).toContain('h-11');
-    expect(back.props.accessibilityRole).toBe('button');
-    expect(back).toHaveAccessibleName('October 2026, This month');
+    const trigger = screen.getByTestId('month-switcher');
+    expect(trigger.props.className).toContain('h-11');
+    expect(trigger).toHaveAccessibleName('November 2026, Choose month');
+    openPicker();
+    expect(cell(1).props.className).toContain('h-11');
   });
 });

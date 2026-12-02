@@ -17,7 +17,7 @@ class EnhancedBottomSheetModal extends actualMock.BottomSheetModal {
   });
 
   render() {
-    const { children: Content, handleComponent: Handle, backdropComponent: Backdrop } = this.props;
+    const { children: Content, handleComponent: Handle, backdropComponent: Backdrop, footerComponent: Footer } = this.props;
     const content = typeof Content === 'function'
       ? React.createElement(Content, { data: this.data })
       : Content;
@@ -28,6 +28,7 @@ class EnhancedBottomSheetModal extends actualMock.BottomSheetModal {
       Backdrop ? React.createElement(Backdrop, { animatedIndex: { value: 0 }, animatedPosition: { value: 0 }, style: {} }) : null,
       Handle ? React.createElement(Handle, { animatedIndex: { value: 0 }, animatedPosition: { value: 0 } }) : null,
       content,
+      Footer ? React.createElement(Footer, { animatedFooterPosition: { value: 0 } }) : null,
     );
   }
 }
@@ -36,5 +37,6 @@ module.exports = {
   __esModule: true,
   ...actualMock,
   BottomSheetModal: EnhancedBottomSheetModal,
+  BottomSheetFooter: ({ children }: { children: unknown }) => children,
   useBottomSheetInternal: (unsafe?: boolean) => (unsafe ? null : actualMock.useBottomSheetInternal()),
 };

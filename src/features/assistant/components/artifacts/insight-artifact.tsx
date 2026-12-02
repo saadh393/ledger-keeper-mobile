@@ -2,8 +2,8 @@ import type { InsightArtifactData } from '@/features/assistant/schemas/transacti
 import { Sparkles } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text } from '@/components/ui';
-import { ProgressBar } from '@/components/ui/progress-bar';
+import { View } from 'react-native';
+import { Meter, Text } from '@/components/ui';
 import { ArtifactCard } from '@/features/assistant/components/artifacts/artifact-card';
 
 export type InsightArtifactProps = {
@@ -16,9 +16,11 @@ export function InsightArtifact({ data }: InsightArtifactProps) {
 
   return (
     <ArtifactCard testID="insight-artifact" label={label} icon={Sparkles} summary={[label, data.title, data.body].join(', ')}>
-      <Text numberOfLines={1} className="pt-2 text-row-title text-ink-900">{data.title}</Text>
-      <Text className="pt-1 text-body text-ink-700">{data.body}</Text>
-      <ProgressBar initialProgress={Math.min(100, Math.max(0, data.progress))} className="my-3 overflow-hidden rounded-full" />
+      <View className="gap-3 pt-2 pb-4">
+        <Text className="text-title text-ink-900">{data.title}</Text>
+        <Text className="text-body text-ink-700">{data.body}</Text>
+        <Meter percent={data.progress} />
+      </View>
     </ArtifactCard>
   );
 }

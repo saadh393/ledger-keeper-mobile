@@ -6,8 +6,10 @@ import type {
 import { useBottomSheetInternal } from '@gorhom/bottom-sheet';
 import * as React from 'react';
 import { TextInput as NTextInput, View } from 'react-native';
+import { KeyboardFormContext } from '@/components/ui/keyboard-form-context';
 import { SheetTextInput } from '@/components/ui/sheet-text-input';
 import { Text } from '@/components/ui/text';
+import { useNativeText } from '@/components/ui/use-native-text';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 import { tv } from '@/lib/tv';
 
@@ -16,14 +18,14 @@ const inputTv = tv({
     container: 'mb-4',
     label: 'mb-1 text-label text-ink-900',
     input:
-      'min-h-[44px] rounded-[12px] border border-transparent bg-surface-container px-4 py-3 text-body-l text-ink-900',
+      'min-h-[44px] rounded-[12px] border border-border-strong bg-surface-container px-4 py-3 text-body-l text-ink-900',
     error: 'mt-1 text-meta text-clay-500',
   },
 
   variants: {
     focused: {
       true: {
-        input: 'border-border-strong',
+        input: 'border-accent',
       },
     },
     error: {
@@ -78,8 +80,12 @@ export function Input({
     multiline,
     editable,
     rightAccessory,
+    value,
+    onChangeText,
     ...inputProps
   } = props;
+  const nativeText = useNativeText(value, onChangeText);
+  const keyboardForm = React.use(KeyboardFormContext);
   const [isFocussed, setIsFocussed] = React.useState(false);
   const themeColors = useThemeColors();
   const TextInput = (useBottomSheetInternal(true) ? SheetTextInput : NTextInput) as typeof NTextInput;
@@ -95,9 +101,10 @@ export function Input({
   const onFocus = React.useCallback(
     (e: NativeSyntheticEvent<TargetedEvent>) => {
       setIsFocussed(true);
+      keyboardForm?.reveal();
       onFocusProp?.(e);
     },
-    [onFocusProp],
+    [keyboardForm, onFocusProp],
   );
 
   const isEditable = editable !== undefined ? editable : !disabled;
@@ -120,6 +127,7 @@ export function Input({
       )}
       <View className="relative justify-center">
         <TextInput
+          key={nativeText.key}
           testID={testID}
           ref={ref}
           placeholderTextColor={themeColors['ink-500']}
@@ -135,6 +143,8 @@ export function Input({
           multiline={multiline}
           style={[multiline ? { textAlignVertical: 'top' } : undefined, style]}
           {...inputProps}
+          defaultValue={nativeText.defaultValue}
+          onChangeText={nativeText.onChangeText}
           {...(disabled !== undefined ? { disabled } : {})}
         />
         {rightAccessory

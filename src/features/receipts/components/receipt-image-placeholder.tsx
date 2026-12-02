@@ -8,7 +8,7 @@ export function ReceiptImagePlaceholder() {
   const { t } = useTranslation();
 
   return (
-    <View testID="receipt-image-placeholder" className="flex-row items-center gap-3 rounded-2xl bg-surface-container px-3.5 py-3">
+    <View testID="receipt-image-placeholder" className="flex-row items-center gap-3 rounded-2xl border border-card-border bg-card px-3.5 py-3">
       <ToneTile tone="expense" icon={ReceiptText} size="sm" iconSize={18} />
       <View>
         <Text className="text-row-title text-ink-900">{t('receipts.image.label')}</Text>

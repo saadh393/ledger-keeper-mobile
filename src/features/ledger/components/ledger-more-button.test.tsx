@@ -15,7 +15,7 @@ describe('ledgerMoreButton', () => {
     fireEvent.press(screen.getByTestId('ledger-more-button'));
     expect(await screen.findByTestId('ledger-more-menu-categories-label')).toHaveTextContent('Manage categories');
     fireEvent.press(screen.getByTestId('ledger-more-menu-categories'));
-    expect(mockPush).toHaveBeenCalledWith('/categories');
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/categories', params: { from: 'ledger' } });
   });
 
   it('turns the summary strip off and on from the ⋯ menu', async () => {

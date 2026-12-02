@@ -9,6 +9,7 @@ import { Pressable, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { getFieldError } from '@/components/ui/form-utils';
 import { Input } from '@/components/ui/input';
+import { KeyboardFormAction } from '@/components/ui/keyboard-form-action';
 import { Text } from '@/components/ui/text';
 import { authClient, getAuthErrorMessage } from '@/features/auth/api/auth-client';
 import { ForgotPasswordLink } from '@/features/auth/components/forgot-password-link';
@@ -438,14 +439,9 @@ export function EmailPasswordForm({
       {!isSignUp && <ForgotPasswordLink disabled={isFormDisabled} getEmail={() => form.getFieldValue('email') ?? ''} />}
       {formError && <FormErrorMessage message={formError} />}
 
-      <Button
-        testID="auth-submit-button"
-        variant="primary"
-        label={submitLabel}
-        pending={isSubmitting}
-        disabled={isFormDisabled}
-        onPress={() => form.handleSubmit()}
-      />
+      <KeyboardFormAction>
+        <Button testID="auth-submit-button" variant="primary" label={submitLabel} pending={isSubmitting} disabled={isFormDisabled} onPress={() => form.handleSubmit()} />
+      </KeyboardFormAction>
 
       <AuthModeToggle
         prompt={isSignUp ? t('auth.alreadyHaveAccount') : t('auth.dontHaveAccount')}

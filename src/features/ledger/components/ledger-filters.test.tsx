@@ -7,7 +7,6 @@ import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
 import { useAuthStore } from '@/features/auth';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
-import { LedgerSearchButton } from '@/features/ledger/components/ledger-search-button';
 import { LedgerStats } from '@/features/ledger/components/ledger-stats';
 import { LedgerToolbar } from '@/features/ledger/components/ledger-toolbar';
 import { TransactionList } from '@/features/ledger/components/transaction-list';
@@ -81,7 +80,6 @@ function tableRequests(mock: MockAdapter) {
 function Ledger({ month, firstDay, lastDay }: MonthRange & { month: Month }) {
   return (
     <>
-      <LedgerSearchButton />
       <LedgerStats firstDay={firstDay} lastDay={lastDay} />
       <LedgerToolbar />
       <TransactionList month={month} firstDay={firstDay} lastDay={lastDay} />
@@ -98,7 +96,7 @@ async function renderLedger(rows = novemberRows) {
 }
 
 async function search(text: string) {
-  if (!screen.queryByTestId('ledger-search'))
+  if (!useLedgerFiltersStore.getState().isSearchOpen)
     fireEvent.press(screen.getByTestId('ledger-search-button'));
   fireEvent.changeText(screen.getByTestId('ledger-search'), text);
 }
@@ -178,18 +176,21 @@ describe('ledger search, filter and sort', () => {
 
     expect(screen.getByTestId('ledger-search').props.value).toBe('');
     expect(rowTitles()).toHaveLength(4);
-    fireEvent.press(screen.getAllByRole('button', { name: 'Close search' })[1]!);
+    fireEvent.press(screen.getByRole('button', { name: 'Close search' }));
     expect(screen.queryByTestId('ledger-search')).not.toBeOnTheScreen();
   });
 
-  it('closes and clears search from the top bar search button', async () => {
+  it('steps the chips and sort aside while searching and brings them back when search closes', async () => {
     await renderLedger();
     await search('lunch');
     await waitFor(() => expect(rowTitles()).toEqual(['Lunch']));
+    expect(screen.getByTestId('ledger-kind-filter').props.pointerEvents).toBe('none');
 
-    fireEvent.press(screen.getByTestId('ledger-search-button'));
+    fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Close search' }));
 
     expect(screen.queryByTestId('ledger-search')).not.toBeOnTheScreen();
+    expect(screen.getByTestId('ledger-kind-filter').props.pointerEvents).toBe('auto');
     expect(rowTitles()).toHaveLength(4);
   });
 
@@ -213,11 +214,9 @@ describe('ledger search, filter and sort', () => {
     await search('f');
     await waitFor(() => expect(rowTitles()).toEqual(['Lunch']));
 
-    fireEvent.press(screen.getByRole('tab', { name: 'Income' }));
-    expect(rowTitles()).toEqual(['Refund']);
-
-    fireEvent.press(screen.getByRole('tab', { name: 'All' }));
-    expect(rowTitles()).toEqual(['Lunch', 'Refund']);
+    fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Close search' }));
+    expect(rowTitles()).toEqual(['Groceries', 'Lunch']);
   });
 
   it('lists the sort options with the active one checked', async () => {
@@ -271,8 +270,9 @@ describe('ledger search, filter and sort', () => {
     await search('lunch');
     await waitFor(() => expect(screen.getByTestId('ledger-list-footer-shown')).toHaveTextContent('1 of 4 transactions'));
 
+    fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Close search' }));
     await chooseSort('Highest amount');
-    await search('');
     expect(screen.queryByTestId('ledger-list-footer-shown')).not.toBeOnTheScreen();
   });
 
@@ -280,10 +280,10 @@ describe('ledger search, filter and sort', () => {
     await act(() => i18n.changeLanguage('bn'));
     await renderLedger();
 
-    fireEvent.press(screen.getByRole('button', { name: 'লেনদেন খুঁজুন' }));
-    expect(screen.getByPlaceholderText('লেনদেন খুঁজুন')).toBeOnTheScreen();
     fireEvent.press(screen.getByRole('tab', { name: 'আয়' }));
     expect(screen.getByTestId('ledger-list-footer-shown')).toHaveTextContent('৪টির মধ্যে ২টি লেনদেন');
+    fireEvent.press(screen.getByRole('button', { name: 'লেনদেন খুঁজুন' }));
+    expect(screen.getByPlaceholderText('লেনদেন খুঁজুন')).toBeOnTheScreen();
   });
 
   it('keeps the stat tiles on the whole month while searching and filtering', async () => {
@@ -369,12 +369,12 @@ describe('ledger search, filter and sort', () => {
     const before = tableRequests(mockRef.current);
     const all = mockRef.current.history.get.length;
 
-    await search('lu');
-    await search('lunch');
-    await waitFor(() => expect(rowTitles()).toEqual(['Lunch']));
     fireEvent.press(screen.getByRole('tab', { name: 'Income' }));
     fireEvent.press(screen.getByRole('tab', { name: 'All' }));
     await chooseSort('Highest amount');
+    await search('lu');
+    await search('lunch');
+    await waitFor(() => expect(rowTitles()).toEqual(['Lunch']));
     fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
 
     expect(tableRequests(mockRef.current)).toBe(before);

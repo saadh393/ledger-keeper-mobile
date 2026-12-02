@@ -1,10 +1,12 @@
 import type { CategoryItem, CategoryKind } from '@/features/categories/schemas/category-schema';
+import { useLocalSearchParams } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useBackTo } from '@/features/auto-capture/hooks/use-back-to';
 import { CategoryDeleteSheet } from '@/features/categories/components/category-delete-sheet';
 import { CategoryFormSheet } from '@/features/categories/components/category-form-sheet';
 import { CategoryList } from '@/features/categories/components/category-list';
@@ -12,6 +14,7 @@ import { CategoryList } from '@/features/categories/components/category-list';
 export function CategoriesScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const [kind, setKind] = React.useState<CategoryKind>('income');
   const [isAdding, setIsAdding] = React.useState(false);
   const [renaming, setRenaming] = React.useState<CategoryItem | null>(null);
@@ -21,6 +24,7 @@ export function CategoriesScreen() {
     { value: 'expense' as const, label: t('ledger.types.expense') },
   ], [t]);
   const openAdd = React.useCallback(() => setIsAdding(true), []);
+  useBackTo(from === 'settings' ? '/settings' : '/');
 
   return (
     <View testID="categories-screen" className="flex-1 bg-paper-100" style={{ paddingBottom: insets.bottom + 16 }}>

@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, View } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FocusAwareStatusBar, SafeAreaView, Text } from '@/components/ui';
+import { KeyboardFormScrollView } from '@/components/ui/keyboard-form-scroll-view';
 import { EmailPasswordForm } from '@/features/auth/components/email-password-form';
 import { GoogleSignInButton } from '@/features/auth/components/google-sign-in-button';
 import { Logo } from '@/features/auth/components/logo';
@@ -34,7 +34,7 @@ export function AuthScreen() {
       className="flex-1 bg-paper-100"
     >
       <FocusAwareStatusBar />
-      <KeyboardAwareScrollView
+      <KeyboardFormScrollView
         testID="auth-scroll-view"
         contentContainerStyle={{
           flexGrow: 1,
@@ -42,8 +42,6 @@ export function AuthScreen() {
           paddingHorizontal: 24,
           paddingVertical: 32,
         }}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={32}
       >
         <View className="w-full max-w-sm self-center">
           <View className="mb-6 items-center">
@@ -92,7 +90,7 @@ export function AuthScreen() {
           />
           <PrivacyPolicyLink />
         </View>
-      </KeyboardAwareScrollView>
+      </KeyboardFormScrollView>
     </SafeAreaView>
   );
 }

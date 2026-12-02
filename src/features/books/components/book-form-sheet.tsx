@@ -1,3 +1,4 @@
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { Book } from '@/features/books/schemas/book-schema';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,7 @@ import { View } from 'react-native';
 import { BottomSheet, useBottomSheetModalRef } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { getFieldError } from '@/components/ui/form-utils';
+import { SheetFooter } from '@/components/ui/sheet-footer';
 import { BookCurrencyField } from '@/features/books/components/book-currency-field';
 import { BookCurrencyPicker } from '@/features/books/components/book-currency-picker';
 import { BookErrorBanner } from '@/features/books/components/book-error-banner';
@@ -47,6 +49,16 @@ export function BookFormSheet({ book, onDismiss, testID = 'book-form-sheet' }: B
     ? t(isPending ? 'books.form.saving' : 'books.form.save')
     : t(isPending ? 'books.form.creating' : 'books.form.create');
 
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <SheetFooter {...props}>
+      <form.Subscribe selector={state => state.values}>
+        {values => (
+          <Button testID={`${testID}-submit`} label={submitLabel} pending={isPending} disabled={Boolean(book) && Object.keys(getBookChanges(book!, values)).length === 0} onPress={submit} />
+        )}
+      </form.Subscribe>
+    </SheetFooter>
+  );
+
   return (
     <BottomSheet
       ref={modal.ref}
@@ -56,6 +68,7 @@ export function BookFormSheet({ book, onDismiss, testID = 'book-form-sheet' }: B
       showCloseButton
       onDismiss={onDismiss}
       testID={testID}
+      footerComponent={isPickingCurrency ? undefined : renderFooter}
     >
       <View testID={testID} className="flex-1 px-4 pb-4">
         {isPickingCurrency
@@ -108,17 +121,6 @@ export function BookFormSheet({ book, onDismiss, testID = 'book-form-sheet' }: B
                     testID={`${testID}-error`}
                   />
                 )}
-                <form.Subscribe selector={state => state.values}>
-                  {values => (
-                    <Button
-                      testID={`${testID}-submit`}
-                      label={submitLabel}
-                      pending={isPending}
-                      disabled={Boolean(book) && Object.keys(getBookChanges(book!, values)).length === 0}
-                      onPress={submit}
-                    />
-                  )}
-                </form.Subscribe>
               </>
             )}
       </View>

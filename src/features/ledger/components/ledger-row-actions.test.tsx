@@ -219,8 +219,8 @@ describe('ledger row actions', () => {
     await waitFor(() => {
       expect(screen.getByTestId('transaction-form-sheet-title')).toHaveTextContent('Edit transaction');
     });
-    expect(screen.getByTestId('transaction-form-title')).toHaveProp('value', 'Lunch');
-    expect(screen.getByTestId('transaction-form-amount')).toHaveProp('value', '350');
+    expect(screen.getByTestId('transaction-form-title')).toHaveDisplayValue('Lunch');
+    expect(screen.getByTestId('transaction-form-amount')).toHaveDisplayValue('350');
   });
 
   it('exposes Copy and Delete as screen reader actions on the row', async () => {

@@ -30,12 +30,10 @@ describe('authScreen and EmailPasswordForm', () => {
   });
 
   describe('screen rendering & elements', () => {
-    it('scrolls the focused field and its error above the keyboard', () => {
+    it('keeps taps working on the form while the keyboard is open', () => {
       render(<AuthScreen />);
 
-      const scrollView = screen.getByTestId('auth-scroll-view');
-      expect(scrollView.props.bottomOffset).toBe(32);
-      expect(scrollView.props.keyboardShouldPersistTaps).toBe('handled');
+      expect(screen.getByTestId('auth-scroll-view').props.keyboardShouldPersistTaps).toBe('handled');
     });
 
     it('shows logo, headline, Google button, divider, email field, password field, and primary button', () => {
@@ -328,7 +326,7 @@ describe('authScreen and EmailPasswordForm', () => {
 
       // Email should be preserved
       await waitFor(() => {
-        expect(screen.getByTestId('email-input').props.value).toBe('user@example.com');
+        expect(screen.getByTestId('email-input')).toHaveDisplayValue('user@example.com');
       });
       // Password error should be cleared
       expect(screen.queryByTestId('password-input-error')).toBeNull();
@@ -446,8 +444,8 @@ describe('authScreen and EmailPasswordForm', () => {
 
       await waitFor(() => {
         expect(screen.getByTestId('auth-form-error')).toHaveTextContent('Email or password is incorrect');
-        expect(screen.getByTestId('email-input').props.value).toBe('user@example.com');
-        expect(screen.getByTestId('password-input').props.value).toBe('');
+        expect(screen.getByTestId('email-input')).toHaveDisplayValue('user@example.com');
+        expect(screen.getByTestId('password-input')).toHaveDisplayValue('');
       });
 
       signInSpy.mockRestore();
@@ -469,9 +467,9 @@ describe('authScreen and EmailPasswordForm', () => {
 
       await waitFor(() => {
         expect(screen.getByTestId('auth-form-error')).toHaveTextContent('User already exists. Use another email.');
-        expect(screen.getByTestId('name-input').props.value).toBe('Jane Doe');
-        expect(screen.getByTestId('email-input').props.value).toBe('existing@example.com');
-        expect(screen.getByTestId('password-input').props.value).toBe('password123');
+        expect(screen.getByTestId('name-input')).toHaveDisplayValue('Jane Doe');
+        expect(screen.getByTestId('email-input')).toHaveDisplayValue('existing@example.com');
+        expect(screen.getByTestId('password-input')).toHaveDisplayValue('password123');
       });
 
       signUpSpy.mockRestore();
@@ -493,8 +491,8 @@ describe('authScreen and EmailPasswordForm', () => {
         expect(screen.getByTestId('auth-form-error')).toHaveTextContent(
           'You\'re offline. Check your connection and try again.',
         );
-        expect(screen.getByTestId('email-input').props.value).toBe('user@example.com');
-        expect(screen.getByTestId('password-input').props.value).toBe('password123');
+        expect(screen.getByTestId('email-input')).toHaveDisplayValue('user@example.com');
+        expect(screen.getByTestId('password-input')).toHaveDisplayValue('password123');
       });
 
       signInSpy.mockRestore();
@@ -514,8 +512,8 @@ describe('authScreen and EmailPasswordForm', () => {
 
       await waitFor(() => {
         expect(screen.getByTestId('auth-form-error')).toHaveTextContent('Something went wrong. Try again.');
-        expect(screen.getByTestId('email-input').props.value).toBe('user@example.com');
-        expect(screen.getByTestId('password-input').props.value).toBe('password123');
+        expect(screen.getByTestId('email-input')).toHaveDisplayValue('user@example.com');
+        expect(screen.getByTestId('password-input')).toHaveDisplayValue('password123');
       });
 
       signInSpy.mockRestore();

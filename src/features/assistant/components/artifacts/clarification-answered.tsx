@@ -14,7 +14,7 @@ export function ClarificationAnswered({ question, answer }: ClarificationAnswere
       testID="clarification-answered"
       accessible
       accessibilityLabel={`${question} ${answer}`}
-      className="flex-row items-center gap-3 rounded-3xl border border-forest-100 bg-surface-container px-4 py-3"
+      className="flex-row items-center gap-3 rounded-3xl border border-card-border bg-card px-4 py-3"
     >
       <ToneTile tone="income" icon={Check} size="sm" iconSize={16} />
       <Text numberOfLines={2} className="min-w-0 flex-1 text-body text-ink-500">

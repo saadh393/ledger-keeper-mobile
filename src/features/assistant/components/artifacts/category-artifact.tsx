@@ -25,7 +25,10 @@ export function CategoryArtifact({ data, currency }: CategoryArtifactProps) {
   const hasData = data.total > 0 && data.items.length > 0;
   const rows = [...data.items]
     .sort((a, b) => b.value - a.value)
-    .map(item => ({ ...item, amount: formatCurrency(item.value, locale, currency), share: `${formatNumber(sharePercent(item.value, data.total), locale)}%` }));
+    .map((item) => {
+      const percent = sharePercent(item.value, data.total);
+      return { ...item, percent, amount: formatCurrency(item.value, locale, currency), share: `${formatNumber(percent, locale)}%` };
+    });
   const summary = hasData
     ? [title, `${t('assistant.charts.total')} ${total}`, ...rows.map(row => `${row.name} ${row.share}`)].join(', ')
     : [title, t('assistant.charts.noData')].join(', ');
@@ -36,9 +39,9 @@ export function CategoryArtifact({ data, currency }: CategoryArtifactProps) {
         ? (
             <View className="gap-4 py-3">
               <CategoryDonut items={rows} totalLabel={t('assistant.charts.total')} totalValue={total} />
-              <View className="gap-2.5">
+              <View className="gap-3">
                 {rows.map((row, index) => (
-                  <CategoryLegendRow key={row.name} testID={`category-artifact-row-${index}`} name={row.name} color={row.color} amount={row.amount} share={row.share} />
+                  <CategoryLegendRow key={row.name} testID={`category-artifact-row-${index}`} name={row.name} color={row.color} amount={row.amount} share={row.share} percent={row.percent} />
                 ))}
               </View>
             </View>

@@ -1,9 +1,11 @@
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { Debt } from '@/features/loans/schemas/debt-schema';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheet, useBottomSheetModalRef } from '@/components/ui';
+import { BottomSheet, Button, useBottomSheetModalRef } from '@/components/ui';
+import { SheetFooter } from '@/components/ui/sheet-footer';
 import { TransactionDatePicker } from '@/features/ledger/components/transaction-date-picker';
 import { LoanFormFields } from '@/features/loans/components/loan-form-fields';
 import { useLoanForm } from '@/features/loans/hooks/use-loan-form';
@@ -28,6 +30,18 @@ export function LoanFormSheet({ bookId, currency, debt, onDismiss }: LoanFormShe
     modal.present();
   }, [modal]);
 
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <SheetFooter {...props}>
+      <Button
+        testID="loan-form-submit"
+        label={t(form.isPending ? 'loans.form.saving' : form.isEditing ? 'loans.form.save' : 'loans.actions.add')}
+        pending={form.isPending}
+        disabled={form.isSaveDisabled}
+        onPress={form.submit}
+      />
+    </SheetFooter>
+  );
+
   return (
     <BottomSheet
       ref={modal.ref}
@@ -38,6 +52,7 @@ export function LoanFormSheet({ bookId, currency, debt, onDismiss }: LoanFormShe
       onDismiss={onDismiss}
       testID="loan-form-sheet"
       snapPoints={['90%']}
+      footerComponent={picking ? undefined : renderFooter}
     >
       <View className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
         {picking

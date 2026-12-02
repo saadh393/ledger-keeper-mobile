@@ -1,9 +1,12 @@
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { Debt } from '@/features/loans/schemas/debt-schema';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheet, Button, Input, Text, useBottomSheetModalRef } from '@/components/ui';
+import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
+import { SheetFooter } from '@/components/ui/sheet-footer';
 import { TransactionDatePicker } from '@/features/ledger/components/transaction-date-picker';
 import { LoanDateField } from '@/features/loans/components/loan-date-field';
 import { LoanFormError } from '@/features/loans/components/loan-form-error';
@@ -29,6 +32,18 @@ export function RepaymentSheet({ bookId, debt, onDismiss }: RepaymentSheetProps)
     modal.present();
   }, [modal]);
 
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <SheetFooter {...props}>
+      <Button
+        testID="repayment-form-submit"
+        label={t(form.isPending ? 'loans.repay.saving' : 'loans.repay.save')}
+        pending={form.isPending}
+        disabled={form.isPending}
+        onPress={form.submit}
+      />
+    </SheetFooter>
+  );
+
   return (
     <BottomSheet
       ref={modal.ref}
@@ -39,6 +54,7 @@ export function RepaymentSheet({ bookId, debt, onDismiss }: RepaymentSheetProps)
       onDismiss={onDismiss}
       testID="repayment-sheet"
       snapPoints={['70%']}
+      footerComponent={picking ? undefined : renderFooter}
     >
       <View className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
         {picking
@@ -54,7 +70,7 @@ export function RepaymentSheet({ bookId, debt, onDismiss }: RepaymentSheetProps)
               />
             )
           : (
-              <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <KeyboardAwareSheetScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={96} enableFooterMarginAdjustment>
                 <Text testID="repayment-sheet-outstanding" className="mb-4 text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>
                   {t('loans.repay.outstanding', { name: debt.counterparty, amount: formatCurrency(debt.outstanding, locale, debt.currency) })}
                 </Text>
@@ -70,14 +86,7 @@ export function RepaymentSheet({ bookId, debt, onDismiss }: RepaymentSheetProps)
                 />
                 <LoanDateField testID="repayment-form-date" label={t('loans.form.date')} value={form.values.date} error={form.fieldErrors.date} disabled={form.isPending} onPress={() => setPicking(true)} />
                 <LoanFormError testID="repayment-form-error" message={form.formError} />
-                <Button
-                  testID="repayment-form-submit"
-                  label={t(form.isPending ? 'loans.repay.saving' : 'loans.repay.save')}
-                  pending={form.isPending}
-                  disabled={form.isPending}
-                  onPress={form.submit}
-                />
-              </ScrollView>
+              </KeyboardAwareSheetScrollView>
             )}
       </View>
     </BottomSheet>

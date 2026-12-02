@@ -11,7 +11,7 @@ import { useAssistantStore } from '@/features/assistant/store/use-assistant-stor
 import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
-const snapPoints = ['60%', '100%'];
+const snapPoints = ['100%'];
 
 export function AssistantSheet() {
   const themeColors = useThemeColors();
@@ -54,7 +54,7 @@ export function AssistantSheet() {
       handleComponent={AssistantSheetHandle}
       onClose={handleClose}
       style={{ elevation: 12, borderTopLeftRadius: 28, borderTopRightRadius: 28 }}
-      backgroundStyle={{ backgroundColor: themeColors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28 }}
+      backgroundStyle={{ backgroundColor: themeColors.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28 }}
       handleIndicatorStyle={{ backgroundColor: themeColors['border-strong'], width: 48 }}
     >
       <AssistantSheetViewport>

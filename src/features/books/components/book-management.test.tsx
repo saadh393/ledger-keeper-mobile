@@ -78,7 +78,7 @@ describe('book management', () => {
       fireEvent.press(screen.getByTestId('book-switcher-sheet-new-book'));
 
       expect(screen.getByTestId('book-form-sheet-title')).toHaveTextContent('New book');
-      expect(screen.getByTestId('book-form-name').props.value).toBe('');
+      expect(screen.getByTestId('book-form-name')).toHaveDisplayValue('');
       expect(screen.getByTestId('book-form-currency-code')).toHaveTextContent('EUR');
     });
 
@@ -150,7 +150,7 @@ describe('book management', () => {
       fireEvent.changeText(screen.getByTestId('book-form-name'), 'Work');
       fireEvent.press(screen.getByTestId('book-form-sheet-submit'));
       await waitFor(() => expect(screen.getByTestId('book-form-sheet-error-message')).toHaveTextContent('You\'re offline. Check your connection and try again.'));
-      expect(screen.getByTestId('book-form-name').props.value).toBe('Work');
+      expect(screen.getByTestId('book-form-name')).toHaveDisplayValue('Work');
 
       mockApi.onPost('/books').reply(201, created);
       fireEvent.press(screen.getByTestId('book-form-sheet-error-retry'));
@@ -167,7 +167,7 @@ describe('book management', () => {
 
       await waitFor(() => expect(screen.getByTestId('book-form-sheet-error-message')).toHaveTextContent('Something went wrong. Please try again.'));
       expect(screen.getByTestId('book-form-sheet-error-retry')).toBeOnTheScreen();
-      expect(screen.getByTestId('book-form-name').props.value).toBe('Work');
+      expect(screen.getByTestId('book-form-name')).toHaveDisplayValue('Work');
     });
   });
 
@@ -177,7 +177,7 @@ describe('book management', () => {
       fireEvent.press(screen.getByTestId('book-item-edit-b-trip'));
 
       expect(screen.getByTestId('book-form-sheet-title')).toHaveTextContent('Edit book');
-      expect(screen.getByTestId('book-form-name').props.value).toBe('Trip');
+      expect(screen.getByTestId('book-form-name')).toHaveDisplayValue('Trip');
       expect(screen.getByTestId('book-form-currency-code')).toHaveTextContent('USD');
       expect(screen.getByTestId('book-form-sheet-submit')).toBeDisabled();
 

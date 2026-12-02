@@ -1,24 +1,27 @@
 import type { ReceiptImage } from '@/features/receipts/types';
-import type { VoiceRecorderStatus, VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
-import { ArrowUp, Camera, Mic } from 'lucide-react-native';
+import type { VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
+import { ArrowUp, Camera, ChevronDown, Keyboard as KeyboardIcon, Mic, X } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { AiBarCounter } from '@/features/assistant/components/ai-bar-counter';
-import { AiBarHint } from '@/features/assistant/components/ai-bar-hint';
-import { AiBarIconButton } from '@/features/assistant/components/ai-bar-icon-button';
-import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
-import { getMessageLimit } from '@/features/assistant/utils/get-message-limit';
-import { getChatCredits, getReceiptLimit, getVoiceCredits, getVoiceLimit, useRateCard } from '@/features/credits';
+import { useUniwind } from 'uniwind';
+import { AiBarNotice } from '@/features/assistant/components/ai-bar-notice';
+import { AiDockIcon } from '@/features/assistant/components/ai-dock-icon';
+import { AiDockInput } from '@/features/assistant/components/ai-dock-input';
+import { AiDockSlot } from '@/features/assistant/components/ai-dock-slot';
+import { AiDockSwap } from '@/features/assistant/components/ai-dock-swap';
+import { AiSpeakContent } from '@/features/assistant/components/ai-speak-content';
+import { AiThinkingContent } from '@/features/assistant/components/ai-thinking-content';
+import { useAiBar } from '@/features/assistant/hooks/use-ai-bar';
+import { getVoiceCredits } from '@/features/credits';
 import { ReceiptEditor } from '@/features/receipts/components/receipt-editor';
-import { ReceiptNotice } from '@/features/receipts/components/receipt-notice';
 import { ReceiptSourceSheet } from '@/features/receipts/components/receipt-source-sheet';
-import { useReceiptCapture } from '@/features/receipts/hooks/use-receipt-capture';
-import { VoiceNotice } from '@/features/voice/components/voice-notice';
+import { VoiceGlow } from '@/features/voice/components/voice-glow';
+import { VoiceLiveTranscript } from '@/features/voice/components/voice-live-transcript';
 import { VoiceRecordingBar } from '@/features/voice/components/voice-recording-bar';
-import { useVoiceInput } from '@/features/voice/hooks/use-voice-input';
+import { VoiceWaveform } from '@/features/voice/components/voice-waveform';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type AiBarProps = {
@@ -27,98 +30,108 @@ export type AiBarProps = {
   onRecording: (recording: VoiceRecording) => boolean;
 };
 
-const recordingStatuses: VoiceRecorderStatus[] = ['requesting-permission', 'recording', 'stopped'];
+const glass = {
+  dark: { fill: 'rgba(255,255,255,0.08)', edge: 'rgba(255,255,255,0.16)' },
+  light: { fill: 'rgba(255,255,255,0.7)', edge: 'rgba(0,0,0,0.08)' },
+};
+
+const transparent = 'rgba(0,0,0,0)';
 
 export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
-  const rateCard = useRateCard();
-  const text = useAssistantStore(state => state.draft);
-  const setText = useAssistantStore(state => state.setDraft);
-  const isSending = useAssistantStore(state => state.pending?.failure === null);
-  const isVoiceDisabled = useAssistantStore(state => Boolean(state.pending?.voice) && state.pending?.failure?.reason === 'disabled');
-  const voice = useVoiceInput(onRecording);
-  const receipt = useReceiptCapture(onReceipt);
-  const trimmed = text.trim();
-  const maxChars = rateCard.data?.limits.maxMessageChars;
-  const chatCredits = rateCard.data ? getChatCredits(rateCard.data) : undefined;
-  const isChatOff = chatCredits === null;
-  const limit = getMessageLimit(trimmed.length, maxChars);
-  const canSend = Boolean(trimmed) && !limit.isOverLimit && !isChatOff && !isSending;
-  const isVoiceOff = isVoiceDisabled || Boolean(rateCard.data && getVoiceLimit(rateCard.data) === null);
-  const voiceNotice = isVoiceOff ? 'voice-unavailable' : voice.status === 'error' ? voice.reason : null;
-  const receiptLimit = getReceiptLimit(rateCard.data);
-  const isReceiptOff = Boolean(rateCard.data) && receiptLimit === null;
-  const receiptNotice = receipt.error ?? (isReceiptOff ? 'unavailable' : null);
-
-  const send = () => {
-    onSend(trimmed);
-    setText('');
-  };
+  const { theme } = useUniwind();
+  const bar = useAiBar(onSend, onReceipt, onRecording);
+  const { mode, layout, voice, receipt } = bar;
+  const glassTone = glass[theme === 'dark' ? 'dark' : 'light'];
+  const isRecording = mode === 'recording';
+  const showSend = mode === 'typing' && Boolean(bar.trimmed);
+  const surface = themeColors['surface-container'];
+  const ink = themeColors['ink-700'];
+  const onAccent = themeColors['on-accent'];
 
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
-      <View testID="ai-bar" className="bg-paper-100 px-4 pt-2" style={{ paddingBottom: insets.bottom + 8 }}>
-        <View className="relative min-h-[56px] flex-row items-end rounded-[32px] bg-surface-container p-1.5">
-          <AiBarIconButton
-            testID="ai-bar-camera"
-            icon={Camera}
-            label={t(isReceiptOff ? 'receipts.unavailable' : 'assistant.bar.camera')}
-            onPress={receipt.open}
-            disabled={receiptLimit === null || receipt.step !== 'idle' || isSending}
-          />
-          <TextInput
-            testID="ai-bar-input"
-            value={text}
-            onChangeText={setText}
-            multiline
-            editable={!isChatOff}
-            placeholder={t('assistant.bar.placeholder')}
-            placeholderTextColor={themeColors['ink-500']}
-            accessibilityLabel={t('assistant.bar.inputLabel')}
-            className={`max-h-[160px] min-h-[44px] flex-1 px-2 py-[11px] text-body-l text-ink-900 ${isChatOff ? 'opacity-40' : ''}`}
-            style={{ textAlignVertical: 'top' }}
-          />
-          <AiBarIconButton
-            testID="ai-bar-mic"
-            icon={Mic}
-            label={t(isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')}
-            onPress={voice.tap}
-            onLongPress={voice.hold}
-            onPressOut={voice.release}
-            disabled={isChatOff || isVoiceOff || isSending}
-          />
-          <AiBarIconButton testID="ai-bar-send" icon={ArrowUp} label={t('assistant.bar.send')} onPress={send} disabled={!canSend} accent />
-          {recordingStatuses.includes(voice.status)
+      <View testID="ai-bar" className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + 8 }}>
+        {isRecording ? <VoiceGlow /> : null}
+        <View testID="ai-dock-row" onLayout={event => bar.setRowWidth(event.nativeEvent.layout.width)} style={{ height: layout.height }}>
+          {isRecording
             ? (
-                <VoiceRecordingBar
-                  elapsedSeconds={voice.elapsedSeconds}
-                  maxSeconds={voice.maxSeconds}
-                  hitLimit={voice.hitLimit}
-                  level={voice.level}
-                  credits={rateCard.data ? getVoiceCredits(rateCard.data, voice.elapsedSeconds) : null}
-                  canSend={voice.status === 'recording' || Boolean(voice.recording)}
-                  onDiscard={voice.discard}
-                  onSend={voice.send}
-                />
+                <View className="absolute inset-x-0 bottom-full">
+                  <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} />
+                  <VoiceRecordingBar
+                    elapsedSeconds={voice.elapsedSeconds}
+                    maxSeconds={voice.maxSeconds}
+                    hitLimit={voice.hitLimit}
+                    credits={bar.rateCard ? getVoiceCredits(bar.rateCard, voice.elapsedSeconds) : null}
+                    liveStatus={voice.liveStatus}
+                  />
+                </View>
+              )
+            : null}
+          {bar.rowWidth
+            ? (
+                <>
+                  <AiDockSlot frame={layout.left} color={isRecording ? glassTone.fill : surface} borderColor={isRecording ? glassTone.edge : transparent}>
+                    <AiDockSwap key={isRecording || mode === 'typing' ? mode : 'camera'}>
+                      {isRecording
+                        ? <AiDockIcon testID="voice-discard" icon={X} label={t('voice.discard')} color={themeColors['ink-900']} onPress={voice.discard} />
+                        : mode === 'typing'
+                          ? <AiDockIcon testID="ai-bar-close-keyboard" icon={ChevronDown} label={t('assistant.bar.closeKeyboard')} color={ink} onPress={bar.closeKeyboard} />
+                          : (
+                              <AiDockIcon
+                                testID="ai-bar-camera"
+                                icon={Camera}
+                                label={t(bar.isReceiptOff ? 'receipts.unavailable' : 'assistant.bar.camera')}
+                                color={ink}
+                                onPress={receipt.open}
+                                disabled={bar.receiptLimit === null || receipt.step !== 'idle' || bar.isSending}
+                              />
+                            )}
+                    </AiDockSwap>
+                  </AiDockSlot>
+                  <AiDockSlot
+                    frame={layout.center}
+                    color={mode === 'idle' ? themeColors.accent : isRecording ? glassTone.fill : surface}
+                    borderColor={mode === 'typing' ? themeColors['border-strong'] : isRecording ? glassTone.edge : transparent}
+                  >
+                    <AiDockSwap key={mode}>
+                      {mode === 'idle'
+                        ? <AiSpeakContent label={t(bar.isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')} disabled={bar.isMicOff} onPress={voice.tap} onLongPress={voice.hold} onPressOut={voice.release} />
+                        : mode === 'typing'
+                          ? <AiDockInput value={bar.text} editable={!bar.isChatOff} onChangeText={bar.setText} onHeightChange={bar.setInputHeight} onBlur={() => !bar.trimmed && bar.setIsTyping(false)} />
+                          : isRecording ? <VoiceWaveform level={voice.level} /> : <AiThinkingContent />}
+                    </AiDockSwap>
+                  </AiDockSlot>
+                  <AiDockSlot frame={layout.right} color={isRecording || showSend ? themeColors.accent : surface} borderColor={transparent}>
+                    <AiDockSwap key={isRecording ? 'send-voice' : showSend ? 'send' : mode === 'typing' ? 'mic' : 'keyboard'}>
+                      {isRecording
+                        ? <AiDockIcon testID="voice-send" icon={ArrowUp} label={t('voice.send')} color={onAccent} onPress={voice.send} disabled={voice.status !== 'recording' && !voice.recording} />
+                        : showSend
+                          ? <AiDockIcon testID="ai-bar-send" icon={ArrowUp} label={t('assistant.bar.send')} color={onAccent} onPress={bar.send} disabled={!bar.canSend} />
+                          : mode === 'typing'
+                            ? <AiDockIcon testID="ai-bar-voice" icon={Mic} label={t('assistant.bar.mic')} color={ink} onPress={voice.tap} disabled={bar.isMicOff} />
+                            : <AiDockIcon testID="ai-bar-keyboard" icon={KeyboardIcon} label={t('assistant.bar.keyboard')} color={ink} onPress={() => bar.setIsTyping(true)} disabled={bar.isChatOff || bar.isSending} />}
+                    </AiDockSwap>
+                  </AiDockSlot>
+                </>
               )
             : null}
         </View>
-        <View className="mt-1.5 flex-row items-center px-2">
-          {voiceNotice && !isChatOff
-            ? <VoiceNotice reason={voiceNotice} />
-            : receiptNotice && !isChatOff
-              ? <ReceiptNotice reason={receiptNotice} />
-              : <AiBarHint chatCredits={chatCredits} />}
-          {limit.showCounter && maxChars
-            ? <AiBarCounter count={trimmed.length} max={maxChars} isOverLimit={limit.isOverLimit} />
-            : null}
-        </View>
+        <AiBarNotice
+          chatCredits={bar.chatCredits}
+          voiceNotice={bar.voiceNotice}
+          receiptNotice={bar.receiptNotice}
+          count={bar.trimmed.length}
+          max={bar.maxChars}
+          showCounter={bar.limit.showCounter}
+          isOverLimit={bar.limit.isOverLimit}
+        />
       </View>
       {receipt.step === 'choosing' ? <ReceiptSourceSheet onSelect={receipt.choose} onDismiss={receipt.dismiss} /> : null}
-      {receipt.source && receiptLimit !== null
-        ? <ReceiptEditor source={receipt.source} maxBytes={receiptLimit} onReady={receipt.finish} onCancel={receipt.cancel} />
+      {receipt.source && bar.receiptLimit !== null
+        ? <ReceiptEditor source={receipt.source} maxBytes={bar.receiptLimit} onReady={receipt.finish} onCancel={receipt.cancel} />
         : null}
     </KeyboardStickyView>
   );

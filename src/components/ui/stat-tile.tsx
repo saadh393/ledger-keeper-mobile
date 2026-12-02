@@ -8,13 +8,12 @@ export type StatTileProps = {
   value: string | null;
   valueClassName?: string;
   fontSize?: number;
-  stacked?: boolean;
   accessibilityLabel?: string;
   onLongPress?: () => void;
   testID?: string;
 };
 
-export function StatTile({ label, value, valueClassName, fontSize, stacked = false, accessibilityLabel, onLongPress, testID }: StatTileProps) {
+export function StatTile({ label, value, valueClassName, fontSize, accessibilityLabel, onLongPress, testID }: StatTileProps) {
   return (
     <Pressable
       testID={testID}
@@ -23,7 +22,7 @@ export function StatTile({ label, value, valueClassName, fontSize, stacked = fal
       aria-busy={value === null}
       onLongPress={onLongPress}
       delayLongPress={450}
-      className={twMerge('min-w-0 rounded-2xl bg-surface-container px-3 py-2.5', stacked ? 'flex-row items-center justify-between gap-3' : 'flex-1 basis-0')}
+      className="min-w-0 flex-1 basis-0 rounded-2xl bg-surface-container px-3 py-2.5"
     >
       <Text numberOfLines={1} className="text-meta text-ink-500">{label}</Text>
       {value === null

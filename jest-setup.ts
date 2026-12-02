@@ -31,6 +31,12 @@ jest.mock('@react-native-community/netinfo', () =>
 // Mock react-native-reanimated
 jest.mock('react-native-reanimated', () => {
   const View = require('react-native').View;
+  const layoutAnimation = () => {
+    const animation: Record<string, jest.Mock> = {};
+    animation.duration = jest.fn(() => animation);
+    animation.delay = jest.fn(() => animation);
+    return animation;
+  };
 
   return {
     __esModule: true,
@@ -39,12 +45,19 @@ jest.mock('react-native-reanimated', () => {
       ScrollView: View,
       createAnimatedComponent: (component: any) => component,
     },
-    useSharedValue: jest.fn((init = 0) => ({ value: init })),
+    useSharedValue: jest.fn((init = 0) => {
+      const shared = { value: init, get: () => shared.value, set: (next: unknown) => {
+        shared.value = next;
+      } };
+      return shared;
+    }),
     useAnimatedStyle: jest.fn(fn => fn()),
     useDerivedValue: jest.fn((fn: () => any) => ({ value: fn() })),
     useAnimatedProps: jest.fn((fn: () => any) => fn()),
     runOnJS: jest.fn((fn: any) => fn),
     interpolate: jest.fn((value: number, _input: number[], output: number[]) => output[0] ?? value),
+    interpolateColor: jest.fn((_value: number, _input: number[], output: string[]) => output[0]),
+    Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
     ReduceMotion: {
       System: 'system',
       Always: 'always',
@@ -71,12 +84,14 @@ jest.mock('react-native-reanimated', () => {
       out: jest.fn(fn => fn),
       inOut: jest.fn(fn => fn),
     },
-    FadeIn: { duration: jest.fn(() => ({})) },
-    FadeOut: { duration: jest.fn(() => ({})) },
-    FadeInDown: { duration: jest.fn(() => ({})) },
-    FadeInUp: { duration: jest.fn(() => ({})) },
-    FadeInLeft: { duration: jest.fn(() => ({})) },
-    FadeInRight: { duration: jest.fn(() => ({})) },
+    FadeIn: layoutAnimation(),
+    FadeOut: layoutAnimation(),
+    FadeInDown: layoutAnimation(),
+    FadeInUp: layoutAnimation(),
+    FadeInLeft: layoutAnimation(),
+    FadeInRight: layoutAnimation(),
+    FadeOutUp: layoutAnimation(),
+    FadeOutDown: layoutAnimation(),
     SlideInDown: { duration: jest.fn(() => ({})) },
     SlideInUp: { duration: jest.fn(() => ({})) },
     SlideInLeft: { duration: jest.fn(() => ({})) },

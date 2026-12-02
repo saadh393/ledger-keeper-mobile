@@ -1,21 +1,32 @@
+import type { LiveStatus, LiveVoice } from '@/features/voice/utils/create-live-voice';
+import type { LiveText } from '@/features/voice/utils/read-soniox-tokens';
 import type { VoiceRecorderError, VoiceRecorderEvent, VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
-import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import { File } from 'expo-file-system';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { useAudioRecorder } from '@siteed/expo-audio-studio';
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from 'expo-audio';
+import { randomUUID } from 'expo-crypto';
+import { useCallback, useRef, useState } from 'react';
 import { getVoiceLimit, useRateCard } from '@/features/credits';
-import { minVoiceSeconds, voiceLevelIntervalMs, voiceRecordingOptions } from '@/features/voice/constants/voice-recording-options';
+import { minVoiceSeconds, voiceRecordingConfig } from '@/features/voice/constants/voice-recording-options';
+import { useVoiceAutoStop } from '@/features/voice/hooks/use-voice-auto-stop';
+import { base64ToBytes } from '@/features/voice/utils/base64-to-bytes';
+import { createLiveVoice } from '@/features/voice/utils/create-live-voice';
 import { deleteRecordingFile } from '@/features/voice/utils/delete-recording-file';
 import { getPermissionDenial } from '@/features/voice/utils/get-permission-denial';
-import { meteringToLevel } from '@/features/voice/utils/metering-to-level';
+import { pcmToLevel } from '@/features/voice/utils/pcm-to-level';
+import { toFileUri } from '@/features/voice/utils/to-file-uri';
 import { initialVoiceRecorderState, voiceRecorderReducer } from '@/features/voice/utils/voice-recorder-reducer';
 
+const emptyLiveText: LiveText = { final: '', interim: '' };
+
 export function useVoiceRecorder() {
-  const recorder = useAudioRecorder(voiceRecordingOptions);
-  const recorderState = useAudioRecorderState(recorder, voiceLevelIntervalMs);
+  const recorder = useAudioRecorder();
   const maxSeconds = getVoiceLimit(useRateCard().data);
   const [state, setState] = useState(initialVoiceRecorderState);
+  const [level, setLevel] = useState(0);
+  const [liveText, setLiveText] = useState(emptyLiveText);
+  const [liveStatus, setLiveStatus] = useState<LiveStatus>('connecting');
   const stateRef = useRef(state);
+  const liveRef = useRef<LiveVoice | null>(null);
 
   const send = useCallback((event: VoiceRecorderEvent) => {
     stateRef.current = voiceRecorderReducer(stateRef.current, event);
@@ -26,21 +37,24 @@ export function useVoiceRecorder() {
     if (stateRef.current.status !== 'recording')
       return null;
     send({ type: 'stop', hitLimit });
+    const live = liveRef.current;
+    liveRef.current = null;
     try {
-      const durationSeconds = recorder.getStatus().durationMillis / 1000;
-      await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false });
+      const result = await recorder.stopRecording();
+      const durationSeconds = result.durationMs / 1000;
+      const uri = toFileUri(result.fileUri);
       if (durationSeconds < minVoiceSeconds) {
-        deleteRecordingFile(recorder.uri);
+        live?.close();
+        deleteRecordingFile(uri);
         send({ type: 'fail', reason: 'too-short' });
         return null;
       }
-      const file = new File(recorder.uri!);
-      const recording: VoiceRecording = { uri: file.uri, durationSeconds, sizeBytes: file.size, mimeType: 'audio/mp4' };
+      const recording: VoiceRecording = { uri, durationSeconds, sizeBytes: result.size, mimeType: 'audio/wav', live: await live?.finish() ?? null };
       send({ type: 'saved', recording });
       return recording;
     }
     catch {
+      live?.close();
       send({ type: 'fail', reason: 'recording-failed' });
       return null;
     }
@@ -57,13 +71,20 @@ export function useVoiceRecorder() {
         send({ type: 'fail', reason: denial });
         return denial;
       }
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
+      setLiveText(emptyLiveText);
+      setLiveStatus('connecting');
+      const live = createLiveVoice(randomUUID(), { onText: setLiveText, onStatus: setLiveStatus });
+      liveRef.current = live;
+      await recorder.startRecording({ ...voiceRecordingConfig, onAudioStream: async ({ data }) => {
+        const bytes = base64ToBytes(String(data));
+        setLevel(pcmToLevel(bytes));
+        live.send(bytes);
+      } });
       send({ type: 'granted' });
       return null;
     }
     catch {
+      liveRef.current?.close();
       send({ type: 'fail', reason: 'recording-failed' });
       return 'recording-failed';
     }
@@ -75,11 +96,10 @@ export function useVoiceRecorder() {
     const wasRecording = stateRef.current.status === 'recording';
     const uri = stateRef.current.recording?.uri ?? null;
     send({ type: 'reset' });
-    if (wasRecording) {
-      await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false });
-      deleteRecordingFile(recorder.uri);
-    }
+    liveRef.current?.close();
+    liveRef.current = null;
+    if (wasRecording)
+      deleteRecordingFile(toFileUri((await recorder.stopRecording()).fileUri));
     deleteRecordingFile(uri);
   }, [recorder, send]);
 
@@ -87,28 +107,14 @@ export function useVoiceRecorder() {
 
   const isRecording = state.status === 'recording';
 
-  useEffect(() => {
-    if (!isRecording)
-      return;
-    const live = recorder.getStatus();
-    if (maxSeconds !== null && live.durationMillis >= maxSeconds * 1000 - voiceLevelIntervalMs)
-      finish(true);
-    else if (!live.isRecording)
-      finish(false);
-  }, [finish, isRecording, maxSeconds, recorder, recorderState]);
-
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (appState) => {
-      if (appState === 'background')
-        finish(false);
-    });
-    return () => subscription.remove();
-  }, [finish]);
+  useVoiceAutoStop(finish, { isRecording, maxSeconds, durationMs: recorder.durationMs });
 
   return {
     ...state,
-    elapsedSeconds: Math.floor(isRecording ? recorderState.durationMillis / 1000 : state.recording?.durationSeconds ?? 0),
-    level: isRecording ? meteringToLevel(recorderState.metering) : 0,
+    elapsedSeconds: Math.floor(isRecording ? recorder.durationMs / 1000 : state.recording?.durationSeconds ?? 0),
+    level: isRecording ? level : 0,
+    liveText,
+    liveStatus,
     maxSeconds,
     start,
     stop,

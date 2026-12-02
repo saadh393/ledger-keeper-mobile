@@ -85,11 +85,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       },
     ],
     [
+      '@siteed/expo-audio-studio',
+      {
+        enablePhoneStateHandling: false,
+        enableNotifications: false,
+        enableBackgroundAudio: false,
+        enableDeviceDetection: false,
+      },
+    ],
+    [
       'expo-image-picker',
       {
         cameraPermission: `Allow ${Env.EXPO_PUBLIC_NAME} to use the camera to scan receipts.`,
         photosPermission: `Allow ${Env.EXPO_PUBLIC_NAME} to open your photos to scan receipts.`,
-        microphonePermission: false,
       },
     ],
     ['./modules/notification-capture/app.plugin.js', { label: Env.EXPO_PUBLIC_NAME }],

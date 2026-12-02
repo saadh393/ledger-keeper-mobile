@@ -1,8 +1,8 @@
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
-import { Alert } from 'react-native';
 import { showMessage } from 'react-native-flash-message';
+import { useConfirmDialogStore } from '@/components/ui/use-confirm-dialog-store';
 import { TransactionFormSheet } from '@/features/ledger/components/transaction-form-sheet';
 import { apiClient } from '@/lib/api/client';
 import { fireEvent, render, screen, waitFor } from '@/lib/test-utils';
@@ -55,7 +55,7 @@ beforeEach(() => {
   mock = new MockAdapter(apiClient);
   mock.onGet('/categories').reply(200, mockCategories);
   jest.mocked(showMessage).mockClear();
-  jest.spyOn(Alert, 'alert').mockClear();
+  useConfirmDialogStore.setState({ dialog: null });
 });
 
 afterEach(() => {
@@ -77,8 +77,8 @@ describe('transactionFormSheet rendering & modes', () => {
     render(<TransactionFormSheet bookId="book-1" currency="BDT" row={mockRow} onDismiss={jest.fn()} />);
 
     expect(screen.getByTestId('transaction-form-sheet-title')).toHaveTextContent('Edit transaction');
-    expect(screen.getByTestId('transaction-form-title')).toHaveProp('value', 'Lunch');
-    expect(screen.getByTestId('transaction-form-amount')).toHaveProp('value', '250');
+    expect(screen.getByTestId('transaction-form-title')).toHaveDisplayValue('Lunch');
+    expect(screen.getByTestId('transaction-form-amount')).toHaveDisplayValue('250');
     expect(screen.getByText('Food')).toBeOnTheScreen();
   });
 });
@@ -296,8 +296,8 @@ describe('transactionFormSheet server errors & discard', () => {
       expect(screen.getByText('Title is reserved')).toBeOnTheScreen();
     });
 
-    expect(screen.getByTestId('transaction-form-title')).toHaveProp('value', 'Test Title');
-    expect(screen.getByTestId('transaction-form-amount')).toHaveProp('value', '500');
+    expect(screen.getByTestId('transaction-form-title')).toHaveDisplayValue('Test Title');
+    expect(screen.getByTestId('transaction-form-amount')).toHaveDisplayValue('500');
   });
 
   it('keeps sheet open and shows banner on offline/server failure', async () => {
@@ -325,17 +325,16 @@ describe('transactionFormSheet server errors & discard', () => {
     fireEvent.changeText(screen.getByTestId('transaction-form-title'), 'Changed Title');
     fireEvent.press(screen.getByTestId('transaction-form-sheet-close-button'));
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Discard changes?',
-      'You have unsaved changes. Are you sure you want to discard them?',
-      expect.any(Array),
-    );
+    expect(useConfirmDialogStore.getState().dialog).toMatchObject({
+      title: 'Discard changes?',
+      message: 'You have unsaved changes. Are you sure you want to discard them?',
+    });
   });
 
   it('closes without prompt when closing without changes', () => {
     render(<TransactionFormSheet bookId="book-1" currency="BDT" row={mockRow} onDismiss={jest.fn()} />);
 
     fireEvent.press(screen.getByTestId('transaction-form-sheet-close-button'));
-    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(useConfirmDialogStore.getState().dialog).toBeNull();
   });
 });

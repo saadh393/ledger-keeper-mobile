@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, EmptyState, Input, Text } from '@/components/ui';
 import { useLaunchableApps } from '@/features/auto-capture/api/use-launchable-apps';
@@ -57,7 +58,7 @@ export function CaptureAppsScreen() {
   }
 
   return (
-    <View testID="capture-apps-screen" className="flex-1 bg-paper-100">
+    <KeyboardAvoidingView testID="capture-apps-screen" behavior="padding" style={{ flex: 1, backgroundColor: themeColors['paper-100'] }}>
       <View className="px-4 pt-3">
         <Input testID="capture-apps-search" placeholder={t('autoCapture.apps.search')} value={search} onChangeText={setSearch} autoCorrect={false} containerClassName="mb-1" />
         <Text className="text-meta text-ink-500">{t('autoCapture.apps.hiddenNote')}</Text>
@@ -71,6 +72,6 @@ export function CaptureAppsScreen() {
         {chosen.size === 0 ? <Text testID="capture-apps-hint" className="text-center text-meta text-ink-500">{t('autoCapture.apps.chooseOne')}</Text> : null}
         <Button testID="capture-apps-done" label={t('autoCapture.apps.done')} pending={save.isPending} disabled={chosen.size === 0 || save.isPending || !query.data} onPress={done} />
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }

@@ -6,7 +6,6 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { ArtifactCard } from '@/features/assistant/components/artifacts/artifact-card';
 import { ArtifactLink } from '@/features/assistant/components/artifacts/artifact-link';
-import { DebtArtifactAmount } from '@/features/assistant/components/artifacts/debt-artifact-amount';
 import { ShowAllButton } from '@/features/assistant/components/artifacts/show-all-button';
 import { getVisibleRows } from '@/features/assistant/utils/get-visible-rows';
 import { LoanSummary } from '@/features/loans/components/loan-summary';
@@ -43,9 +42,16 @@ export function DebtListArtifact({ data }: DebtListArtifactProps) {
         </>
       )}
     >
-      <View className="flex-row gap-3 pt-2">
-        <DebtArtifactAmount label={t('loans.totals.lent')} value={lent} emphasis />
-        <DebtArtifactAmount label={t('loans.totals.borrowed')} value={borrowed} emphasis />
+      <View className="flex-row gap-3 pt-3">
+        {[
+          { key: 'lent', label: t('loans.totals.lent'), value: lent, className: 'text-forest-500' },
+          { key: 'borrowed', label: t('loans.totals.borrowed'), value: borrowed, className: 'text-ink-900' },
+        ].map(total => (
+          <View key={total.key} className="min-w-0 flex-1">
+            <Text className="text-meta text-ink-500">{total.label}</Text>
+            <Text numberOfLines={1} className={`text-title font-semibold ${total.className}`} style={{ fontVariant: ['tabular-nums'] }}>{total.value}</Text>
+          </View>
+        ))}
       </View>
       {data.rows.length
         ? getVisibleRows(data.rows, showAll).map(row => (

@@ -15,8 +15,8 @@ export function AssistantMessage({ message, currency = 'BDT' }: { message: ChatM
       {voice ? <VoiceNoteBubble voice={voice} /> : null}
       {message.text && isUser && !voice
         ? (
-            <View className="max-w-[85%] rounded-3xl rounded-tr bg-paper-200 px-4 py-2.5">
-              <Text selectable className="text-body text-ink-900">{message.text}</Text>
+            <View className="max-w-[85%] rounded-3xl rounded-tr bg-selected px-4 py-2.5">
+              <Text selectable className="text-body text-on-selected">{message.text}</Text>
             </View>
           )
         : null}

@@ -20,9 +20,10 @@ import { useCopyTransaction } from '@/features/ledger/hooks/use-copy-transaction
 import { useLedgerRowActions } from '@/features/ledger/hooks/use-ledger-row-actions';
 import { useLedgerFiltersStore } from '@/features/ledger/store/use-ledger-filters-store';
 import { filterRows, isAmountSort } from '@/features/ledger/utils/filter-rows';
+import { formatDayNet } from '@/features/ledger/utils/format-day-net';
+import { formatLedgerDay } from '@/features/ledger/utils/format-ledger-day';
 import { groupRowsByDay } from '@/features/ledger/utils/group-rows-by-day';
 import { formatMonthLabel } from '@/features/ledger/utils/month';
-import { formatDayHeader } from '@/lib/format/day-header';
 import { toDayKey } from '@/lib/format/day-key';
 import { useDebouncedValue } from '@/lib/hooks/use-debounced-value';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
@@ -71,7 +72,7 @@ export function TransactionList({ month, firstDay, lastDay }: TransactionListPro
 
   const renderItem = React.useCallback<ListRenderItem<LedgerListItem>>(
     ({ item }) => (item.type === 'day'
-      ? <LedgerDayHeader label={formatDayHeader(item.day, locale, today)} />
+      ? <LedgerDayHeader label={formatLedgerDay(item.day, locale, today)} total={formatDayNet(item.net, locale, currency)} />
       : (
           <LedgerRow
             row={item.row}
@@ -122,7 +123,7 @@ export function TransactionList({ month, firstDay, lastDay }: TransactionListPro
         getItemType={item => item.type}
         refreshing={refreshing}
         onRefresh={refresh}
-        contentContainerStyle={{ paddingBottom: 16 + 56 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
         ListEmptyComponent={table.data.rows.length
           ? (
               <EmptyState

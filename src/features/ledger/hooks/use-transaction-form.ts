@@ -5,7 +5,7 @@ import type { TransactionFormValues } from '@/features/ledger/schemas/transactio
 import type { Month } from '@/features/ledger/utils/month';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
+import { showConfirm } from '@/components/ui/use-confirm-dialog-store';
 import { useCategories } from '@/features/categories/api/use-categories';
 import { useTransactionFormSchema } from '@/features/ledger/hooks/use-transaction-form-schema';
 import { useTransactionSubmit } from '@/features/ledger/hooks/use-transaction-submit';
@@ -88,14 +88,14 @@ export function useTransactionForm({
     if (isPending)
       return;
     if (hasFormChanges(formValues, row, initialDateRef.current)) {
-      Alert.alert(
-        t('ledger.form.discardTitle'),
-        t('ledger.form.discardMessage'),
-        [
-          { text: t('ledger.form.keepEditing'), style: 'cancel' },
-          { text: t('ledger.form.discard'), style: 'destructive', onPress: onDismiss },
-        ],
-      );
+      showConfirm({
+        title: t('ledger.form.discardTitle'),
+        message: t('ledger.form.discardMessage'),
+        cancelLabel: t('ledger.form.keepEditing'),
+        confirmLabel: t('ledger.form.discard'),
+        destructive: true,
+        onConfirm: onDismiss,
+      });
     }
     else {
       onDismiss();

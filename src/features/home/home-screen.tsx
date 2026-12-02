@@ -6,23 +6,19 @@ import { useSendMessage } from '@/features/assistant/api/use-send-message';
 import { AiBar } from '@/features/assistant/components/ai-bar';
 import { AssistantSheet } from '@/features/assistant/components/assistant-sheet';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
-import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { CurrencyPickerSheet } from '@/features/currency';
 import {
-  AddTransactionButton,
   LedgerStats,
   LedgerToolbar,
-  TransactionFormSheet,
   TransactionList,
   useLedgerMonth,
   useLedgerMonthSync,
 } from '@/features/ledger';
+import { LedgerListFade } from '@/features/ledger/components/ledger-list-fade';
 
 export function HomeScreen() {
   useLedgerMonthSync();
   const ledgerMonth = useLedgerMonth();
-  const activeBook = useActiveBook();
-  const [isAddOpen, setIsAddOpen] = React.useState(false);
   const isAssistantOpen = useAssistantStore(state => state.isOpen);
   const { send, sendRecording, sendReceipt } = useSendMessage();
 
@@ -46,21 +42,11 @@ export function HomeScreen() {
         <LedgerToolbar />
         <View className="mt-2 flex-1">
           <TransactionList month={ledgerMonth.month} firstDay={ledgerMonth.firstDay} lastDay={ledgerMonth.lastDay} />
-          {isAssistantOpen ? null : <AddTransactionButton bottomInset={0} onPress={() => setIsAddOpen(true)} />}
+          <LedgerListFade />
         </View>
         {isAssistantOpen ? <AssistantSheet /> : null}
       </View>
       <AiBar onSend={send} onReceipt={sendReceipt} onRecording={sendRecording} />
-      {isAddOpen
-        ? (
-            <TransactionFormSheet
-              bookId={activeBook.activeBookId ?? ''}
-              currency={activeBook.activeBook?.currency ?? 'BDT'}
-              viewedMonth={ledgerMonth.month}
-              onDismiss={() => setIsAddOpen(false)}
-            />
-          )
-        : null}
       <CurrencyPickerSheet />
     </View>
   );

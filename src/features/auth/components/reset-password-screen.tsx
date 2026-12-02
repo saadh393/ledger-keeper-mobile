@@ -5,6 +5,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Input, Text } from '@/components/ui';
 import { getFieldError } from '@/components/ui/form-utils';
+import { KeyboardFormAction } from '@/components/ui/keyboard-form-action';
 import { authClient } from '@/features/auth/api/auth-client';
 import { resetPassword } from '@/features/auth/api/reset-password';
 import { AuthPageLayout } from '@/features/auth/components/auth-page-layout';
@@ -99,17 +100,19 @@ export function ResetPasswordScreen() {
         )}
       </form.Field>
       {error ? <Text testID="reset-error" accessibilityRole="alert" className="mb-4 rounded-xl bg-clay-100 p-3 text-meta text-clay-500">{error}</Text> : null}
-      <form.Subscribe selector={state => state.isSubmitting}>
-        {isSubmitting => (
-          <Button
-            testID="reset-submit"
-            label={isSubmitting ? t('auth.reset.saving') : t('auth.reset.save')}
-            pending={isSubmitting}
-            disabled={isSubmitting}
-            onPress={() => form.handleSubmit()}
-          />
-        )}
-      </form.Subscribe>
+      <KeyboardFormAction>
+        <form.Subscribe selector={state => state.isSubmitting}>
+          {isSubmitting => (
+            <Button
+              testID="reset-submit"
+              label={isSubmitting ? t('auth.reset.saving') : t('auth.reset.save')}
+              pending={isSubmitting}
+              disabled={isSubmitting}
+              onPress={() => form.handleSubmit()}
+            />
+          )}
+        </form.Subscribe>
+      </KeyboardFormAction>
     </AuthPageLayout>
   );
 }

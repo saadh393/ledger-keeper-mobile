@@ -19,7 +19,7 @@ describe('chart artifacts', () => {
 
   it('says there was no spending when every value is zero', () => {
     render(<Artifact type="trend" data={trend([0, 0, 0])} />);
-    expect(screen.getByTestId('trend-artifact-empty')).toHaveTextContent('No spending in this period');
+    expect(screen.getByTestId('trend-artifact-empty')).toHaveTextContent('No spending logged yet. Add an expense to see the daily trend.');
   });
 
   it('rejects a trend whose labels do not match its values', () => {

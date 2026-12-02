@@ -2,8 +2,9 @@ import type { useLoanForm } from '@/features/loans/hooks/use-loan-form';
 import type { DebtDirection } from '@/features/loans/schemas/debt-schema';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
-import { Button, Input, SegmentedControl, Text } from '@/components/ui';
+import { View } from 'react-native';
+import { Input, SegmentedControl, Text } from '@/components/ui';
+import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
 import { LoanDateField } from '@/features/loans/components/loan-date-field';
 import { LoanFormError } from '@/features/loans/components/loan-form-error';
 
@@ -23,7 +24,7 @@ export function LoanFormFields({ form, currency, onPickDate, onPickDueDate }: Lo
   ], [t]);
 
   return (
-    <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <KeyboardAwareSheetScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={96} enableFooterMarginAdjustment>
       <View className="mb-4">
         {form.isEditing
           ? <Text testID="loan-form-direction-readonly" className="text-label text-ink-500">{t(values.direction === 'lent' ? 'loans.direction.lent' : 'loans.direction.borrowed')}</Text>
@@ -73,15 +74,6 @@ export function LoanFormFields({ form, currency, onPickDate, onPickDueDate }: Lo
         maxLength={500}
       />
       <LoanFormError testID="loan-form-error" message={form.formError} />
-      <View className="mt-2 mb-4">
-        <Button
-          testID="loan-form-submit"
-          label={t(isPending ? 'loans.form.saving' : form.isEditing ? 'loans.form.save' : 'loans.actions.add')}
-          pending={isPending}
-          disabled={form.isSaveDisabled}
-          onPress={form.submit}
-        />
-      </View>
-    </ScrollView>
+    </KeyboardAwareSheetScrollView>
   );
 }

@@ -11,5 +11,6 @@ export function useLaunchableApps() {
       return { apps, allowed };
     },
     staleTime: 0,
+    networkMode: 'always',
   });
 }

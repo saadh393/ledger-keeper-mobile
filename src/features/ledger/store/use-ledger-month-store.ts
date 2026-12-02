@@ -1,5 +1,6 @@
 import type { Month } from '@/features/ledger/utils/month';
 import { create } from 'zustand';
+import { isFutureMonth } from '@/features/ledger/utils/is-future-month';
 import { getCurrentMonth, getNextMonth, getPreviousMonth, isCurrentMonth } from '@/features/ledger/utils/month';
 
 type LedgerMonthState = {
@@ -9,6 +10,7 @@ type LedgerMonthState = {
   goToPreviousMonth: () => void;
   goToNextMonth: () => void;
   goToCurrentMonth: () => void;
+  setMonth: (month: Month) => void;
 };
 
 export const useLedgerMonthStore = create<LedgerMonthState>()(set => ({
@@ -21,4 +23,5 @@ export const useLedgerMonthStore = create<LedgerMonthState>()(set => ({
     const now = new Date();
     set({ now, month: getCurrentMonth(now) });
   },
+  setMonth: month => set(state => (isFutureMonth(month, state.now) ? state : { month })),
 }));

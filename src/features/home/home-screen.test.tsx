@@ -117,7 +117,7 @@ describe('homeScreen transaction actions', () => {
     await act(() => i18n.changeLanguage('en'));
   });
 
-  it('opens Add transaction sheet when the floating pill is tapped', async () => {
+  it('keeps Add transaction hidden and offers voice, camera and keyboard in the dock', async () => {
     useAuthStore.setState({ status: 'signedIn' });
     mock.onGet('/books').reply(200, {
       items: [{ id: 'book-1', name: 'Personal', currency: 'BDT', isDefault: true, createdAt: '2026-01-01T00:00:00.000Z' }],
@@ -146,13 +146,11 @@ describe('homeScreen transaction actions', () => {
       expect(mock.history.get.some(req => req.url === '/books')).toBe(true);
     });
 
-    const addButton = screen.getByTestId('ledger-add-transaction-button');
-    expect(addButton).toBeOnTheScreen();
-    fireEvent.press(addButton);
-
-    await waitFor(() => {
-      expect(screen.getByTestId('transaction-form-sheet')).toBeOnTheScreen();
-      expect(screen.getByTestId('transaction-form-sheet-title')).toHaveTextContent('Add transaction');
-    });
+    expect(screen.queryByTestId('ledger-add-transaction-button')).not.toBeOnTheScreen();
+    fireEvent(screen.getByTestId('ai-dock-row'), 'layout', { nativeEvent: { layout: { width: 336, height: 48 } } });
+    expect(screen.getByTestId('ai-bar-mic')).toBeOnTheScreen();
+    expect(screen.getByTestId('ai-bar-camera')).toBeOnTheScreen();
+    fireEvent.press(screen.getByTestId('ai-bar-keyboard'));
+    expect(screen.getByTestId('ai-bar-input')).toBeOnTheScreen();
   });
 });

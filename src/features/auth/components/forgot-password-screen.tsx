@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Button, Input, Text } from '@/components/ui';
 import { getFieldError } from '@/components/ui/form-utils';
+import { KeyboardFormAction } from '@/components/ui/keyboard-form-action';
 import { getAuthErrorMessage } from '@/features/auth/api/auth-client';
 import { requestPasswordReset } from '@/features/auth/api/request-password-reset';
 import { AuthPageLayout } from '@/features/auth/components/auth-page-layout';
@@ -69,17 +70,19 @@ export function ForgotPasswordScreen() {
       </form.Field>
       {sent ? <Text testID="forgot-sent" accessibilityRole="alert" className="mb-4 rounded-xl bg-selected p-3 text-body text-on-selected">{t('auth.reset.sent')}</Text> : null}
       {error ? <Text testID="forgot-error" accessibilityRole="alert" className="mb-4 rounded-xl bg-clay-100 p-3 text-meta text-clay-500">{error}</Text> : null}
-      <form.Subscribe selector={state => state.isSubmitting}>
-        {isSubmitting => (
-          <Button
-            testID="forgot-submit"
-            label={isSubmitting ? t('auth.reset.sending') : cooldown > 0 ? t('auth.reset.resendIn', { seconds: cooldown }) : t('auth.reset.send')}
-            pending={isSubmitting}
-            disabled={isSubmitting || cooldown > 0}
-            onPress={() => form.handleSubmit()}
-          />
-        )}
-      </form.Subscribe>
+      <KeyboardFormAction>
+        <form.Subscribe selector={state => state.isSubmitting}>
+          {isSubmitting => (
+            <Button
+              testID="forgot-submit"
+              label={isSubmitting ? t('auth.reset.sending') : cooldown > 0 ? t('auth.reset.resendIn', { seconds: cooldown }) : t('auth.reset.send')}
+              pending={isSubmitting}
+              disabled={isSubmitting || cooldown > 0}
+              onPress={() => form.handleSubmit()}
+            />
+          )}
+        </form.Subscribe>
+      </KeyboardFormAction>
       <View className="mt-4">
         <Button testID="forgot-back" variant="text" label={t('auth.reset.backToSignIn')} onPress={() => router.back()} />
       </View>

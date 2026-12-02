@@ -1,3 +1,4 @@
+import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { createTransaction } from '@/features/ledger/api/create-transaction';
 import type { TransactionFormInitial } from '@/features/ledger/hooks/use-transaction-form';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
@@ -6,7 +7,8 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheet, useBottomSheetModalRef } from '@/components/ui';
+import { BottomSheet, Button, useBottomSheetModalRef } from '@/components/ui';
+import { SheetFooter } from '@/components/ui/sheet-footer';
 import { TransactionCategoryPicker } from '@/features/ledger/components/transaction-category-picker';
 import { TransactionDatePicker } from '@/features/ledger/components/transaction-date-picker';
 import { TransactionFormFields } from '@/features/ledger/components/transaction-form-fields';
@@ -59,6 +61,18 @@ export function TransactionFormSheet({
     modal.present();
   }, [modal]);
 
+  const renderFooter = (props: BottomSheetFooterProps) => (
+    <SheetFooter {...props}>
+      <Button
+        testID="transaction-form-submit"
+        label={form.isPending ? t('ledger.form.saving') : t('ledger.form.save')}
+        pending={form.isPending}
+        disabled={form.isSaveDisabled}
+        onPress={form.handleSubmit}
+      />
+    </SheetFooter>
+  );
+
   const renderContent = () => {
     if (isPickingCategory) {
       return (
@@ -109,6 +123,7 @@ export function TransactionFormSheet({
       onDismiss={onDismiss}
       testID={testID}
       snapPoints={['90%']}
+      footerComponent={isPickingCategory || isPickingDate ? undefined : renderFooter}
     >
       <View testID={testID} className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
         {renderContent()}

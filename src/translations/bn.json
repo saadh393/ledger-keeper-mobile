@@ -2,12 +2,17 @@
   "assistant": {
     "artifacts": {
       "deleted": "মুছে ফেলা হয়েছে",
+      "in": "আয় {{amount}}",
       "insight": "পরামর্শ",
+      "noIncome": "এই সময়ে কোনো আয় যোগ করা হয়নি",
       "noTransactions": "এখনো কোনো লেনদেন মেলেনি।",
+      "out": "খরচ {{amount}}",
       "saved_one": "{{total}}টি লেনদেন সেভ হয়েছে",
       "saved_other": "{{total}}টি লেনদেন সেভ হয়েছে",
       "showAll": "সব {{total}}টি দেখুন",
       "summary": "সারসংক্ষেপ",
+      "totalExpense": "মোট খরচ",
+      "totalIncome": "মোট আয়",
       "transactions_one": "{{total}}টি লেনদেন",
       "transactions_other": "{{total}}টি লেনদেন",
       "unavailable": "এই আইটেমটি এই সংস্করণে দেখানো যাচ্ছে না",
@@ -15,13 +20,17 @@
     },
     "bar": {
       "camera": "রসিদ স্ক্যান করুন",
+      "closeKeyboard": "ভয়েসে ফিরুন",
       "counter": "{{length}} / {{max}}",
       "disclaimer": "AI ভুল করতে পারে",
       "hint": "প্রতি বার্তায় ≈{{credits}} ক্রেডিট · AI ভুল করতে পারে",
       "inputLabel": "সহকারীকে বার্তা লিখুন",
+      "keyboard": "টাইপ করুন",
       "mic": "ভয়েস নোট রেকর্ড করুন",
-      "placeholder": "লিখুন, বলুন, বা রসিদের ছবি তুলুন",
+      "processing": "বুঝে নিচ্ছি…",
       "send": "বার্তা পাঠান",
+      "speak": "বলতে ট্যাপ করুন",
+      "typePlaceholder": "লেনদেন লিখুন",
       "unavailable": "AI চ্যাট এখন পাওয়া যাচ্ছে না"
     },
     "charts": {
@@ -30,6 +39,7 @@
       "category": "ক্যাটাগরি অনুযায়ী খরচ",
       "noData": "এই সময়ের কোনো তথ্য নেই",
       "noSpending": "এই সময়ে কোনো খরচ নেই",
+      "noSpendingHint": "এখনো কোনো খরচ যোগ করা হয়নি। দৈনিক প্রবণতা দেখতে একটি খরচ যোগ করুন।",
       "peak": "সর্বোচ্চ দিন",
       "peakOn": "{{label}} তারিখে সর্বোচ্চ {{amount}}",
       "total": "মোট",
@@ -363,6 +373,7 @@
     "history": {
       "empty": "এখনো কোনো ক্রেডিট কার্যক্রম নেই",
       "error": "ক্রেডিট ইতিহাস লোড করা যায়নি",
+      "next": "পরের পাতা",
       "operation": {
         "chat_one": "চ্যাট মেসেজ · {{credits}} ক্রেডিট",
         "chat_other": "চ্যাট মেসেজ · {{credits}} ক্রেডিট",
@@ -371,6 +382,8 @@
         "voice_one": "ভয়েস নোট · {{credits}} ক্রেডিট",
         "voice_other": "ভয়েস নোট · {{credits}} ক্রেডিট"
       },
+      "page": "পাতা {{page}} / {{total}}",
+      "previous": "আগের পাতা",
       "purchase": "{{planName}} কেনা হয়েছে",
       "title": "ইতিহাস",
       "type": {
@@ -602,6 +615,11 @@
       "shownOfTotal": "{{total}}টির মধ্যে {{shown}}টি লেনদেন",
       "transactions": "লেনদেন"
     },
+    "monthPicker": {
+      "nextYear": "পরের বছর",
+      "previousYear": "আগের বছর",
+      "title": "মাস বেছে নিন"
+    },
     "more": {
       "label": "আরও অপশন",
       "manageCategories": "ক্যাটাগরি পরিচালনা"
@@ -626,6 +644,7 @@
       "error": "এই মাসের হিসাব লোড করা যায়নি",
       "expense": "খরচ",
       "income": "আয়",
+      "left": "{{amount}} বাকি",
       "netPosition": "নিট অবস্থান",
       "retry": "আবার চেষ্টা করুন",
       "short": {
@@ -633,7 +652,8 @@
         "expense": "খরচ",
         "income": "আয়",
         "net": "নিট"
-      }
+      },
+      "spentShare": "আয়ের {{percent}}% খরচ হয়েছে"
     },
     "summary": {
       "hide": "সারাংশ লুকান",
@@ -663,6 +683,8 @@
     "card": {
       "borrowedFrom": "{{name}} এর কাছ থেকে ধার নিয়েছেন",
       "lentTo": "{{name}} কে ধার দিয়েছেন",
+      "moneyBorrowed": "আপনার ধার নেওয়া টাকা",
+      "moneyLent": "আপনার ধার দেওয়া টাকা",
       "noOpenLoans": "কোনো চলমান ধার নেই",
       "original": "মূল",
       "outstanding": "বাকি",
@@ -872,11 +894,16 @@
     "credits": "≈{{credits}} ক্রেডিট",
     "discard": "রেকর্ডিং বাদ দিন",
     "failed": "এই নোটটি লেখায় রূপান্তর করা যায়নি",
+    "hint": "যেকোনো ভাষায় বলুন, যেমন “দুপুরের খাবার ২৫০ টাকা” বা “lunch 250”",
     "limitReached": "সময়সীমা শেষ",
+    "listening": "শুনছি…",
+    "live": "লাইভ",
     "noSpeech": "কোনো কথা শোনা যায়নি",
     "note": "ভয়েস নোট · {{duration}}",
+    "offlineHint": "লাইভ লেখা বন্ধ। পাঠালে আপনার কথা দেখা যাবে।",
     "openSettings": "সেটিংস খুলুন",
     "permission": "রেকর্ড করতে মাইক্রোফোনের অনুমতি লাগবে",
+    "recording": "রেকর্ড হচ্ছে",
     "recordingFailed": "রেকর্ড করা যায়নি। আবার চেষ্টা করুন।",
     "send": "রেকর্ডিং পাঠান",
     "timer": "{{elapsed}} / {{max}}",

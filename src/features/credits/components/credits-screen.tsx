@@ -12,10 +12,11 @@ import { useCreditUsage } from '@/features/credits/api/use-credit-usage';
 import { BuyCreditsSheet } from '@/features/credits/components/buy-credits-sheet';
 import { CreditsBalance } from '@/features/credits/components/credits-balance';
 import { CreditsHistoryEmpty } from '@/features/credits/components/credits-history-empty';
+import { CreditsHistoryPager } from '@/features/credits/components/credits-history-pager';
 import { CreditsHistoryRow } from '@/features/credits/components/credits-history-row';
 import { CreditsUsage } from '@/features/credits/components/credits-usage';
 import { collapseLedgerEntries } from '@/features/credits/utils/collapse-ledger-entries';
-import { LoanListFooter } from '@/features/loans/components/loan-list-footer';
+import { getPageCount } from '@/lib/api/get-page-count';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
 
 export function CreditsScreen() {
@@ -24,10 +25,11 @@ export function CreditsScreen() {
   const insets = useSafeAreaInsets();
   const balance = useCreditBalance();
   const usage = useCreditUsage();
-  const ledger = useCreditLedger();
+  const [page, setPage] = React.useState(1);
+  const ledger = useCreditLedger(page);
   const [refreshing, setRefreshing] = React.useState(false);
   const [buying, setBuying] = React.useState(false);
-  const entries = React.useMemo(() => collapseLedgerEntries(ledger.data?.pages.flatMap(page => page.items) ?? []), [ledger.data]);
+  const entries = React.useMemo(() => collapseLedgerEntries(ledger.data?.items ?? []), [ledger.data]);
 
   const renderItem = React.useCallback<ListRenderItem<CreditLedgerEntry>>(
     ({ item }) => <CreditsHistoryRow entry={item} locale={locale} />,
@@ -40,11 +42,6 @@ export function CreditsScreen() {
     setRefreshing(false);
   };
 
-  const loadMore = () => {
-    if (ledger.hasNextPage && !ledger.isFetchingNextPage && !ledger.isError)
-      ledger.fetchNextPage();
-  };
-
   return (
     <View testID="credits-screen" className="flex-1 bg-paper-100">
       <FlashList
@@ -54,8 +51,6 @@ export function CreditsScreen() {
         keyExtractor={item => item.id}
         refreshing={refreshing}
         onRefresh={refresh}
-        onEndReached={loadMore}
-        onEndReachedThreshold={0.5}
         contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
         ListHeaderComponent={(
           <>
@@ -65,7 +60,7 @@ export function CreditsScreen() {
           </>
         )}
         ListEmptyComponent={<CreditsHistoryEmpty query={ledger} />}
-        ListFooterComponent={<LoanListFooter loading={ledger.isFetchingNextPage} />}
+        ListFooterComponent={ledger.data ? <CreditsHistoryPager page={page} pageCount={getPageCount(ledger.data)} locale={locale} onChange={setPage} /> : null}
       />
       {buying ? <BuyCreditsSheet onDismiss={() => setBuying(false)} /> : null}
     </View>

@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { useThemeConfig } from '@/components/ui/use-theme-config';
 
@@ -101,6 +102,7 @@ function Providers({ children }: { children: React.ReactNode }) {
             <BottomSheetModalProvider>
               {children}
               <FlashMessage position="top" />
+              <ConfirmDialog />
             </BottomSheetModalProvider>
           </APIProvider>
         </ThemeProvider>

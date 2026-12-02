@@ -27,7 +27,7 @@ export function LoanDateField({ label, value, placeholder, error, disabled, clea
   return (
     <View className="mb-4">
       <Text className="mb-1 text-label text-ink-900">{label}</Text>
-      <View className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container ${error ? 'border-clay-500' : 'border-transparent'} ${disabled ? 'opacity-50' : ''}`}>
+      <View className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container ${error ? 'border-clay-500' : 'border-border-strong'} ${disabled ? 'opacity-50' : ''}`}>
         <Pressable
           testID={testID}
           accessibilityRole="button"

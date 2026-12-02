@@ -23,7 +23,7 @@ jest.mock('expo-file-system', () => ({
 
 const book = { id: 'b1', name: 'Personal', currency: 'BDT', isDefault: true, createdAt: '2026-01-01T00:00:00.000Z' };
 const conversation = { id: 'c1', bookId: 'b1', title: 'Chat', currency: 'BDT', messages: [], hasMore: false };
-const recording = { uri: 'file:///note.m4a', durationSeconds: 12, sizeBytes: 3, mimeType: 'audio/mp4' as const };
+const recording = { uri: 'file:///note.m4a', durationSeconds: 12, sizeBytes: 3, mimeType: 'audio/wav' as const, live: null };
 const url = '/conversations/c1/voice';
 
 function reply(state: string, charged = 1) {
@@ -70,7 +70,7 @@ describe('voice upload', () => {
     const result = setup();
     act(() => void result.current.sendRecording(recording));
     await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
-    expect(mock.history.post[0].headers).toMatchObject({ 'Content-Type': 'application/octet-stream', 'x-audio-type': 'audio/mp4', 'x-client-audio-id': 'key-1' });
+    expect(mock.history.post[0].headers).toMatchObject({ 'Content-Type': 'application/octet-stream', 'x-audio-type': 'audio/wav', 'x-client-audio-id': 'key-1' });
     expect(mockDelete).toHaveBeenCalledWith(recording.uri);
   });
 
@@ -109,5 +109,32 @@ describe('voice upload', () => {
     const result = setup();
     act(() => void result.current.sendRecording(recording));
     await waitFor(() => expect(useAssistantStore.getState().pending?.failure?.reason).toBe('too_large'));
+  });
+
+  describe('live transcript', () => {
+    const live = { clientAudioId: 'live-1', sessionToken: 'sealed', transcript: 'Spent 250' };
+    const liveUrl = '/conversations/c1/voice/transcript';
+
+    it('sends only the transcript, keyed by the live session audio id', async () => {
+      mock.onPost(liveUrl).reply(201, reply('transcribed'));
+      const result = setup();
+      act(() => void result.current.sendRecording({ ...recording, live }));
+      await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
+      expect(mock.history.post).toHaveLength(1);
+      expect(JSON.parse(mock.history.post[0].data)).toEqual({ sessionToken: 'sealed', transcript: 'Spent 250' });
+      expect(mockDelete).toHaveBeenCalledWith(recording.uri);
+    });
+
+    it('falls back to uploading the file when a retry needs a new key', async () => {
+      mock.onPost(liveUrl).reply(422, { message: 'This voice session has expired', data: { code: 'voice_session_expired' } });
+      mock.onPost(url).reply(201, reply('transcribed'));
+      const result = setup();
+      act(() => void result.current.sendRecording({ ...recording, live }));
+      await waitFor(() => expect(useAssistantStore.getState().pending?.failure?.reason).toBe('failed'));
+      act(() => result.current.retry());
+      await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
+      expect(mock.history.post.map(request => request.url)).toEqual([liveUrl, url]);
+      expect(audioIds()[1]).toBe('key-1');
+    });
   });
 });

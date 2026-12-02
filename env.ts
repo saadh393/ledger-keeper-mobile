@@ -35,6 +35,10 @@ export const envSchema = z
     },
   );
 
+const exposedSecrets = Object.keys(process.env).filter(key => key.startsWith('EXPO_PUBLIC_') && /SONIOX|SECRET|PRIVATE|PASSWORD/.test(key));
+if (exposedSecrets.length)
+  throw new Error(`These variables would ship inside the app and must stay on the server: ${exposedSecrets.join(', ')}`);
+
 // Config records per environment
 const EXPO_PUBLIC_APP_ENV = (process.env.EXPO_PUBLIC_APP_ENV
   ?? 'development') as z.infer<typeof envSchema>['EXPO_PUBLIC_APP_ENV'];

@@ -5,15 +5,16 @@ import { useWindowDimensions, View } from 'react-native';
 import { StatTile } from '@/components/ui/stat-tile';
 import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { useBookTable } from '@/features/ledger/api/use-book-table';
+import { LedgerSpendBar } from '@/features/ledger/components/ledger-spend-bar';
 import { LedgerSummaryError } from '@/features/ledger/components/ledger-summary-error';
 import { LedgerSummaryMenuSheet } from '@/features/ledger/components/ledger-summary-menu-sheet';
 import { useLedgerPreferencesStore } from '@/features/ledger/store/use-ledger-preferences-store';
 import { formatCompactStat } from '@/features/ledger/utils/format-compact-stat';
 import { formatStat } from '@/features/ledger/utils/format-stat';
-import { getSummaryLayout } from '@/features/ledger/utils/get-summary-layout';
+import { getSpendShare } from '@/features/ledger/utils/get-spend-share';
+import { getSummaryFontSize } from '@/features/ledger/utils/get-summary-font-size';
 import { averageLabel, getStatLabelKey, getStatShortLabelKey, placeholderStats } from '@/features/ledger/utils/stat-labels';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
-import { twMerge } from '@/lib/tw-merge';
 
 const kindValueClassName = {
   income: 'text-forest-500',
@@ -47,33 +48,36 @@ export function LedgerStats({ firstDay, lastDay }: MonthRange) {
   const locale = resolveLanguage(i18n.language);
   const currency = activeBook.activeBook?.currency ?? 'BDT';
   const compactValues = stats.map(stat => formatCompactStat(stat, locale, currency));
-  const { stacked, fontSize } = getSummaryLayout(width - 32, compactValues.map(value => value.value), fontScale);
+  const fontSize = getSummaryFontSize(width - 32, compactValues.map(value => value.value), fontScale);
+  const share = loading ? null : getSpendShare(stats);
 
   return (
-    <View
-      testID="ledger-stats"
-      className={twMerge('mx-4 gap-2', !stacked && 'flex-row')}
-    >
-      {stats.map((stat, index) => {
-        const fullKey = getStatLabelKey(stat.label);
-        const shortKey = getStatShortLabelKey(stat.label);
-        const compact = compactValues[index]!;
-        const exact = loading ? t('common.loading') : formatStat(stat, locale, currency).value;
-        const fullLabel = fullKey ? t(fullKey) : stat.label;
-        return (
-          <StatTile
-            key={stat.label}
-            testID="ledger-summary-cell"
-            label={shortKey ? t(shortKey) : stat.label}
-            value={loading ? null : compact.value}
-            valueClassName={compact.valueClassName ?? (stat.kind && kindValueClassName[stat.kind])}
-            fontSize={fontSize}
-            stacked={stacked}
-            accessibilityLabel={`${fullLabel}, ${exact}`}
-            onLongPress={loading ? undefined : () => setExactValue(`${fullLabel} ${exact}`)}
-          />
-        );
-      })}
+    <View>
+      <View
+        testID="ledger-stats"
+        className="mx-4 flex-row gap-2"
+      >
+        {stats.map((stat, index) => {
+          const fullKey = getStatLabelKey(stat.label);
+          const shortKey = getStatShortLabelKey(stat.label);
+          const compact = compactValues[index]!;
+          const exact = loading ? t('common.loading') : formatStat(stat, locale, currency).value;
+          const fullLabel = fullKey ? t(fullKey) : stat.label;
+          return (
+            <StatTile
+              key={stat.label}
+              testID="ledger-summary-cell"
+              label={shortKey ? t(shortKey) : stat.label}
+              value={loading ? null : compact.value}
+              valueClassName={compact.valueClassName ?? (stat.kind && kindValueClassName[stat.kind])}
+              fontSize={fontSize}
+              accessibilityLabel={`${fullLabel}, ${exact}`}
+              onLongPress={loading ? undefined : () => setExactValue(`${fullLabel} ${exact}`)}
+            />
+          );
+        })}
+      </View>
+      {share ? <LedgerSpendBar percent={share.percent} left={share.left} currency={currency} /> : null}
       {exactValue ? <LedgerSummaryMenuSheet exactValue={exactValue} onDismiss={() => setExactValue(null)} /> : null}
     </View>
   );

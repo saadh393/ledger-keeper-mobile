@@ -51,6 +51,7 @@ export function CurrencyList({
               keyExtractor={(item: CurrencyItem) => item.code}
               renderItem={renderItem}
               keyboardShouldPersistTaps="handled"
+              enableFooterMarginAdjustment
               initialNumToRender={15}
               maxToRenderPerBatch={20}
               windowSize={5}

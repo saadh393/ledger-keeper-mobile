@@ -2,8 +2,9 @@ import type { useTransactionForm } from '@/features/ledger/hooks/use-transaction
 import { ChevronRight } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Input, SegmentedControl, Text } from '@/components/ui';
+import { Pressable, View } from 'react-native';
+import { Input, SegmentedControl, Text } from '@/components/ui';
+import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
 import { formatDate } from '@/lib/format/date';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -62,7 +63,7 @@ function CategoryField({ form, onOpen }: { form: TransactionForm; onOpen: () => 
         disabled={form.isPending}
         onPress={onOpen}
         className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container px-4 py-3 ${
-          form.fieldErrors.category ? 'border-clay-500' : 'border-transparent'
+          form.fieldErrors.category ? 'border-clay-500' : 'border-border-strong'
         } ${form.isPending ? 'opacity-50' : ''}`}
       >
         {form.selectedCategoryObj && (
@@ -100,7 +101,7 @@ function DateField({ form, onOpen }: { form: TransactionForm; onOpen: () => void
         disabled={form.isPending}
         onPress={onOpen}
         className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container px-4 py-3 ${
-          form.fieldErrors.date ? 'border-clay-500' : 'border-transparent'
+          form.fieldErrors.date ? 'border-clay-500' : 'border-border-strong'
         } ${form.isPending ? 'opacity-50' : ''}`}
       >
         <Text numberOfLines={1} className="flex-1 text-body-l text-ink-900 tabular-nums">
@@ -126,7 +127,7 @@ export function TransactionFormFields({
   const { t } = useTranslation();
 
   return (
-    <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <KeyboardAwareSheetScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={96} enableFooterMarginAdjustment>
       <View className="mb-4">
         <SegmentedControl
           testID="transaction-form-type"
@@ -178,15 +179,6 @@ export function TransactionFormFields({
         </View>
       )}
 
-      <View className="mt-2 mb-4">
-        <Button
-          testID="transaction-form-submit"
-          label={form.isPending ? t('ledger.form.saving') : t('ledger.form.save')}
-          pending={form.isPending}
-          disabled={form.isSaveDisabled}
-          onPress={form.handleSubmit}
-        />
-      </View>
-    </ScrollView>
+    </KeyboardAwareSheetScrollView>
   );
 }

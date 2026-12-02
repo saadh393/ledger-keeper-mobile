@@ -1,8 +1,8 @@
 import type { useInstallmentForm } from '@/features/installments/hooks/use-installment-form';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, View } from 'react-native';
-import { Button, Input, Text } from '@/components/ui';
+import { Input, Text } from '@/components/ui';
+import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
 import { InstallmentCategoryField } from '@/features/installments/components/installment-category-field';
 import { InstallmentTotalPreview } from '@/features/installments/components/installment-total-preview';
 import { LoanFormError } from '@/features/loans/components/loan-form-error';
@@ -22,7 +22,7 @@ export function InstallmentFormFields({ form, currency, paidCount, onPickCategor
   const { values, fieldErrors, isPending } = form;
 
   return (
-    <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+    <KeyboardAwareSheetScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={96} enableFooterMarginAdjustment>
       <Input
         testID="installment-form-title"
         label={t('installments.form.title')}
@@ -56,15 +56,6 @@ export function InstallmentFormFields({ form, currency, paidCount, onPickCategor
       {paidCount > 0 ? <Text testID="installment-form-paid" className="-mt-2 mb-4 text-meta text-ink-500">{t('installments.form.alreadyPaid', { paid: formatNumber(paidCount, locale) })}</Text> : null}
       <InstallmentTotalPreview amount={values.amount} totalCount={values.totalCount} currency={currency} locale={locale} />
       <LoanFormError testID="installment-form-error" message={form.formError} />
-      <View className="mt-2 mb-4">
-        <Button
-          testID="installment-form-submit"
-          label={t(isPending ? 'installments.form.saving' : form.isEditing ? 'installments.form.save' : 'installments.actions.add')}
-          pending={isPending}
-          disabled={form.isSaveDisabled}
-          onPress={form.submit}
-        />
-      </View>
-    </ScrollView>
+    </KeyboardAwareSheetScrollView>
   );
 }

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
+import { showConfirm } from '@/components/ui/use-confirm-dialog-store';
 
 export function useConfirmDiscard(isDirty: boolean, isPending: boolean, onClose: () => void) {
   const { t } = useTranslation();
@@ -11,9 +11,13 @@ export function useConfirmDiscard(isDirty: boolean, isPending: boolean, onClose:
       onClose();
       return;
     }
-    Alert.alert(t('ledger.form.discardTitle'), t('ledger.form.discardMessage'), [
-      { text: t('ledger.form.keepEditing'), style: 'cancel' },
-      { text: t('ledger.form.discard'), style: 'destructive', onPress: onClose },
-    ]);
+    showConfirm({
+      title: t('ledger.form.discardTitle'),
+      message: t('ledger.form.discardMessage'),
+      cancelLabel: t('ledger.form.keepEditing'),
+      confirmLabel: t('ledger.form.discard'),
+      destructive: true,
+      onConfirm: onClose,
+    });
   }, [isDirty, isPending, onClose, t]);
 }

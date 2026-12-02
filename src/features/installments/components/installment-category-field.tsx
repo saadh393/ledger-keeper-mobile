@@ -27,7 +27,7 @@ export function InstallmentCategoryField({ value, error, disabled, onPress }: In
         accessibilityLabel={`${label}, ${text}`}
         disabled={disabled}
         onPress={onPress}
-        className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container px-4 py-3 ${error ? 'border-clay-500' : 'border-transparent'} ${disabled ? 'opacity-50' : ''}`}
+        className={`min-h-[44px] flex-row items-center rounded-[12px] border bg-surface-container px-4 py-3 ${error ? 'border-clay-500' : 'border-border-strong'} ${disabled ? 'opacity-50' : ''}`}
       >
         <Text numberOfLines={1} className={`flex-1 text-body-l ${value ? 'text-ink-900' : 'text-ink-500'}`}>{text}</Text>
         <ChevronRight size={18} strokeWidth={1.75} color={themeColors['ink-500']} />

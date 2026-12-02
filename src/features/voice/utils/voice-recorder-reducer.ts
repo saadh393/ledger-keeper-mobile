@@ -2,11 +2,18 @@ export type VoiceRecorderStatus = 'idle' | 'requesting-permission' | 'recording'
 
 export type VoiceRecorderError = 'permission-denied' | 'permission-blocked' | 'voice-unavailable' | 'too-short' | 'recording-failed';
 
+export type LiveTranscript = {
+  clientAudioId: string;
+  sessionToken: string;
+  transcript: string;
+};
+
 export type VoiceRecording = {
   uri: string;
   durationSeconds: number;
   sizeBytes: number;
-  mimeType: 'audio/mp4';
+  mimeType: 'audio/wav';
+  live: LiveTranscript | null;
 };
 
 export type VoiceRecorderState = {

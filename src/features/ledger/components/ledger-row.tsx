@@ -1,14 +1,15 @@
 import type { AccessibilityActionEvent } from 'react-native';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import type { Language } from '@/lib/i18n/resources';
-import { ArrowDown, ArrowUp } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
-import { Text, ToneTile } from '@/components/ui';
+import { Text } from '@/components/ui';
 import { LedgerRowDetails } from '@/features/ledger/components/ledger-row-details';
 import { formatRowAmount } from '@/features/ledger/utils/format-row-amount';
 import { formatRowMeta } from '@/features/ledger/utils/format-row-meta';
+import { getCategoryIcon } from '@/features/ledger/utils/get-category-icon';
+import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type LedgerRowProps = {
   row: TransactionRow;
@@ -26,6 +27,7 @@ const longPressMs = 450;
 
 export const LedgerRow = React.memo(({ row, locale, currency, showDate = false, expanded = false, onToggle, onOpenMenu, onCopy, onDelete }: LedgerRowProps) => {
   const { t } = useTranslation();
+  const themeColors = useThemeColors();
   const meta = formatRowMeta(row, locale, showDate);
   const amount = formatRowAmount(row, locale, currency);
 
@@ -54,7 +56,9 @@ export const LedgerRow = React.memo(({ row, locale, currency, showDate = false, 
         onLongPress={() => onOpenMenu?.(row)}
         delayLongPress={longPressMs}
       >
-        <ToneTile testID="ledger-row-tone" tone={row.kind} icon={row.kind === 'income' ? ArrowUp : ArrowDown} iconSize={18} />
+        <View testID="ledger-row-tone" aria-hidden className="size-10 items-center justify-center rounded-[12px] bg-paper-200">
+          {React.createElement(getCategoryIcon(row.category), { size: 18, strokeWidth: 1.75, color: themeColors[row.kind === 'income' ? 'forest-500' : 'ink-700'] })}
+        </View>
         <View className="min-w-0 flex-1">
           <Text testID="ledger-row-title" className="text-row-title text-ink-900" numberOfLines={1} ellipsizeMode="tail">
             {row.name}
