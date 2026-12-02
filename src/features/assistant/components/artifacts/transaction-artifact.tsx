@@ -9,9 +9,10 @@ import { ArtifactTransactionRow } from '@/features/assistant/components/artifact
 export type TransactionArtifactProps = {
   data: ArtifactTransaction;
   currency: string;
+  artifactId?: string;
 };
 
-export function TransactionArtifact({ data, currency }: TransactionArtifactProps) {
+export function TransactionArtifact({ data, currency, artifactId }: TransactionArtifactProps) {
   const { t } = useTranslation();
   const isUpdated = data.updated && !data.deleted;
 
@@ -23,7 +24,7 @@ export function TransactionArtifact({ data, currency }: TransactionArtifactProps
       icon={isUpdated ? PencilLine : undefined}
     >
       <View className={`-mx-4 -mb-2 ${isUpdated ? '' : '-mt-2'}`}>
-        <ArtifactTransactionRow row={data} currency={currency} initiallyExpanded={data.items.length > 0} />
+        <ArtifactTransactionRow row={data} currency={currency} artifactId={artifactId} initiallyExpanded={data.items.length > 0} />
       </View>
     </ArtifactCard>
   );

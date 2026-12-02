@@ -1,5 +1,6 @@
 import type { BottomSheetFooterProps } from '@gorhom/bottom-sheet';
 import type { createTransaction } from '@/features/ledger/api/create-transaction';
+import type { updateTransaction } from '@/features/ledger/api/update-transaction';
 import type { TransactionFormInitial } from '@/features/ledger/hooks/use-transaction-form';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import type { Month } from '@/features/ledger/utils/month';
@@ -22,6 +23,7 @@ export type TransactionFormSheetProps = {
   onDismiss: () => void;
   initial?: TransactionFormInitial;
   create?: typeof createTransaction;
+  update?: typeof updateTransaction;
   title?: string;
   testID?: string;
 };
@@ -34,6 +36,7 @@ export function TransactionFormSheet({
   onDismiss,
   initial,
   create,
+  update,
   title,
   testID = 'transaction-form-sheet',
 }: TransactionFormSheetProps) {
@@ -51,6 +54,7 @@ export function TransactionFormSheet({
     viewedMonth,
     initial,
     create,
+    update,
     onDismiss: () => {
       modal.dismiss();
       onDismiss();

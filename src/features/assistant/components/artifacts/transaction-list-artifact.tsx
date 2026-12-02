@@ -17,9 +17,10 @@ import { resolveLanguage } from '@/lib/i18n/resolve-language';
 export type TransactionListArtifactProps = {
   data: TransactionListArtifactData;
   currency: string;
+  artifactId?: string;
 };
 
-export function TransactionListArtifact({ data, currency }: TransactionListArtifactProps) {
+export function TransactionListArtifact({ data, currency, artifactId }: TransactionListArtifactProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const [showAll, setShowAll] = React.useState(false);
@@ -39,7 +40,7 @@ export function TransactionListArtifact({ data, currency }: TransactionListArtif
               <ArtifactRows inset={68}>
                 {getVisibleRows(data.rows, showAll).map((row, index) => (
                   <View key={row.id || index} testID="transaction-list-artifact-row">
-                    <ArtifactTransactionRow row={row} currency={currency} />
+                    <ArtifactTransactionRow row={row} currency={currency} artifactId={artifactId} />
                   </View>
                 ))}
               </ArtifactRows>

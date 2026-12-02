@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { z } from 'zod';
 import type { createTransaction, CreateTransactionInput } from '@/features/ledger/api/create-transaction';
+import type { updateTransaction } from '@/features/ledger/api/update-transaction';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import type {
   createTransactionFormSchema,
@@ -30,6 +31,7 @@ export type UseTransactionSubmitOptions = {
   schema: ReturnType<typeof createTransactionFormSchema>;
   t: TFunction;
   create?: typeof createTransaction;
+  update?: typeof updateTransaction;
 };
 
 type MonthToastOptions = {
@@ -88,12 +90,13 @@ export function useTransactionSubmit({
   schema,
   t,
   create,
+  update,
 }: UseTransactionSubmitOptions) {
   const [fieldErrors, setFieldErrors] = React.useState<Partial<Record<TransactionFieldKey, string>>>({});
   const [formError, setFormError] = React.useState<string | null>(null);
 
   const createMutation = useCreateTransaction(bookId, create);
-  const updateMutation = useUpdateTransaction(bookId);
+  const updateMutation = useUpdateTransaction(bookId, update);
   const isPending = createMutation.isPending || updateMutation.isPending;
 
   const handleValidation = () => {

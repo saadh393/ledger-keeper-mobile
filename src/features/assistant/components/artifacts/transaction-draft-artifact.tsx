@@ -21,7 +21,7 @@ export function TransactionDraftArtifact({ data, currency, artifactId }: Transac
   return (
     <ArtifactStatusFade status={data.status}>
       {data.status === 'saved'
-        ? <DraftSavedCard data={data} currency={currency} />
+        ? <DraftSavedCard data={data} currency={currency} artifactId={artifactId} />
         : data.status === 'dismissed'
           ? <DraftDiscardedCard title={values.title} action={action} />
           : <DraftEditorCard data={data} values={values} onChange={setValues} currency={currency} action={action} />}

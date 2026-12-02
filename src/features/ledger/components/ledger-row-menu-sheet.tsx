@@ -9,7 +9,7 @@ export type LedgerRowMenuSheetProps = {
   row: TransactionRow;
   onEdit?: (row: TransactionRow) => void;
   onCopy: (row: TransactionRow) => void;
-  onDelete: (row: TransactionRow) => void;
+  onDelete?: (row: TransactionRow) => void;
   onDismiss: () => void;
 };
 
@@ -34,7 +34,9 @@ export function LedgerRowMenuSheet({ row, onEdit, onCopy, onDelete, onDismiss }:
           <LedgerRowMenuOption testID="ledger-row-menu-edit" label={t('ledger.actions.edit')} onPress={choose(onEdit)} />
         )}
         <LedgerRowMenuOption testID="ledger-row-menu-copy" label={t('ledger.actions.copy')} onPress={choose(onCopy)} />
-        <LedgerRowMenuOption testID="ledger-row-menu-delete" label={t('ledger.actions.delete')} destructive onPress={choose(onDelete)} />
+        {onDelete && (
+          <LedgerRowMenuOption testID="ledger-row-menu-delete" label={t('ledger.actions.delete')} destructive onPress={choose(onDelete)} />
+        )}
       </BottomSheetView>
     </BottomSheet>
   );

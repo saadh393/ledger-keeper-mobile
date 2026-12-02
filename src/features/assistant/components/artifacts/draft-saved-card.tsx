@@ -10,9 +10,10 @@ import { toDraftTransaction } from '@/features/assistant/utils/to-draft-transact
 export type DraftSavedCardProps = {
   data: TransactionDraftArtifactData;
   currency: string;
+  artifactId: string;
 };
 
-export function DraftSavedCard({ data, currency }: DraftSavedCardProps) {
+export function DraftSavedCard({ data, currency, artifactId }: DraftSavedCardProps) {
   const { t } = useTranslation();
   const row = toDraftTransaction(data);
 
@@ -24,7 +25,7 @@ export function DraftSavedCard({ data, currency }: DraftSavedCardProps) {
       tone={row.deleted ? 'info' : row.kind}
     >
       <View className="-mx-4 -mb-2">
-        <ArtifactTransactionRow row={row} currency={currency} />
+        <ArtifactTransactionRow row={row} currency={currency} artifactId={artifactId} />
       </View>
     </ArtifactCard>
   );

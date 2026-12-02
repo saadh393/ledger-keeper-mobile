@@ -1,5 +1,6 @@
 import type { SegmentOption } from '@/components/ui';
 import type { createTransaction } from '@/features/ledger/api/create-transaction';
+import type { updateTransaction } from '@/features/ledger/api/update-transaction';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import type { TransactionFormValues } from '@/features/ledger/schemas/transaction-form-schema';
 import type { Month } from '@/features/ledger/utils/month';
@@ -21,6 +22,7 @@ export type UseTransactionFormOptions = {
   onDismiss: () => void;
   initial?: TransactionFormInitial;
   create?: typeof createTransaction;
+  update?: typeof updateTransaction;
 };
 
 export type TransactionFormInitial = Partial<Pick<TransactionFormValues, 'type' | 'amount' | 'title' | 'category' | 'date'>>;
@@ -32,6 +34,7 @@ export function useTransactionForm({
   onDismiss,
   initial,
   create,
+  update,
 }: UseTransactionFormOptions) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
@@ -71,6 +74,7 @@ export function useTransactionForm({
     schema,
     t,
     create,
+    update,
   });
 
   const handleTypeChange = (newType: 'income' | 'expense') => {

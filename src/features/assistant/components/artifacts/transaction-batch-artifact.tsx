@@ -16,9 +16,10 @@ import { resolveLanguage } from '@/lib/i18n/resolve-language';
 export type TransactionBatchArtifactProps = {
   data: TransactionBatchArtifactData;
   currency: string;
+  artifactId?: string;
 };
 
-export function TransactionBatchArtifact({ data, currency }: TransactionBatchArtifactProps) {
+export function TransactionBatchArtifact({ data, currency, artifactId }: TransactionBatchArtifactProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const { income, expense } = getFlow(data.rows);
@@ -51,7 +52,7 @@ export function TransactionBatchArtifact({ data, currency }: TransactionBatchArt
         <ArtifactRows inset={68}>
           {data.rows.map(row => (
             <View key={row.id} testID="transaction-batch-artifact-row">
-              <ArtifactTransactionRow row={row} currency={currency} />
+              <ArtifactTransactionRow row={row} currency={currency} artifactId={artifactId} />
             </View>
           ))}
         </ArtifactRows>
