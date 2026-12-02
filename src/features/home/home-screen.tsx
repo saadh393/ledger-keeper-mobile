@@ -4,8 +4,6 @@ import { BackHandler } from 'react-native';
 import { View } from '@/components/ui';
 import { useSendMessage } from '@/features/assistant/api/use-send-message';
 import { AiBar } from '@/features/assistant/components/ai-bar';
-import { AssistantSheet } from '@/features/assistant/components/assistant-sheet';
-import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { CurrencyPickerSheet } from '@/features/currency';
 import {
   LedgerStats,
@@ -19,7 +17,6 @@ import { LedgerListFade } from '@/features/ledger/components/ledger-list-fade';
 export function HomeScreen() {
   useLedgerMonthSync();
   const ledgerMonth = useLedgerMonth();
-  const isAssistantOpen = useAssistantStore(state => state.isOpen);
   const { send, sendRecording, sendReceipt } = useSendMessage();
 
   useFocusEffect(
@@ -44,7 +41,6 @@ export function HomeScreen() {
           <TransactionList month={ledgerMonth.month} firstDay={ledgerMonth.firstDay} lastDay={ledgerMonth.lastDay} />
           <LedgerListFade />
         </View>
-        {isAssistantOpen ? <AssistantSheet /> : null}
       </View>
       <AiBar onSend={send} onReceipt={sendReceipt} onRecording={sendRecording} />
       <CurrencyPickerSheet />

@@ -15,5 +15,6 @@ export function toDraftTransaction(data: TransactionDraftArtifactData): Artifact
     merchant: null,
     items: [],
     deleted: data.deleted,
+    updated: false,
   };
 }

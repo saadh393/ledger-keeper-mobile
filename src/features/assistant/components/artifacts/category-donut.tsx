@@ -11,14 +11,14 @@ export type CategoryDonutProps = {
   totalValue: string;
 };
 
-const size = 132;
-const stroke = 16;
+const size = 148;
+const stroke = 14;
 const radius = (size - stroke) / 2;
 const circumference = 2 * Math.PI * radius;
 const center = size / 2;
 
 export function CategoryDonut({ items, totalLabel, totalValue }: CategoryDonutProps) {
-  const track = useCSSVariable('--color-paper-200');
+  const track = useCSSVariable('--color-paper-100');
   const segments = donutSegments(items.map(item => item.value), circumference);
 
   return (

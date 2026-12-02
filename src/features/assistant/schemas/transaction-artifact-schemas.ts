@@ -8,6 +8,7 @@ export const artifactTransactionSchema = transactionRowSchema.extend({
   merchant: z.string().nullable().default(null),
   items: transactionRowSchema.shape.items.default([]),
   deleted: z.boolean().default(false),
+  updated: z.boolean().default(false),
 });
 
 export const transactionBatchArtifactSchema = z.object({
@@ -16,7 +17,7 @@ export const transactionBatchArtifactSchema = z.object({
 });
 
 export const transactionListArtifactSchema = z.object({
-  rows: z.array(artifactTransactionSchema),
+  rows: z.array(artifactTransactionSchema.extend({ id: z.string().default('') })),
 });
 
 export const summaryArtifactSchema = z.object({
@@ -29,6 +30,7 @@ export const summaryArtifactSchema = z.object({
   kind: ledgerKindSchema.nullish(),
   fromDate: z.string().nullish(),
   toDate: z.string().nullish(),
+  categories: z.array(z.string()).nullish(),
 });
 
 export const insightArtifactSchema = z.object({

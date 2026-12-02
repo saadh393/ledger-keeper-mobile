@@ -35,8 +35,8 @@ export function TrendArtifact({ data, currency }: TrendArtifactProps) {
 
   return (
     <ArtifactCard testID="trend-artifact" label={title} icon={ChartColumn} summary={summary}>
-      <View className="gap-5 pt-3 pb-4">
-        <View className="flex-row gap-2">
+      <View className="gap-5 pt-2">
+        <View className="flex-row gap-4">
           {stats.map(stat => (
             <SummaryArtifactStat key={stat.key} testID={`trend-artifact-${stat.key}`} label={stat.label} value={stat.value} />
           ))}
@@ -44,8 +44,8 @@ export function TrendArtifact({ data, currency }: TrendArtifactProps) {
         {hasSpending
           ? <TrendChart values={data.values} labels={data.labels} peakLabel={peak} />
           : (
-              <View testID="trend-artifact-empty" className="h-32 items-center justify-center rounded-2xl bg-paper-200 px-6">
-                <Text className="text-center text-label font-normal text-ink-500">{t('assistant.charts.noSpendingHint')}</Text>
+              <View testID="trend-artifact-empty" className="h-32 items-center justify-center rounded-2xl bg-paper-100 px-6">
+                <Text className="text-center text-body text-ink-500">{t('assistant.charts.noSpendingHint')}</Text>
               </View>
             )}
       </View>

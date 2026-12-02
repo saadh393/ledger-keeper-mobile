@@ -41,7 +41,7 @@ function AmountSection({ form, currency }: { form: TransactionForm; currency: st
         </Text>
       )}
       {form.isForeign && form.isAmountChanged && (
-        <Text testID="transaction-form-foreign-hint" className="mt-1 text-meta text-wheat-500">
+        <Text testID="transaction-form-foreign-hint" className="mt-1 text-meta text-wheat-700">
           {t('ledger.form.foreignAmountWarning')}
         </Text>
       )}

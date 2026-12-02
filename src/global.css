@@ -49,6 +49,7 @@
   --color-clay-100: unset;
   --color-wheat-500: unset;
   --color-wheat-200: unset;
+  --color-wheat-700: unset;
   --color-brand-blue: unset;
   --color-brand-green: unset;
   --color-brand-yellow: unset;
@@ -81,6 +82,7 @@
       --color-clay-100: #fce8e6;
       --color-wheat-500: #f9ab00;
       --color-wheat-200: #fef7e0;
+      --color-wheat-700: #b06000;
       --color-brand-blue: #4285f4;
       --color-brand-green: #34a853;
       --color-brand-yellow: #fbbc04;
@@ -111,6 +113,7 @@
       --color-clay-100: #3c1714;
       --color-wheat-500: #fdd663;
       --color-wheat-200: #3a2f0b;
+      --color-wheat-700: #fdd663;
       --color-brand-blue: #8ab4f8;
       --color-brand-green: #81c995;
       --color-brand-yellow: #fdd663;

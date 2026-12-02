@@ -14,6 +14,8 @@ import { netPositionLabel } from '@/features/ledger/utils/stat-labels';
 import { formatCurrency } from '@/lib/format/currency';
 import { formatNumber } from '@/lib/format/number';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
+import { useThemeColors } from '@/lib/theme/use-theme-colors';
+import { withAlpha } from '@/lib/theme/with-alpha';
 
 export type SummaryArtifactProps = {
   data: SummaryArtifactData;
@@ -23,7 +25,9 @@ export type SummaryArtifactProps = {
 export function SummaryArtifact({ data, currency }: SummaryArtifactProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
-  const period = formatSummaryPeriod(data, locale);
+  const themeColors = useThemeColors();
+  const scope = data.categories?.length ? t('assistant.artifacts.forCategories', { names: data.categories.join(', ') }) : null;
+  const period = [formatSummaryPeriod(data, locale) ?? t('assistant.artifacts.allTime'), scope].filter(Boolean).join(' ');
   const income = formatCurrency(data.income, locale, currency);
   const expense = formatCurrency(data.expense, locale, currency);
 
@@ -34,8 +38,8 @@ export function SummaryArtifact({ data, currency }: SummaryArtifactProps) {
     const total = isIncome ? income : expense;
     return (
       <ArtifactCard testID="summary-artifact" label={label} icon={ChartColumn} tone={data.kind} summary={[label, `${totalLabel} ${total}`].join(', ')}>
-        <View testID={`summary-artifact-${data.kind}`} className="pt-3 pb-4">
-          <Text className="text-meta font-medium text-ink-500">{totalLabel}</Text>
+        <View testID={`summary-artifact-${data.kind}`} className="pt-2">
+          <Text className="text-meta text-ink-500">{totalLabel}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className={`mt-0.5 text-headline tabular-nums ${isIncome ? 'text-forest-500' : 'text-clay-500'}`}>{total}</Text>
         </View>
       </ArtifactCard>
@@ -60,9 +64,9 @@ export function SummaryArtifact({ data, currency }: SummaryArtifactProps) {
 
   return (
     <ArtifactCard testID="summary-artifact" label={label} icon={ChartColumn} tone={data.net >= 0 ? 'income' : 'expense'} summary={summary}>
-      <View className="gap-4 pt-3 pb-4">
+      <View className="gap-4 pt-2">
         <View testID="summary-artifact-net">
-          <Text className="text-meta font-medium text-ink-500">{t('ledger.stats.netPosition')}</Text>
+          <Text className="text-meta text-ink-500">{t('ledger.stats.netPosition')}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} className={`mt-0.5 text-headline tabular-nums ${net.valueClassName ?? 'text-ink-900'}`}>{net.value}</Text>
         </View>
         <View className="flex-row gap-3">
@@ -70,7 +74,7 @@ export function SummaryArtifact({ data, currency }: SummaryArtifactProps) {
           <SummaryArtifactStat testID="summary-artifact-expense" label={t('ledger.stats.expense')} value={expense} dotClassName="bg-clay-500" delta={expenseDelta} />
         </View>
         <View className="gap-1.5">
-          <Meter testID="summary-artifact-spent" percent={spentShare} className="h-2 bg-forest-100" fillClassName="bg-clay-500" />
+          <Meter testID="summary-artifact-spent" percent={spentShare} className="h-2" color={themeColors['clay-500']} trackColor={withAlpha(themeColors['forest-500'], 0.28)} />
           <Text className="text-meta text-ink-500">{spentLabel}</Text>
         </View>
       </View>

@@ -2,13 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
 import { openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
-import { AssistantSheet } from '@/features/assistant/components/assistant-sheet';
+import { AssistantScreen } from '@/features/assistant/components/assistant-screen';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
 import { apiClient } from '@/lib/api/client';
 import { act, fireEvent, render, screen, waitFor } from '@/lib/test-utils';
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), navigate: jest.fn() }) }));
 
 const book = { id: 'b1', name: 'Personal', currency: 'BDT', isDefault: true, createdAt: '2026-01-01T00:00:00.000Z' };
 const chat = (id: string) => ({ id, title: `Chat ${id}`, createdAt: '2026-11-10T06:00:00.000Z', updatedAt: '2026-11-11T06:00:00.000Z' });
@@ -25,7 +25,7 @@ describe('assistant chat history', () => {
     queryClient.setQueryData(['books'], [book]);
     act(() => {
       useActiveBookStore.setState({ activeBookId: 'b1' });
-      useAssistantStore.setState({ pending: null, selection: { bookId: 'b1', conversationId: 'c1' }, view: 'history', isOpen: true });
+      useAssistantStore.setState({ pending: null, selection: { bookId: 'b1', conversationId: 'c1' }, view: 'history' });
     });
     mock.onGet('/conversations/c1').reply(200, conversation('c1', [message('m1')]));
   });
@@ -36,7 +36,7 @@ describe('assistant chat history', () => {
   });
 
   function renderSheet() {
-    render(<QueryClientProvider client={queryClient}><AssistantSheet /></QueryClientProvider>);
+    render(<QueryClientProvider client={queryClient}><AssistantScreen /></QueryClientProvider>);
   }
 
   it('loads older chats page by page', async () => {

@@ -23,7 +23,7 @@ export function AssistantPendingMessage() {
     <View testID="assistant-pending">
       {pending.failure && serverFailures.has(pending.failure.reason)
         ? null
-        : <AssistantMessage message={toPendingMessage(pending)} />}
+        : <AssistantMessage message={toPendingMessage(pending)} enterOffset={-6} />}
       {pending.failure
         ? <AssistantFailureCard failure={pending.failure} onRetry={retry} onDismiss={dismiss} />
         : (

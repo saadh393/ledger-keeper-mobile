@@ -2,13 +2,13 @@ import { Sparkles } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable } from 'react-native';
-import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
+import { useOpenAssistant } from '@/features/assistant/hooks/use-open-assistant';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export function AssistantButton() {
   const { t } = useTranslation();
   const themeColors = useThemeColors();
-  const open = useAssistantStore(state => state.open);
+  const open = useOpenAssistant();
 
   return (
     <Pressable

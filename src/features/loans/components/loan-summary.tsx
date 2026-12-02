@@ -9,6 +9,7 @@ import { LoanStatusBadge } from '@/features/loans/components/loan-status-badge';
 import { isDebtOverdue } from '@/features/loans/utils/is-debt-overdue';
 import { formatCurrency } from '@/lib/format/currency';
 import { formatDate } from '@/lib/format/date';
+import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type LoanSummaryProps = {
   debt: Debt;
@@ -17,6 +18,7 @@ export type LoanSummaryProps = {
 
 export function LoanSummary({ debt, locale }: LoanSummaryProps) {
   const { t } = useTranslation();
+  const themeColors = useThemeColors();
   const lent = debt.direction === 'lent';
   const settled = debt.status === 'settled';
   const overdue = isDebtOverdue(debt);
@@ -36,7 +38,7 @@ export function LoanSummary({ debt, locale }: LoanSummaryProps) {
           {overdue ? <LoanStatusBadge testID="loan-summary-overdue" tone="warning" label={t('loans.row.overdue')} /> : null}
         </View>
         <Text testID="loan-summary-meta" numberOfLines={1} className="mt-0.5 text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>{meta}</Text>
-        <Meter testID="loan-summary-progress" percent={debt.amount > 0 ? (debt.repaid / debt.amount) * 100 : 0} className="mt-1.5 h-1" fillClassName={lent ? 'bg-forest-500' : 'bg-clay-500'} />
+        <Meter testID="loan-summary-progress" percent={debt.amount > 0 ? (debt.repaid / debt.amount) * 100 : 0} className="mt-2 h-1" color={themeColors[lent ? 'forest-500' : 'clay-500']} />
       </View>
       <View className="shrink-0 items-end">
         {settled

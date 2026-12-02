@@ -24,5 +24,6 @@ export function toReceiptTransaction(data: ReceiptDraftArtifactData, adjustmentT
     merchant: data.merchant,
     items: toItems(data, adjustmentTitle),
     deleted: data.deleted,
+    updated: false,
   };
 }

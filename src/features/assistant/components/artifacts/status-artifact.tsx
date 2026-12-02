@@ -23,11 +23,11 @@ export function StatusArtifact({ data }: StatusArtifactProps) {
 
   return (
     <ArtifactCard testID="status-artifact" tone={style.tone} summary={[data.title, data.body].filter(Boolean).join(', ')}>
-      <View className="flex-row items-start gap-3 pb-2">
+      <View className="flex-row items-start gap-3">
         <ToneTile tone={style.tone} icon={style.icon} iconSize={18} />
-        <View className="min-w-0 flex-1 pt-1">
-          <Text numberOfLines={1} className="text-row-title text-ink-900">{data.title}</Text>
-          {data.body ? <Text className="mt-0.5 text-meta text-ink-500">{data.body}</Text> : null}
+        <View className="min-w-0 flex-1 justify-center gap-0.5" style={{ minHeight: 40 }}>
+          <Text className="text-row-title font-semibold text-ink-900">{data.title}</Text>
+          {data.body ? <Text className="text-label font-normal text-ink-700">{data.body}</Text> : null}
         </View>
       </View>
     </ArtifactCard>

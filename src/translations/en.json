@@ -1,7 +1,9 @@
 {
   "assistant": {
     "artifacts": {
+      "allTime": "All time",
       "deleted": "Deleted",
+      "forCategories": "for {{names}}",
       "in": "In {{amount}}",
       "insight": "Insight",
       "noIncome": "No income logged this period",
@@ -16,7 +18,8 @@
       "transactions_one": "{{total}} transaction",
       "transactions_other": "{{total}} transactions",
       "unavailable": "This item can't be shown in this version",
-      "unavailableBody": "Update the app to see it."
+      "unavailableBody": "Update the app to see it.",
+      "updated": "Updated"
     },
     "bar": {
       "camera": "Scan a receipt",
@@ -53,6 +56,15 @@
       "title": "Needs one more detail",
       "unavailable": "AI replies are temporarily unavailable"
     },
+    "debtDraft": {
+      "borrowed": "I borrowed",
+      "chooseDirection": "Choose one to continue",
+      "chooseLoan": "Choose a loan",
+      "fullAmount": "Full amount",
+      "lent": "I lent",
+      "loan": "Loan",
+      "title": "Complete this loan"
+    },
     "deleteChat": {
       "body": "Its messages are removed. Transactions it created stay in your ledger.",
       "cancel": "Cancel",
@@ -72,6 +84,7 @@
       "discarding": "Discarding…",
       "errors": {
         "confirm": "Couldn't save this transaction.",
+        "confirm-debt": "Couldn't save this loan.",
         "confirm-receipt": "Couldn't save this receipt.",
         "dismiss": "Couldn't discard this draft.",
         "pay-installment": "Couldn't save this payment.",

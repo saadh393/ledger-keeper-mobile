@@ -1,8 +1,8 @@
 import type { ListRenderItem } from 'react-native';
 import type { BookChat } from '@/features/assistant/schemas/conversation-schema';
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { FlatList } from 'react-native';
 import { EmptyState } from '@/components/ui';
 import { useBookChats } from '@/features/assistant/api/use-book-chats';
 import { useOpenChat } from '@/features/assistant/api/use-open-chat';
@@ -69,7 +69,7 @@ export function AssistantHistory({ bookId, openConversationId }: AssistantHistor
     if (!items.length)
       return <EmptyState testID="assistant-history-empty" title={t('assistant.history.empty')} className="flex-1" />;
     return (
-      <BottomSheetFlatList
+      <FlatList
         testID="assistant-history"
         data={items}
         renderItem={renderItem}

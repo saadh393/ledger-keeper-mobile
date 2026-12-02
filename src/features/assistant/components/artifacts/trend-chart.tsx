@@ -1,8 +1,10 @@
 import type { LayoutChangeEvent } from 'react-native';
 import * as React from 'react';
-import { View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Line, LinearGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { sampleIndices } from '@/features/assistant/utils/sample-indices';
+import { fontFamily } from '@/lib/theme/font-family';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type TrendChartProps = {
@@ -11,9 +13,7 @@ export type TrendChartProps = {
   peakLabel?: string;
 };
 
-const peakHeight = 20;
 const barsHeight = 124;
-const labelsHeight = 20;
 const maxLabels = 7;
 const gap = 4;
 
@@ -28,6 +28,10 @@ function labelPosition(index: number, count: number, slot: number) {
 export function TrendChart({ values, labels, peakLabel }: TrendChartProps) {
   const [width, setWidth] = React.useState(0);
   const colors = useThemeColors();
+  const { i18n } = useTranslation();
+  const fontSize = Math.round(12 * Math.min(PixelRatio.getFontScale(), 1.3));
+  const peakHeight = fontSize + 10;
+  const labelsHeight = fontSize + 10;
   const max = Math.max(0, ...values);
   const shown = sampleIndices(labels.length, maxLabels);
   const slot = values.length ? width / values.length : 0;
@@ -57,16 +61,16 @@ export function TrendChart({ values, labels, peakLabel }: TrendChartProps) {
                   <React.Fragment key={labels[index]}>
                     <Rect x={x} y={baseline - barHeight} width={barWidth} height={barHeight} rx={Math.min(barWidth / 2, barHeight / 2)} fill={isPeak ? 'url(#trend-peak)' : 'url(#trend-bar)'} />
                     {isPeak
-                      ? <SvgText x={Math.min(Math.max(x + barWidth / 2, 30), width - 30)} y={baseline - barHeight - 6} fontSize={11} fontWeight="600" fill={colors['clay-500']} textAnchor="middle">{peakLabel}</SvgText>
+                      ? <SvgText x={Math.min(Math.max(x + barWidth / 2, 30), width - 30)} y={baseline - barHeight - 6} fontSize={fontSize} fontFamily={fontFamily(600, i18n.language)} fill={colors['clay-500']} textAnchor="middle">{peakLabel}</SvgText>
                       : null}
                   </React.Fragment>
                 );
               })}
-              <Line x1={0} x2={width} y1={baseline} y2={baseline} stroke={colors.border} strokeWidth={1} />
+              <Line x1={0} x2={width} y1={baseline} y2={baseline} stroke={colors['border-strong']} strokeWidth={StyleSheet.hairlineWidth} />
               {[...shown].map((index) => {
                 const position = labelPosition(index, labels.length, slot);
                 return (
-                  <SvgText key={labels[index]} x={position.x} y={height - 4} fontSize={11} fill={colors['ink-500']} textAnchor={position.anchor}>
+                  <SvgText key={labels[index]} x={position.x} y={height - 4} fontSize={fontSize} fontFamily={fontFamily(500, i18n.language)} fill={colors['ink-500']} textAnchor={position.anchor}>
                     {labels[index]}
                   </SvgText>
                 );

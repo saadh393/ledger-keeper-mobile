@@ -16,10 +16,10 @@ export function InsightArtifact({ data }: InsightArtifactProps) {
 
   return (
     <ArtifactCard testID="insight-artifact" label={label} icon={Sparkles} summary={[label, data.title, data.body].join(', ')}>
-      <View className="gap-3 pt-2 pb-4">
-        <Text className="text-title text-ink-900">{data.title}</Text>
+      <View className="gap-2 pt-2">
+        <Text className="text-body-l font-semibold text-ink-900">{data.title}</Text>
         <Text className="text-body text-ink-700">{data.body}</Text>
-        <Meter percent={data.progress} />
+        <Meter percent={data.progress} className="mt-2" />
       </View>
     </ArtifactCard>
   );

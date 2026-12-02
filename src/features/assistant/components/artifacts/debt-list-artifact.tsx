@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { ArtifactCard } from '@/features/assistant/components/artifacts/artifact-card';
 import { ArtifactLink } from '@/features/assistant/components/artifacts/artifact-link';
+import { ArtifactRows } from '@/features/assistant/components/artifacts/artifact-rows';
 import { ShowAllButton } from '@/features/assistant/components/artifacts/show-all-button';
 import { getVisibleRows } from '@/features/assistant/utils/get-visible-rows';
 import { LoanSummary } from '@/features/loans/components/loan-summary';
@@ -42,23 +43,29 @@ export function DebtListArtifact({ data }: DebtListArtifactProps) {
         </>
       )}
     >
-      <View className="flex-row gap-3 pt-3">
+      <View className="flex-row gap-4 pt-2">
         {[
           { key: 'lent', label: t('loans.totals.lent'), value: lent, className: 'text-forest-500' },
           { key: 'borrowed', label: t('loans.totals.borrowed'), value: borrowed, className: 'text-ink-900' },
         ].map(total => (
           <View key={total.key} className="min-w-0 flex-1">
             <Text className="text-meta text-ink-500">{total.label}</Text>
-            <Text numberOfLines={1} className={`text-title font-semibold ${total.className}`} style={{ fontVariant: ['tabular-nums'] }}>{total.value}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} className={`text-hero ${total.className}`} style={{ fontVariant: ['tabular-nums'] }}>{total.value}</Text>
           </View>
         ))}
       </View>
       {data.rows.length
-        ? getVisibleRows(data.rows, showAll).map(row => (
-            <View key={row.id} testID="debt-list-artifact-row" className="border-b border-border last:border-b-0">
-              <LoanSummary debt={row} locale={locale} />
+        ? (
+            <View className="pt-2">
+              <ArtifactRows inset={52}>
+                {getVisibleRows(data.rows, showAll).map(row => (
+                  <View key={row.id} testID="debt-list-artifact-row">
+                    <LoanSummary debt={row} locale={locale} />
+                  </View>
+                ))}
+              </ArtifactRows>
             </View>
-          ))
+          )
         : <Text testID="debt-list-artifact-empty" className="py-2 text-meta text-ink-500">{t('loans.card.noOpenLoans')}</Text>}
     </ArtifactCard>
   );

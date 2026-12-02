@@ -1,9 +1,10 @@
-import { ArrowDownLeft, ArrowUpRight } from 'lucide-react-native';
+import { ArrowUpRight } from 'lucide-react-native';
 import * as React from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { cleanup, render, screen } from '@/lib/test-utils';
 import { colors } from '@/lib/theme/colors';
+import { withAlpha } from '@/lib/theme/with-alpha';
 
 import { ToneTile } from './tone-tile';
 
@@ -13,28 +14,16 @@ afterEach(() => {
 });
 
 describe('toneTile rendering and variants', () => {
-  it('renders income tone with forest-100 background and forest-500 icon', () => {
-    render(<ToneTile tone="income" icon={ArrowUpRight} testID="tone-tile" />);
+  it.each([
+    ['income', 'forest-500'],
+    ['expense', 'clay-500'],
+    ['info', 'link'],
+    ['warning', 'wheat-700'],
+  ] as const)('tints the %s tile with its tone color', (tone, token) => {
+    render(<ToneTile tone={tone} icon={ArrowUpRight} testID="tone-tile" />);
     const tile = screen.getByTestId('tone-tile', { includeHiddenElements: true });
-    expect(tile.props.className).toContain('bg-forest-100');
-  });
-
-  it('renders expense tone with clay-100 background and clay-500 icon', () => {
-    render(<ToneTile tone="expense" icon={ArrowDownLeft} testID="tone-tile" />);
-    const tile = screen.getByTestId('tone-tile', { includeHiddenElements: true });
-    expect(tile.props.className).toContain('bg-clay-100');
-  });
-
-  it('renders info tone with selected background and link icon', () => {
-    render(<ToneTile tone="info" testID="tone-tile" />);
-    const tile = screen.getByTestId('tone-tile', { includeHiddenElements: true });
-    expect(tile.props.className).toContain('bg-selected');
-  });
-
-  it('renders warning tone with wheat-200 background and wheat-500 icon', () => {
-    render(<ToneTile tone="warning" testID="tone-tile" />);
-    const tile = screen.getByTestId('tone-tile', { includeHiddenElements: true });
-    expect(tile.props.className).toContain('bg-wheat-200');
+    const tints = [withAlpha(colors.light[token], 0.16), withAlpha(colors.dark[token], 0.16)];
+    expect(tints).toContain(StyleSheet.flatten(tile.props.style).backgroundColor);
   });
 
   it('defaults to size 40 with rounded-[12px] and size-10', () => {

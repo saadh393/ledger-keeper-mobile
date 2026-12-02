@@ -9,6 +9,8 @@ import { useActiveBookStore } from '@/features/books/store/use-active-book-store
 import { apiClient } from '@/lib/api/client';
 import { act, renderHook, waitFor } from '@/lib/test-utils';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
+
 const mockDelete = jest.fn();
 
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
@@ -49,7 +51,7 @@ describe('voice upload', () => {
     jest.mocked(randomUUID).mockImplementation(() => `key-${++count}` as ReturnType<typeof randomUUID>);
     act(() => {
       useActiveBookStore.setState({ activeBookId: 'b1' });
-      useAssistantStore.setState({ pending: null, selection: null, isOpen: false });
+      useAssistantStore.setState({ pending: null, selection: null });
     });
   });
 

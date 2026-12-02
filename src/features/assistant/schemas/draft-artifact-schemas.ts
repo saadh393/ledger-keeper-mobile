@@ -11,6 +11,8 @@ export const transactionDraftArtifactSchema = z.object({
   note: z.string().nullable().default(null),
   original: transactionRowSchema.shape.original.default(null),
   categories: z.array(z.string()).default([]),
+  categoriesByKind: z.object({ income: z.array(z.string()), expense: z.array(z.string()) }).optional(),
+  missing: z.array(z.enum(['kind', 'title', 'category', 'amount'])).default([]),
   status: z.enum(['draft', 'saved', 'dismissed']),
   savedId: z.string().optional(),
   deleted: z.boolean().default(false),

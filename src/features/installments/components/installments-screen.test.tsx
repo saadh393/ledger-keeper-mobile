@@ -49,7 +49,7 @@ describe('installmentsScreen', () => {
     expect(await screen.findByTestId('installment-row-phone')).toHaveTextContent(/Phone EMI.*Gadgets · ৳5,000 each.*3 of 12 paid.*৳45,000 remaining/);
     expect(screen.getByTestId('installments-status-active')).toBeSelected();
     await waitFor(() => expect(screen.getByTestId('installments-remaining-total')).toHaveTextContent(/৳46,000/));
-    expect(screen.getAllByTestId('installment-summary-progress')[0]).toHaveStyle({ width: '25%' });
+    expect(screen.getAllByTestId('installment-summary-progress', { includeHiddenElements: true })[0]).toHaveStyle({ width: '25%' });
   });
 
   it('loads each tab with its empty state', async () => {
@@ -58,7 +58,7 @@ describe('installmentsScreen', () => {
     expect(await screen.findByText('No active plans')).toBeOnTheScreen();
     fireEvent.press(screen.getByTestId('installments-status-completed'));
     expect(await screen.findByTestId('installment-row-done')).toHaveTextContent(/Completed/);
-    expect(screen.getByTestId('installment-summary-progress')).toHaveStyle({ width: '100%' });
+    expect(screen.getByTestId('installment-summary-progress', { includeHiddenElements: true })).toHaveStyle({ width: '100%' });
     fireEvent.press(screen.getByTestId('installments-status-all'));
     expect(await screen.findByText('No installment plans yet')).toBeOnTheScreen();
     expect(mock.history.get.filter(request => request.url === url).map(request => request.params.status)).toEqual(expect.arrayContaining(['active', 'completed', 'all']));

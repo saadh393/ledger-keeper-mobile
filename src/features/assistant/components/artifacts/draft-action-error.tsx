@@ -6,17 +6,18 @@ import { Button, Text } from '@/components/ui';
 
 export type DraftActionErrorProps = {
   failed: DraftAction['type'] | null;
+  message?: string | null;
   onRetry: () => void;
 };
 
-export function DraftActionError({ failed, onRetry }: DraftActionErrorProps) {
+export function DraftActionError({ failed, message, onRetry }: DraftActionErrorProps) {
   const { t } = useTranslation();
 
   if (!failed)
     return null;
   return (
     <View testID="draft-error" accessibilityRole="alert" className="w-full flex-row items-center gap-2 px-2">
-      <Text className="min-w-0 flex-1 text-meta text-clay-500">{t(`assistant.draft.errors.${failed}`)}</Text>
+      <Text className="min-w-0 flex-1 text-meta text-clay-500">{message ?? t(`assistant.draft.errors.${failed}`)}</Text>
       <Button testID="draft-retry" variant="text" size="sm" fullWidth={false} label={t('assistant.draft.retry')} onPress={onRetry} />
     </View>
   );

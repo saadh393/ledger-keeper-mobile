@@ -27,8 +27,11 @@ export function DraftEditorCard({ data, values, onChange, currency, action }: Dr
   const input = toDraftConfirmInput(values);
   const amountMissing = isDraftAmountMissing(values);
   const disabled = Boolean(action.pending);
-  const categories = [...new Set([...data.categories, values.category].filter(Boolean))].map(name => ({ label: name, value: name }));
+  const names = (kind: DraftValues['kind']) => (kind && data.categoriesByKind ? data.categoriesByKind[kind] : data.categories);
+  const categories = [...new Set([...names(values.kind), values.category].filter(Boolean))].map(name => ({ label: name, value: name }));
   const set = <K extends keyof DraftValues>(key: K) => (value: DraftValues[K]) => onChange({ ...values, [key]: value });
+  const setKind = (kind: 'income' | 'expense') => onChange({ ...values, kind, category: names(kind).includes(values.category) ? values.category : '' });
+  const highlight = (field: TransactionDraftArtifactData['missing'][number], empty: boolean) => (empty && data.missing.includes(field) ? 'border-wheat-700' : '');
 
   return (
     <ArtifactCard
@@ -64,7 +67,10 @@ export function DraftEditorCard({ data, values, onChange, currency, action }: Dr
       )}
     >
       <View className="pt-3">
-        <DraftKindToggle value={values.kind} onChange={set('kind')} disabled={disabled} />
+        <DraftKindToggle value={values.kind} onChange={setKind} disabled={disabled} />
+        {highlight('kind', !values.kind)
+          ? <Text testID="draft-kind-missing" className="-mt-2 mb-4 text-meta text-wheat-700">{t('assistant.debtDraft.chooseDirection')}</Text>
+          : null}
         <Input
           testID="draft-title"
           label={t('assistant.draft.title')}
@@ -73,7 +79,7 @@ export function DraftEditorCard({ data, values, onChange, currency, action }: Dr
           onChangeText={set('title')}
           disabled={disabled}
           maxLength={200}
-          className="bg-paper-100"
+          className={`bg-paper-100 ${highlight('title', !values.title.trim())}`}
         />
         <Select
           testID="draft-category"
@@ -92,7 +98,7 @@ export function DraftEditorCard({ data, values, onChange, currency, action }: Dr
           onChangeText={set('amount')}
           keyboardType="decimal-pad"
           disabled={disabled}
-          className="bg-paper-100 tabular-nums"
+          className={`bg-paper-100 tabular-nums ${highlight('amount', amountMissing)}`}
           containerClassName={data.original ? 'mb-1' : undefined}
           rightAccessory={<Text className="text-body font-medium text-ink-500">{currency}</Text>}
         />

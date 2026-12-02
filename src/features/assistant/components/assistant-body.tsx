@@ -8,7 +8,7 @@ import { AssistantThread } from '@/features/assistant/components/assistant-threa
 import { AssistantThreadLoading } from '@/features/assistant/components/assistant-thread-loading';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 
-export function AssistantSheetBody({ conversation }: { conversation: UseQueryResult<Conversation | null> }) {
+export function AssistantBody({ conversation }: { conversation: UseQueryResult<Conversation | null> }) {
   const { t } = useTranslation();
   const hasPending = useAssistantStore(state => Boolean(state.pending));
 

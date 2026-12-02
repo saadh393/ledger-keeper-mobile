@@ -3,6 +3,7 @@ import type { ReceiptDraftArtifactData } from '@/features/receipts/schemas/recei
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDraftAction } from '@/features/assistant/api/use-draft-action';
+import { ArtifactStatusFade } from '@/features/assistant/components/artifacts/artifact-status-fade';
 import { DraftDiscardedCard } from '@/features/assistant/components/artifacts/draft-discarded-card';
 import { ReceiptDraftEditor } from '@/features/receipts/components/receipt-draft-editor';
 import { ReceiptSavedCard } from '@/features/receipts/components/receipt-saved-card';
@@ -14,9 +15,13 @@ export function ReceiptDraftArtifact({ data, currency, artifactId }: ArtifactCom
   const [values, setValues] = React.useState(() => toReceiptDraftValues(data));
   const action = useDraftAction(artifactId, data, receiptDraftArtifactSchema);
 
-  if (data.status === 'saved')
-    return <ReceiptSavedCard data={data} currency={currency} />;
-  if (data.status === 'dismissed')
-    return <DraftDiscardedCard title={values.merchant.trim() || t('receipts.image.label')} action={action} />;
-  return <ReceiptDraftEditor data={data} values={values} onChange={setValues} currency={currency} action={action} />;
+  return (
+    <ArtifactStatusFade status={data.status}>
+      {data.status === 'saved'
+        ? <ReceiptSavedCard data={data} currency={currency} />
+        : data.status === 'dismissed'
+          ? <DraftDiscardedCard title={values.merchant.trim() || t('receipts.image.label')} action={action} />
+          : <ReceiptDraftEditor data={data} values={values} onChange={setValues} currency={currency} action={action} />}
+    </ArtifactStatusFade>
+  );
 }

@@ -8,6 +8,7 @@ import { createConversation } from '@/features/assistant/api/create-conversation
 import { fetchConversation } from '@/features/assistant/api/fetch-conversation';
 import { AI_TIMEOUT_MS, sendMessage } from '@/features/assistant/api/send-message';
 import { openConversationQuery, openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
+import { useOpenAssistant } from '@/features/assistant/hooks/use-open-assistant';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { releasePending } from '@/features/assistant/utils/release-pending';
 import { classifySendError, getReplyFailure, getRetryKey, hasServerReply, isOperationInProgress } from '@/features/assistant/utils/send-retry';
@@ -63,7 +64,7 @@ export function useSendMessage() {
   const bookId = useActiveBook().activeBookId;
   const setPending = useAssistantStore(state => state.setPending);
   const setDraft = useAssistantStore(state => state.setDraft);
-  const open = useAssistantStore(state => state.open);
+  const open = useOpenAssistant();
   const select = useAssistantStore(state => state.select);
 
   const refreshBook = (id: string) => queryClient.invalidateQueries({ queryKey: booksKeys.book(id) });

@@ -9,6 +9,8 @@ import { useActiveBookStore } from '@/features/books/store/use-active-book-store
 import { apiClient } from '@/lib/api/client';
 import { act, renderHook, waitFor } from '@/lib/test-utils';
 
+jest.mock('expo-router', () => ({ useRouter: () => ({ navigate: jest.fn() }) }));
+
 jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 
 const book = { id: 'b1', name: 'Personal', currency: 'BDT', isDefault: true, createdAt: '2026-01-01T00:00:00.000Z' };
@@ -31,7 +33,7 @@ describe('useSendMessage', () => {
     queryClient.setQueryData(['books'], [book]);
     act(() => {
       useActiveBookStore.setState({ activeBookId: 'b1' });
-      useAssistantStore.setState({ pending: null, selection: null, isOpen: false, draft: '' });
+      useAssistantStore.setState({ pending: null, selection: null, draft: '' });
     });
   });
 

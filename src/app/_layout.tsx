@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { useReducedMotion } from 'react-native-reanimated';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { OfflineBanner } from '@/components/ui/offline-banner';
 import { useThemeConfig } from '@/components/ui/use-theme-config';
@@ -17,6 +18,7 @@ import { APIProvider } from '@/lib/api';
 import { initSentry, routingInstrumentation, Sentry } from '@/lib/sentry';
 import { syncTheme } from '@/lib/theme/sync-theme';
 import { useFontsReady } from '@/lib/theme/use-fonts-ready';
+import { useThemeColors } from '@/lib/theme/use-theme-colors';
 import '@/lib/i18n';
 // Import global CSS file
 import '../global.css';
@@ -42,6 +44,8 @@ function RootLayout() {
   const fontsReady = useFontsReady();
   const authStatus = useAuthStatus();
   const navigationRef = useNavigationContainerRef();
+  const reducedMotion = useReducedMotion();
+  const themeColors = useThemeColors();
 
   React.useEffect(() => {
     setupAuthSessionGuard();
@@ -79,6 +83,7 @@ function RootLayout() {
       <Stack>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="assistant" options={{ headerShown: false, animation: reducedMotion ? 'fade' : 'slide_from_bottom', contentStyle: { backgroundColor: themeColors['paper-100'] } }} />
       </Stack>
     </Providers>
   );

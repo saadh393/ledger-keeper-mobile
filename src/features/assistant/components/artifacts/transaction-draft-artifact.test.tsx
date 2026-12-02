@@ -18,6 +18,7 @@ const draft: TransactionDraftArtifactData = {
   note: null,
   original: null,
   categories: ['Food', 'Transport'],
+  missing: [],
   status: 'draft',
   deleted: false,
 };

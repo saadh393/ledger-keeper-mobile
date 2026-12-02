@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Chip } from '@/components/ui';
+import { DraftChoiceChips } from '@/features/assistant/components/artifacts/draft-choice-chips';
 
 export type DraftKindToggleProps = {
   value: 'income' | 'expense' | null;
@@ -9,25 +9,16 @@ export type DraftKindToggleProps = {
   disabled: boolean;
 };
 
-const kinds = ['expense', 'income'] as const;
-
 export function DraftKindToggle({ value, onChange, disabled }: DraftKindToggleProps) {
   const { t } = useTranslation();
+  const options = [
+    { value: 'expense' as const, label: t('ledger.types.expense') },
+    { value: 'income' as const, label: t('ledger.types.income') },
+  ];
 
   return (
-    <View accessibilityRole="radiogroup" className="mb-4 flex-row gap-2">
-      {kinds.map(kind => (
-        <Chip
-          key={kind}
-          testID={`draft-kind-${kind}`}
-          accessibilityRole="radio"
-          accessibilityState={{ checked: value === kind, disabled }}
-          label={t(`ledger.types.${kind}`)}
-          selected={value === kind}
-          disabled={disabled}
-          onPress={() => onChange(kind)}
-        />
-      ))}
+    <View className="mb-4">
+      <DraftChoiceChips testID="draft-kind" options={options} value={value} onChange={onChange} disabled={disabled} />
     </View>
   );
 }

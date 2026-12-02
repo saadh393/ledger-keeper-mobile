@@ -5,6 +5,7 @@ import * as React from 'react';
 
 import { View } from 'react-native';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
+import { withAlpha } from '@/lib/theme/with-alpha';
 import { twMerge } from '@/lib/tw-merge';
 
 export type Tone = 'income' | 'expense' | 'info' | 'warning';
@@ -21,30 +22,14 @@ export type ToneTileProps = {
   accessibilityLabel?: string;
 } & Omit<ViewProps, 'children'>;
 
-const toneStyles: Record<
-  Tone,
-  {
-    bgClass: string;
-    iconToken: ColorToken;
-  }
-> = {
-  income: {
-    bgClass: 'bg-forest-100',
-    iconToken: 'forest-500',
-  },
-  expense: {
-    bgClass: 'bg-clay-100',
-    iconToken: 'clay-500',
-  },
-  info: {
-    bgClass: 'bg-selected',
-    iconToken: 'link',
-  },
-  warning: {
-    bgClass: 'bg-wheat-200',
-    iconToken: 'wheat-500',
-  },
+const toneColors: Record<Tone, ColorToken> = {
+  income: 'forest-500',
+  expense: 'clay-500',
+  info: 'link',
+  warning: 'wheat-700',
 };
+
+const tintAlpha = 0.16;
 
 function isComponentType(item: unknown): item is React.ComponentType<LucideProps> {
   return (
@@ -66,10 +51,9 @@ export function ToneTile({
   ...props
 }: ToneTileProps) {
   const themeColors = useThemeColors();
-  const config = toneStyles[tone];
   const is48 = size === 48 || size === '48' || size === 'md';
   const resolvedIconSize = iconSize ?? (is48 ? 24 : 20);
-  const iconColor = themeColors[config.iconToken];
+  const iconColor = themeColors[toneColors[tone]];
   const isLabeled = Boolean(accessibilityLabel);
 
   const renderIcon = () => {
@@ -106,10 +90,9 @@ export function ToneTile({
       className={twMerge(
         'items-center justify-center',
         is48 ? 'size-12 rounded-[16px]' : 'size-10 rounded-[12px]',
-        config.bgClass,
         className,
       )}
-      style={style}
+      style={[{ backgroundColor: withAlpha(iconColor, tintAlpha) }, style]}
       accessibilityElementsHidden={!isLabeled}
       importantForAccessibility={isLabeled ? 'yes' : 'no-hide-descendants'}
       aria-hidden={!isLabeled}

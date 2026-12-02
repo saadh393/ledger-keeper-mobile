@@ -3,6 +3,7 @@ import * as React from 'react';
 import { CategoryArtifact } from '@/features/assistant/components/artifacts/category-artifact';
 import { ClarificationArtifact } from '@/features/assistant/components/artifacts/clarification-artifact';
 import { DebtArtifact } from '@/features/assistant/components/artifacts/debt-artifact';
+import { DebtDraftArtifact } from '@/features/assistant/components/artifacts/debt-draft-artifact';
 import { DebtListArtifact } from '@/features/assistant/components/artifacts/debt-list-artifact';
 import { InsightArtifact } from '@/features/assistant/components/artifacts/insight-artifact';
 import { InstallmentArtifact } from '@/features/assistant/components/artifacts/installment-artifact';
@@ -15,6 +16,7 @@ import { TransactionDraftArtifact } from '@/features/assistant/components/artifa
 import { TransactionListArtifact } from '@/features/assistant/components/artifacts/transaction-list-artifact';
 import { TrendArtifact } from '@/features/assistant/components/artifacts/trend-artifact';
 import { categoryArtifactSchema, trendArtifactSchema } from '@/features/assistant/schemas/chart-artifact-schemas';
+import { debtDraftArtifactSchema } from '@/features/assistant/schemas/debt-draft-artifact-schema';
 import { clarificationArtifactSchema, transactionDraftArtifactSchema } from '@/features/assistant/schemas/draft-artifact-schemas';
 import { debtListArtifactSchema, installmentListArtifactSchema } from '@/features/assistant/schemas/loan-artifact-schemas';
 import {
@@ -58,6 +60,7 @@ export const artifactRegistry: Partial<Record<string, ArtifactEntry>> = {
   'insight': entry(insightArtifactSchema, InsightArtifact),
   'status': entry(statusArtifactSchema, StatusArtifact),
   'debt': entry(debtSchema, DebtArtifact),
+  'debt-draft': entry(debtDraftArtifactSchema, DebtDraftArtifact),
   'debt-list': entry(debtListArtifactSchema, DebtListArtifact),
   'installment': entry(installmentSchema, InstallmentArtifact),
   'installment-list': entry(installmentListArtifactSchema, InstallmentListArtifact),

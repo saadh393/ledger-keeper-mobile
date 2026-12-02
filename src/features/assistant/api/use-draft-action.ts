@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { DraftAction } from '@/features/assistant/api/run-draft-action';
 import type { Conversation } from '@/features/assistant/schemas/conversation-schema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 import * as React from 'react';
 import { runDraftAction } from '@/features/assistant/api/run-draft-action';
 import { openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
@@ -11,7 +12,9 @@ import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { booksKeys } from '@/features/books/utils/query-keys';
 import { toApiError } from '@/lib/api';
 
-export function useDraftAction<T extends { status: 'draft' | 'saved' | 'dismissed' }>(artifactId: string, data: T, schema: z.ZodType<T>) {
+const serverMessageKinds = new Set(['validation', 'not_found', 'conflict']);
+
+export function useDraftAction<T extends { status: string }>(artifactId: string, data: T, schema: z.ZodType<T>) {
   const queryClient = useQueryClient();
   const bookId = useActiveBook().activeBookId ?? '';
   const queryKey = openConversationQueryKey(bookId);
@@ -33,9 +36,14 @@ export function useDraftAction<T extends { status: 'draft' | 'saved' | 'dismisse
       }
     },
     onSuccess: (next) => {
+      if (next.status === 'saved')
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       queryClient.setQueryData<Conversation | null>(queryKey, current => current && replaceArtifactData(current, artifactId, next));
       if (next.status === 'saved')
         void queryClient.invalidateQueries({ queryKey: booksKeys.book(bookId) });
+    },
+    onError: () => {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     },
     onSettled: () => {
       busy.current = false;
@@ -54,9 +62,12 @@ export function useDraftAction<T extends { status: 'draft' | 'saved' | 'dismisse
       run(mutation.variables);
   };
 
+  const error = mutation.error ? toApiError(mutation.error) : null;
+
   return {
     run,
     retry,
+    message: error && serverMessageKinds.has(error.kind) ? error.message : null,
     pending: mutation.isPending ? mutation.variables?.type ?? null : null,
     failed: mutation.isError ? mutation.variables?.type ?? null : null,
   };

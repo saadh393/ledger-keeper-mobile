@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { Text } from '@/components/ui';
 import { ArtifactCard } from '@/features/assistant/components/artifacts/artifact-card';
 import { ArtifactLink } from '@/features/assistant/components/artifacts/artifact-link';
+import { ArtifactRows } from '@/features/assistant/components/artifacts/artifact-rows';
 import { ShowAllButton } from '@/features/assistant/components/artifacts/show-all-button';
 import { getVisibleRows } from '@/features/assistant/utils/get-visible-rows';
 import { InstallmentSummary } from '@/features/installments/components/installment-summary';
@@ -36,11 +37,15 @@ export function InstallmentListArtifact({ data }: InstallmentListArtifactProps) 
       )}
     >
       {data.rows.length
-        ? getVisibleRows(data.rows, showAll).map(row => (
-            <View key={row.id} testID="installment-list-artifact-row" className="border-b border-border last:border-b-0">
-              <InstallmentSummary installment={row} locale={locale} />
-            </View>
-          ))
+        ? (
+            <ArtifactRows inset={52}>
+              {getVisibleRows(data.rows, showAll).map(row => (
+                <View key={row.id} testID="installment-list-artifact-row">
+                  <InstallmentSummary installment={row} locale={locale} />
+                </View>
+              ))}
+            </ArtifactRows>
+          )
         : <Text testID="installment-list-artifact-empty" className="py-2 text-meta text-ink-500">{t('installments.card.empty')}</Text>}
     </ArtifactCard>
   );

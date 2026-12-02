@@ -7,7 +7,7 @@ const conflictStatuses: Record<string, DraftStatus> = {
   draft_saved: 'saved',
 };
 
-export function resolveDraftConflict<T extends { status: DraftStatus }>(error: ApiError, data: T): T | null {
+export function resolveDraftConflict<T extends { status: string }>(error: ApiError, data: T): T | null {
   const status = error.kind === 'conflict' && error.code ? conflictStatuses[error.code] : undefined;
   return status ? { ...data, status } : null;
 }

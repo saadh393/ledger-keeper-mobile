@@ -19,13 +19,11 @@ export type ConversationSelection = {
 export type AssistantView = 'thread' | 'history';
 
 type AssistantState = {
-  isOpen: boolean;
   draft: string;
   pending: PendingSend | null;
   view: AssistantView;
   selection: ConversationSelection | null;
-  open: () => void;
-  close: () => void;
+  reset: () => void;
   setDraft: (draft: string) => void;
   setPending: (pending: PendingSend | null) => void;
   setView: (view: AssistantView) => void;
@@ -33,13 +31,11 @@ type AssistantState = {
 };
 
 export const useAssistantStore = create<AssistantState>()(set => ({
-  isOpen: false,
   draft: '',
   pending: null,
   view: 'thread',
   selection: null,
-  open: () => set({ isOpen: true }),
-  close: () => set({ isOpen: false, view: 'thread', selection: null }),
+  reset: () => set({ view: 'thread', selection: null }),
   setDraft: draft => set({ draft }),
   setPending: pending => set({ pending }),
   setView: view => set({ view }),

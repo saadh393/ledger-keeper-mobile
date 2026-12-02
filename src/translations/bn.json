@@ -1,7 +1,9 @@
 {
   "assistant": {
     "artifacts": {
+      "allTime": "সব সময়",
       "deleted": "মুছে ফেলা হয়েছে",
+      "forCategories": "{{names}}-এর জন্য",
       "in": "আয় {{amount}}",
       "insight": "পরামর্শ",
       "noIncome": "এই সময়ে কোনো আয় যোগ করা হয়নি",
@@ -16,7 +18,8 @@
       "transactions_one": "{{total}}টি লেনদেন",
       "transactions_other": "{{total}}টি লেনদেন",
       "unavailable": "এই আইটেমটি এই সংস্করণে দেখানো যাচ্ছে না",
-      "unavailableBody": "এটি দেখতে অ্যাপটি আপডেট করুন।"
+      "unavailableBody": "এটি দেখতে অ্যাপটি আপডেট করুন।",
+      "updated": "আপডেট হয়েছে"
     },
     "bar": {
       "camera": "রসিদ স্ক্যান করুন",
@@ -53,6 +56,15 @@
       "title": "আরও একটি তথ্য দরকার",
       "unavailable": "AI উত্তর সাময়িকভাবে বন্ধ আছে"
     },
+    "debtDraft": {
+      "borrowed": "আমি ধার নিয়েছি",
+      "chooseDirection": "চালিয়ে যেতে একটি বেছে নিন",
+      "chooseLoan": "একটি ঋণ বেছে নিন",
+      "fullAmount": "পুরো টাকা",
+      "lent": "আমি ধার দিয়েছি",
+      "loan": "ঋণ",
+      "title": "ঋণটি সম্পূর্ণ করুন"
+    },
     "deleteChat": {
       "body": "এর বার্তাগুলো মুছে যাবে। এটি থেকে তৈরি লেনদেন আপনার খাতায় থেকে যাবে।",
       "cancel": "বাতিল",
@@ -72,6 +84,7 @@
       "discarding": "বাদ দেওয়া হচ্ছে…",
       "errors": {
         "confirm": "লেনদেনটি সেভ করা যায়নি।",
+        "confirm-debt": "ঋণটি সেভ করা যায়নি।",
         "confirm-receipt": "রসিদটি সেভ করা যায়নি।",
         "dismiss": "খসড়াটি বাদ দেওয়া যায়নি।",
         "pay-installment": "পেমেন্টটি সেভ করা যায়নি।",

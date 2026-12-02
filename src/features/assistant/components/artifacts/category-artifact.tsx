@@ -37,7 +37,7 @@ export function CategoryArtifact({ data, currency }: CategoryArtifactProps) {
     <ArtifactCard testID="category-artifact" label={title} icon={ChartPie} tone="expense" summary={summary}>
       {hasData
         ? (
-            <View className="gap-4 py-3">
+            <View className="gap-5 pt-2">
               <CategoryDonut items={rows} totalLabel={t('assistant.charts.total')} totalValue={total} />
               <View className="gap-3">
                 {rows.map((row, index) => (
@@ -46,7 +46,7 @@ export function CategoryArtifact({ data, currency }: CategoryArtifactProps) {
               </View>
             </View>
           )
-        : <Text testID="category-artifact-empty" className="py-3 text-body text-ink-500">{t('assistant.charts.noData')}</Text>}
+        : <Text testID="category-artifact-empty" className="py-2 text-body text-ink-500">{t('assistant.charts.noData')}</Text>}
     </ArtifactCard>
   );
 }
