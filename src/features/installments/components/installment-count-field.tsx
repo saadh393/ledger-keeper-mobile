@@ -4,11 +4,11 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import Animated from 'react-native-reanimated';
 import { Text } from '@/components/ui';
+import { FormRow } from '@/components/ui/form-row';
 import { InstallmentCounter } from '@/features/installments/components/installment-counter';
-import { InstallmentFormRow } from '@/features/installments/components/installment-form-row';
-import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { MAX_INSTALLMENTS, parseCount } from '@/features/installments/schemas/installment-form-schema';
 import { formatNumber } from '@/lib/format/number';
+import { useFormMotion } from '@/lib/theme/use-form-motion';
 
 export type InstallmentCountFieldProps = {
   form: ReturnType<typeof useInstallmentForm>;
@@ -34,7 +34,7 @@ export function InstallmentCountField({ form, locale }: InstallmentCountFieldPro
 
   return (
     <Animated.View layout={motion.layout} className="gap-4">
-      <InstallmentFormRow label={t('installments.form.count')} hint={t('installments.form.optional')}>
+      <FormRow label={t('installments.form.count')} hint={t('installments.form.optional')}>
         <InstallmentCounter
           testID="installment-form-count"
           label={t('installments.form.count')}
@@ -46,12 +46,12 @@ export function InstallmentCountField({ form, locale }: InstallmentCountFieldPro
           locale={locale}
           disabled={isPending}
         />
-      </InstallmentFormRow>
+      </FormRow>
       {fieldErrors.totalCount ? <Text testID="installment-form-count-error" accessibilityRole="alert" className="text-meta text-clay-500">{fieldErrors.totalCount}</Text> : null}
       {hasCount
         ? (
             <Animated.View entering={motion.entering} exiting={motion.exiting} layout={motion.layout} className="gap-2">
-              <InstallmentFormRow label={t('installments.form.priorPaid')}>
+              <FormRow label={t('installments.form.priorPaid')}>
                 <InstallmentCounter
                   testID="installment-form-prior-paid"
                   label={t('installments.form.priorPaid')}
@@ -62,7 +62,7 @@ export function InstallmentCountField({ form, locale }: InstallmentCountFieldPro
                   locale={locale}
                   disabled={isPending}
                 />
-              </InstallmentFormRow>
+              </FormRow>
               {fieldErrors.priorPaidCount ? <Text testID="installment-form-prior-paid-error" accessibilityRole="alert" className="text-meta text-clay-500">{fieldErrors.priorPaidCount}</Text> : null}
             </Animated.View>
           )

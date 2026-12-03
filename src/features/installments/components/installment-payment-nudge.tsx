@@ -7,10 +7,10 @@ import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Text } from '@/components/ui';
 import { useInstallment } from '@/features/installments/api/use-installment';
-import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { isSameMonth } from '@/features/installments/utils/get-installment-schedule';
 import { formatCurrency } from '@/lib/format/currency';
 import { timeZone } from '@/lib/format/locale';
+import { useFormMotion } from '@/lib/theme/use-form-motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type InstallmentPaymentNudgeProps = {

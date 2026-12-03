@@ -1,12 +1,12 @@
 import type { SharedValue } from 'react-native-reanimated';
 import type { Installment } from '@/features/installments/schemas/installment-schema';
 import type { Language } from '@/lib/i18n/resources';
-import { CalendarClock, CheckCircle2, ChevronDown } from 'lucide-react-native';
+import { CalendarClock, CheckCircle2 } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Meter, Text, ToneTile } from '@/components/ui';
+import { ExpandChevron } from '@/components/ui/expandable';
 import { parseReminderTime, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { getInstallmentSchedule } from '@/features/installments/utils/get-installment-schedule';
 import { formatCurrency } from '@/lib/format/currency';
@@ -31,8 +31,6 @@ export function InstallmentRowHeader({ installment, locale, progress }: Installm
   const completed = installment.status === 'completed';
   const now = new Date();
   const { paidThisMonth, nextDue } = getInstallmentSchedule(installment, now, time ? parseReminderTime(time) : undefined);
-  // The chevron turns on the row's spring, so it lands with the card.
-  const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${progress.get() * 180}deg` }] }));
 
   const status = completed
     ? { icon: CheckCircle2, color: colors['ink-500'], text: t('installments.card.completed') }
@@ -68,9 +66,7 @@ export function InstallmentRowHeader({ installment, locale, progress }: Installm
           </View>
         </View>
         <Text testID="installment-summary-count" className="text-row-title font-semibold text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>{count}</Text>
-        <Animated.View style={chevronStyle}>
-          <ChevronDown size={18} strokeWidth={1.75} color={colors['ink-500']} />
-        </Animated.View>
+        <ExpandChevron progress={progress} />
       </View>
       {percent === null ? null : <Meter testID="installment-summary-progress" percent={percent} className="h-1" color={completed ? colors['forest-500'] : colors['clay-500']} />}
     </View>

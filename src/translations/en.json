@@ -761,8 +761,14 @@
       "title": "Delete loan with {{name}}?"
     },
     "details": {
+      "amount": "Amount",
+      "date": "Date",
+      "due": "Due date",
       "error": "Couldn't load repayments",
       "noRepayments": "No repayments yet",
+      "note": "Note",
+      "outstanding": "Outstanding",
+      "repaid": "Repaid",
       "repayments": "Repayments",
       "undoLabel": "Undo repayment of {{amount}} on {{date}}"
     },
@@ -802,7 +808,8 @@
       "note": "Note (optional)",
       "personPlaceholder": "Person's name",
       "save": "Save",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "setDueDate": "Set due date"
     },
     "refreshError": "Couldn't refresh loans",
     "repay": {

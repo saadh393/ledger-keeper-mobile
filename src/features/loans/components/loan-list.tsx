@@ -1,12 +1,12 @@
-import type { ListRenderItem } from '@shopify/flash-list';
+import type { ListRenderItem } from 'react-native';
 import type { useDebts } from '@/features/loans/api/use-debts';
 import type { Debt, DebtStatusFilter } from '@/features/loans/schemas/debt-schema';
 import type { LoanActions } from '@/features/loans/types';
 import type { TxKeyPath } from '@/lib/i18n';
 import type { Language } from '@/lib/i18n/resources';
-import { FlashList } from '@shopify/flash-list';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState, showErrorMessage } from '@/components/ui';
 import { LoanListFooter } from '@/features/loans/components/loan-list-footer';
@@ -32,6 +32,9 @@ export function LoanList({ bookId, status, query, locale, onAdd, onEdit, onRepay
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = React.useState(false);
+  // Animated.FlatList, not FlashList: rows sit in normal layout, so a row's
+  // spring-driven height change reflows the rows below on the UI thread every
+  // frame. FlashList positions rows from JS and can't follow that smoothly.
   const { expandedId, toggle } = useExpandedDebt();
   const debts = React.useMemo(() => query.data?.pages.flatMap(page => page.items) ?? [], [query.data]);
 
@@ -82,7 +85,7 @@ export function LoanList({ bookId, status, query, locale, onAdd, onEdit, onRepay
     return <LoanListLoading />;
 
   return (
-    <FlashList
+    <Animated.FlatList
       testID="loan-list"
       data={debts}
       renderItem={renderItem}

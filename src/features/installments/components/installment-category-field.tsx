@@ -6,8 +6,8 @@ import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Chip, Text } from '@/components/ui';
 import { useCategories } from '@/features/categories/api/use-categories';
-import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { standardEasing } from '@/lib/theme/motion';
+import { useFormMotion } from '@/lib/theme/use-form-motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type InstallmentCategoryFieldProps = {

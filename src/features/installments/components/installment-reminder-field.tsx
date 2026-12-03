@@ -6,9 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { AppState, Linking, Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Button, Text } from '@/components/ui';
-import { InstallmentFormRow } from '@/features/installments/components/installment-form-row';
+import { FormRow } from '@/components/ui/form-row';
 import { InstallmentReminderPicker } from '@/features/installments/components/installment-reminder-picker';
-import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { parseCount } from '@/features/installments/schemas/installment-form-schema';
 import { parseReminderTime } from '@/features/installments/store/use-reminder-times-store';
 import { getReminderDates } from '@/features/installments/utils/get-reminder-dates';
@@ -17,6 +16,7 @@ import { formatTime } from '@/lib/format/date';
 import { toDayKey } from '@/lib/format/day-key';
 import { timeZone } from '@/lib/format/locale';
 import { formatNumber } from '@/lib/format/number';
+import { useFormMotion } from '@/lib/theme/use-form-motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type InstallmentReminderFieldProps = {
@@ -90,7 +90,7 @@ export function InstallmentReminderField({ form, locale, onOpen }: InstallmentRe
 
   return (
     <Animated.View layout={motion.layout} className="gap-3">
-      <InstallmentFormRow
+      <FormRow
         label={t('installments.form.reminder')}
         hint={values.reminder ? t('installments.form.reminderRepeats', { day: formatNumber(day, locale) }) : t('installments.form.reminderOff')}
       >
@@ -135,7 +135,7 @@ export function InstallmentReminderField({ form, locale, onOpen }: InstallmentRe
               )
             : null}
         </View>
-      </InstallmentFormRow>
+      </FormRow>
       {open
         ? (
             <Animated.View entering={motion.entering} exiting={motion.exiting} layout={motion.layout}>

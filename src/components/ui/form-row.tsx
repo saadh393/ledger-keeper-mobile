@@ -2,7 +2,7 @@ import * as React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui';
 
-export type InstallmentFormRowProps = {
+export type FormRowProps = {
   label: string;
   hint?: string;
   children: React.ReactNode;
@@ -15,7 +15,7 @@ export type InstallmentFormRowProps = {
  * space and wraps; when it gets narrower than 120dp (large font scale, small
  * screen) the control moves to its own line and stays right-aligned.
  */
-export function InstallmentFormRow({ label, hint, children, fill = false }: InstallmentFormRowProps) {
+export function FormRow({ label, hint, children, fill = false }: FormRowProps) {
   return (
     <View className="min-h-[44px] flex-row flex-wrap items-center gap-x-4 gap-y-2">
       <View className={fill ? 'shrink-0 gap-0.5' : 'min-w-[120px] flex-1 gap-0.5'}>
