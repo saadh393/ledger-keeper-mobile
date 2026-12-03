@@ -5,6 +5,7 @@ import { Pencil } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Button, Input, Select, Text } from '@/components/ui';
 import { ArtifactCard } from '@/features/assistant/components/artifacts/artifact-card';
 import { DraftActionError } from '@/features/assistant/components/artifacts/draft-action-error';
@@ -13,6 +14,7 @@ import { DraftKindToggle } from '@/features/assistant/components/artifacts/draft
 import { isDraftAmountMissing, toDraftConfirmInput } from '@/features/assistant/utils/draft-confirm-input';
 import { formatOriginalAmount } from '@/lib/format/original-amount';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
+import { useFormMotion } from '@/lib/theme/use-form-motion';
 
 export type DraftEditorCardProps = {
   data: TransactionDraftArtifactData;
@@ -24,6 +26,7 @@ export type DraftEditorCardProps = {
 
 export function DraftEditorCard({ data, values, onChange, currency, action }: DraftEditorCardProps) {
   const { t, i18n } = useTranslation();
+  const motion = useFormMotion();
   const input = toDraftConfirmInput(values);
   const amountMissing = isDraftAmountMissing(values);
   const disabled = Boolean(action.pending);
@@ -69,7 +72,11 @@ export function DraftEditorCard({ data, values, onChange, currency, action }: Dr
       <View className="pt-3">
         <DraftKindToggle value={values.kind} onChange={setKind} disabled={disabled} />
         {highlight('kind', !values.kind)
-          ? <Text testID="draft-kind-missing" className="-mt-2 mb-4 text-meta text-wheat-700">{t('assistant.debtDraft.chooseDirection')}</Text>
+          ? (
+              <Animated.View entering={motion.entering} className="-mt-2 mb-4">
+                <Text testID="draft-kind-missing" className="text-meta text-wheat-700">{t('assistant.debtDraft.chooseDirection')}</Text>
+              </Animated.View>
+            )
           : null}
         <Input
           testID="draft-title"

@@ -144,6 +144,15 @@ const receiptDraftBase = {
   status: 'draft',
 };
 
+// 14 rows: more than the collapsed limit (10), so "Show all" appears.
+const longListRows = Array.from({ length: 14 }, (_, index) => ({
+  ...(index % 3 === 0 ? incomeRow : expenseRow),
+  id: `tx-long-${index + 1}`,
+  name: `${index % 3 === 0 ? 'Freelance' : 'Groceries'} ${index + 1}`,
+  amount: 500 + index * 125,
+  items: [],
+}));
+
 export const artifactFixtures: ArtifactFixture[] = [
   { id: 'f-transaction', type: 'transaction', variant: 'Expense with items', data: expenseRow },
   { id: 'f-transaction-income', type: 'transaction', variant: 'Income', data: incomeRow },
@@ -152,6 +161,7 @@ export const artifactFixtures: ArtifactFixture[] = [
   { id: 'f-transaction-deleted', type: 'transaction', variant: 'Deleted', data: { ...expenseRow, deleted: true } },
   { id: 'f-batch', type: 'transaction-batch', variant: 'Batch', data: { rows: [expenseRow, incomeRow, foreignRow], net: 81500 } },
   { id: 'f-list', type: 'transaction-list', variant: 'List', data: { rows: [expenseRow, incomeRow, foreignRow] } },
+  { id: 'f-list-long', type: 'transaction-list', variant: 'Long list (Show all)', data: { rows: longListRows } },
   { id: 'f-draft', type: 'transaction-draft', variant: 'Ready to save', data: draftBase },
   { id: 'f-draft-missing', type: 'transaction-draft', variant: 'Missing fields', data: { ...draftBase, draftId: 'draft-2', kind: null, category: null, amount: null, missing: ['kind', 'category', 'amount'] } },
   { id: 'f-draft-saved', type: 'transaction-draft', variant: 'Saved', data: { ...draftBase, draftId: 'draft-3', status: 'saved', savedId: 'tx-1' } },

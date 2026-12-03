@@ -7,6 +7,7 @@ import { Text } from '@/components/ui';
 import { useOpenConversation } from '@/features/assistant/api/use-open-conversation';
 import { useSendMessage } from '@/features/assistant/api/use-send-message';
 import { ArtifactCard } from '@/features/assistant/components/artifacts/artifact-card';
+import { ArtifactStatusFade } from '@/features/assistant/components/artifacts/artifact-status-fade';
 import { ClarificationAnswered } from '@/features/assistant/components/artifacts/clarification-answered';
 import { ClarificationControl } from '@/features/assistant/components/artifacts/clarification-control';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
@@ -31,19 +32,22 @@ export function ClarificationArtifact({ data, currency, artifactId }: Clarificat
   const isChatOff = rateCard.data ? getChatCredits(rateCard.data) === null : false;
   const answer = data.state.status === 'answered' ? data.state.value : findClarificationAnswer(conversation.data?.messages ?? [], artifactId);
 
-  if (answer !== null)
-    return <ClarificationAnswered question={data.question} answer={formatClarificationAnswer(data.control, answer, { locale: resolveLanguage(i18n.language), currency })} />;
-
   return (
-    <ArtifactCard testID="clarification-artifact" label={t('assistant.clarification.title')} icon={Sparkles} tone="warning">
-      <View className="gap-3 pt-2 pb-3">
-        <View>
-          <Text className="text-row-title text-ink-900">{data.question}</Text>
-          {data.summary ? <Text className="mt-1 text-meta text-ink-500">{data.summary}</Text> : null}
-        </View>
-        <ClarificationControl control={data.control} currency={currency} onSubmit={send} disabled={isSending || isChatOff} />
-        {isChatOff ? <Text testID="clarification-unavailable" className="text-meta text-clay-500">{t('assistant.clarification.unavailable')}</Text> : null}
-      </View>
-    </ArtifactCard>
+    <ArtifactStatusFade status={answer === null ? 'open' : 'answered'}>
+      {answer !== null
+        ? <ClarificationAnswered question={data.question} answer={formatClarificationAnswer(data.control, answer, { locale: resolveLanguage(i18n.language), currency })} />
+        : (
+            <ArtifactCard testID="clarification-artifact" label={t('assistant.clarification.title')} icon={Sparkles} tone="warning">
+              <View className="gap-3 pt-2 pb-3">
+                <View>
+                  <Text className="text-row-title text-ink-900">{data.question}</Text>
+                  {data.summary ? <Text className="mt-1 text-meta text-ink-500">{data.summary}</Text> : null}
+                </View>
+                <ClarificationControl control={data.control} currency={currency} onSubmit={send} disabled={isSending || isChatOff} />
+                {isChatOff ? <Text testID="clarification-unavailable" className="text-meta text-clay-500">{t('assistant.clarification.unavailable')}</Text> : null}
+              </View>
+            </ArtifactCard>
+          )}
+    </ArtifactStatusFade>
   );
 }

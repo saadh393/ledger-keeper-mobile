@@ -21,7 +21,8 @@ export type ArtifactTransactionRowProps = {
   initiallyExpanded?: boolean;
 };
 
-export function ArtifactTransactionRow({ row, currency, artifactId, initiallyExpanded = false }: ArtifactTransactionRowProps) {
+// Memoized: list artifacts re-render on Show all; rows keep stable props from the artifact data.
+export const ArtifactTransactionRow = React.memo(({ row, currency, artifactId, initiallyExpanded = false }: ArtifactTransactionRowProps) => {
   const { i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const [expanded, setExpanded] = React.useState(initiallyExpanded);
@@ -58,4 +59,4 @@ export function ArtifactTransactionRow({ row, currency, artifactId, initiallyExp
         : null}
     </>
   );
-}
+});

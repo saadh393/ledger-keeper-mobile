@@ -20,6 +20,7 @@ export function DebtArtifact({ data }: DebtArtifactProps) {
   return (
     <ArtifactCard
       testID="debt-artifact"
+      celebrate
       label={t(lent ? 'loans.card.moneyLent' : 'loans.card.moneyBorrowed')}
       icon={HandCoins}
       tone={lent ? 'income' : 'expense'}

@@ -20,6 +20,7 @@ export function DraftSavedCard({ data, currency, artifactId }: DraftSavedCardPro
   return (
     <ArtifactCard
       testID="draft-saved"
+      celebrate
       label={t('assistant.draft.saved')}
       icon={Check}
       tone={row.deleted ? 'info' : row.kind}

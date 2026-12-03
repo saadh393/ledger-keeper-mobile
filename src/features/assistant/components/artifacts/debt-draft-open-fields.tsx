@@ -4,11 +4,13 @@ import type { DebtDirection } from '@/features/loans/schemas/debt-schema';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Input, Text } from '@/components/ui';
 import { ClarificationChips } from '@/features/assistant/components/artifacts/clarification-chips';
 import { DraftChoiceChips } from '@/features/assistant/components/artifacts/draft-choice-chips';
 import { DraftDateField } from '@/features/assistant/components/artifacts/draft-date-field';
 import { suggestCounterparties } from '@/features/assistant/utils/suggest-counterparties';
+import { useFormMotion } from '@/lib/theme/use-form-motion';
 
 export type DebtDraftOpenFieldsProps = {
   data: DebtDraftArtifactData;
@@ -19,6 +21,7 @@ export type DebtDraftOpenFieldsProps = {
 
 export function DebtDraftOpenFields({ data, values, onChange, disabled }: DebtDraftOpenFieldsProps) {
   const { t } = useTranslation();
+  const motion = useFormMotion();
   const set = <K extends keyof DebtDraftValues>(key: K) => (value: DebtDraftValues[K]) => onChange({ ...values, [key]: value });
   const isMissing = (field: DebtDraftArtifactData['missing'][number], empty: boolean) => empty && data.missing.includes(field);
   const suggestions = suggestCounterparties(data.openLoans, values.direction, values.counterparty).map(name => ({ label: name, value: name }));
@@ -32,7 +35,11 @@ export function DebtDraftOpenFields({ data, values, onChange, disabled }: DebtDr
       <View className="mb-4">
         <DraftChoiceChips testID="debt-draft-direction" options={directions} value={values.direction} onChange={set('direction')} disabled={disabled} />
         {isMissing('direction', !values.direction)
-          ? <Text testID="debt-draft-direction-missing" className="mt-1.5 text-meta text-wheat-700">{t('assistant.debtDraft.chooseDirection')}</Text>
+          ? (
+              <Animated.View entering={motion.entering}>
+                <Text testID="debt-draft-direction-missing" className="mt-1.5 text-meta text-wheat-700">{t('assistant.debtDraft.chooseDirection')}</Text>
+              </Animated.View>
+            )
           : null}
       </View>
       <Input
@@ -48,9 +55,9 @@ export function DebtDraftOpenFields({ data, values, onChange, disabled }: DebtDr
       />
       {suggestions.length
         ? (
-            <View testID="debt-draft-person-suggestions" className="mb-4">
+            <Animated.View entering={motion.entering} testID="debt-draft-person-suggestions" className="mb-4">
               <ClarificationChips options={suggestions} onSubmit={set('counterparty')} disabled={disabled} />
-            </View>
+            </Animated.View>
           )
         : null}
       <Input
