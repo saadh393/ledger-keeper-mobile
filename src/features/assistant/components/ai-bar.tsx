@@ -55,21 +55,21 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
     <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
       <View testID="ai-bar" className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + 8 }}>
         {isRecording ? <VoiceGlow /> : null}
+        {isRecording
+          ? (
+              <View testID="voice-panel">
+                <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} />
+                <VoiceRecordingBar
+                  elapsedSeconds={voice.elapsedSeconds}
+                  maxSeconds={voice.maxSeconds}
+                  hitLimit={voice.hitLimit}
+                  credits={bar.rateCard ? getVoiceCredits(bar.rateCard, voice.elapsedSeconds) : null}
+                  liveStatus={voice.liveStatus}
+                />
+              </View>
+            )
+          : null}
         <View testID="ai-dock-row" onLayout={event => bar.setRowWidth(event.nativeEvent.layout.width)} style={{ height: layout.height }}>
-          {isRecording
-            ? (
-                <View className="absolute inset-x-0 bottom-full">
-                  <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} />
-                  <VoiceRecordingBar
-                    elapsedSeconds={voice.elapsedSeconds}
-                    maxSeconds={voice.maxSeconds}
-                    hitLimit={voice.hitLimit}
-                    credits={bar.rateCard ? getVoiceCredits(bar.rateCard, voice.elapsedSeconds) : null}
-                    liveStatus={voice.liveStatus}
-                  />
-                </View>
-              )
-            : null}
           {bar.rowWidth
             ? (
                 <>

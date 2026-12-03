@@ -31,7 +31,7 @@ export function VoiceGlow() {
   }));
 
   return (
-    <Animated.View testID="voice-glow" pointerEvents="none" entering={FadeIn.duration(420)} exiting={FadeOut.duration(260)} className="absolute inset-x-0 bottom-0 h-[220px]">
+    <Animated.View testID="voice-glow" pointerEvents="none" entering={FadeIn.duration(420)} exiting={FadeOut.duration(260)} className="absolute inset-0">
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id="glow-scrim" x1="0" y1="0" x2="0" y2="1">
