@@ -4,14 +4,18 @@ export const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       text: [
+        'display',
         'headline',
         'title',
+        'stat',
         'hero',
         'body-l',
         'body',
         'row-title',
+        'amount',
         'label',
         'meta',
+        'caption',
       ],
       color: [
         'paper-100',

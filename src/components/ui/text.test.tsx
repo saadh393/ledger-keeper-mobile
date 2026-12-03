@@ -35,6 +35,12 @@ beforeAll(async () => {
     'text-body',
     'text-headline',
     'text-hero',
+    'text-title',
+    'text-stat',
+    'text-display',
+    'text-caption',
+    'text-row-title',
+    'text-meta',
     'text-black',
     'font-bold',
     'tabular-nums',
@@ -49,14 +55,14 @@ beforeEach(async () => {
 describe('text', () => {
   it('uses Manrope regular at body size by default', () => {
     const style = textStyle();
-    expect(style).toMatchObject({ fontSize: 15, fontFamily: 'Manrope_400Regular' });
+    expect(style).toMatchObject({ fontSize: 14, fontFamily: 'Manrope_400Regular' });
     expect(style.fontWeight).toBeUndefined();
   });
 
   it.each([
-    ['text-headline', 28, 'Manrope_500Medium'],
-    ['text-hero', 22, 'Manrope_600SemiBold'],
-    ['text-body font-bold', 15, 'Manrope_700Bold'],
+    ['text-headline', 24, 'Manrope_500Medium'],
+    ['text-hero', 20, 'Manrope_600SemiBold'],
+    ['text-body font-bold', 14, 'Manrope_700Bold'],
   ])('%s uses its own weight file without a synthetic weight', (className, fontSize, fontFamily) => {
     const style = textStyle(className);
     expect(style).toMatchObject({ fontSize, fontFamily });
@@ -65,7 +71,7 @@ describe('text', () => {
 
   it('uses Noto Sans Bengali at the same size and weight in Bangla', async () => {
     await i18n.changeLanguage('bn');
-    expect(textStyle('text-headline')).toMatchObject({ fontSize: 28, fontFamily: 'NotoSansBengali_500Medium' });
+    expect(textStyle('text-headline')).toMatchObject({ fontSize: 24, fontFamily: 'NotoSansBengali_500Medium' });
   });
 
   it('switches font on the first render after the language changes', async () => {
@@ -90,7 +96,7 @@ describe('text', () => {
   it('falls back to the system font with the class weight when fonts fail to load', () => {
     mockIsLoaded.mockReturnValue(false);
     const style = textStyle('text-headline');
-    expect(style).toMatchObject({ fontSize: 28, fontWeight: 500 });
+    expect(style).toMatchObject({ fontSize: 24, fontWeight: 500 });
     expect(style.fontFamily).toBeUndefined();
   });
 
@@ -101,5 +107,20 @@ describe('text', () => {
   it('keeps font scaling on', () => {
     render(<Text testID="text">999.99</Text>);
     expect(screen.getByTestId('text').props.allowFontScaling).not.toBe(false);
+  });
+
+  it.each(['text-display', 'text-headline', 'text-title', 'text-stat', 'text-hero', 'text-caption'])('caps %s at 1.3x font scale', (className) => {
+    render(<Text testID="text" className={className}>999.99</Text>);
+    expect(screen.getByTestId('text').props.maxFontSizeMultiplier).toBe(1.3);
+  });
+
+  it.each(['', 'text-body', 'text-row-title', 'text-meta', 'text-title-like'])('never caps "%s"', (className) => {
+    render(<Text testID="text" className={className}>999.99</Text>);
+    expect(screen.getByTestId('text').props.maxFontSizeMultiplier).toBeUndefined();
+  });
+
+  it('lets the caller override the cap', () => {
+    render(<Text testID="text" className="text-title" maxFontSizeMultiplier={2}>999.99</Text>);
+    expect(screen.getByTestId('text').props.maxFontSizeMultiplier).toBe(2);
   });
 });

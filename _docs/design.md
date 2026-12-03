@@ -68,16 +68,25 @@ Brand hues (logo, gradient text, category colors): blue `#4285f4`, green `#34a85
 - **Numbers:** every amount, count, date and percentage uses tabular figures (`fontVariant: ['tabular-nums']`).
 - Sentence case everywhere. Support font scaling; containers grow, important text never clips.
 
-| Style | Size | Weight | Use |
-| --- | --- | --- | --- |
-| Headline | 28–32 | 500 | Auth title, summary net |
-| Title | 18–20 | 500 | Screen and sheet titles |
-| Hero amount | 20–22 | 600 | Single-transaction amount |
-| Body L | 16 | 400 | AI bar input (16 stops iOS zoom) |
-| Body | 15 | 400 | Chat text, card body |
-| Row title | 14–15 | 500 | List titles, buttons, menu items |
-| Label | 13 | 500 | Card headers, chips, tabs |
-| Meta | 12 | 400 | Secondary lines, captions |
+Tokens live in `src/global.css` (`text-<token>`). Every token sets size, line height and weight, so rows and tiles get the same height on every screen. Screens use the tokens and do not set sizes themselves. Each step differs from the next by at least 1 sp and by weight or line height.
+
+| Token | Size / line height | Weight | Max font scale | Use |
+| --- | --- | --- | --- | --- |
+| `display` | 32 / 40 | 600, tabular | 1.3 | Credits balance, single hero number |
+| `headline` | 24 / 32 | 500 | 1.3 | Auth title, summary net in artifacts |
+| `title` | 18 / 24 | 600 | 1.3 | Top bar, sheet title |
+| `stat` | 18 / 24 | 600, tabular | 1.3 | Stat tile value (shrinks to 14 to fit) |
+| `hero` | 20 / 28 | 600, tabular | 1.3 | Single-transaction amount |
+| `body-l` | 16 / 24 | 400 | none | AI bar input, text fields |
+| `body` | 14 / 20 | 400 | none | Chat text, card body, snackbar |
+| `row-title` | 15 / 20 | 500 | none | List titles, buttons, menu items |
+| `amount` | 15 / 20 | 600, tabular | none | Row amounts |
+| `label` | 13 / 18 | 500 | none | Chips, tabs, section headers, field labels |
+| `meta` | 12 / 16 | 400 | none | Secondary lines |
+| `caption` | 11 / 14 | 500 | 1.3 | Chart axes, badges |
+
+- **Font-scale caps:** `Text` sets `maxFontSizeMultiplier={1.3}` for `display`, `headline`, `title`, `stat`, `hero` and `caption`, so headers and numbers do not push layouts apart. Body, row and meta text are never capped, so the app keeps working at 200 % font scale.
+- **Tabular figures** are not part of the token. Add `tabular-nums` to `display`, `stat`, `hero` and `amount` text.
 
 ---
 
@@ -86,7 +95,23 @@ Brand hues (logo, gradient text, category colors): blue `#4285f4`, green `#34a85
 - **Spacing:** base 4; screen gutter 16; card padding 16 × 12–16; related items 8–12, groups 16–24.
 - **Radius:** fields 12 · rows, tiles and the summary strip 16 · cards and menus 24 · sheets 28 · AI bar 32 · buttons, chips and avatars full.
 - **Elevation:** mostly flat. Android elevation 1 (raised segment), 4 (menus), 12 (sheets). Sheet scrim `rgba(0,0,0,0.5)`, drawer scrim `0.4`.
-- **Motion** (Reanimated, on the UI thread): standard easing `cubic-bezier(0.2, 0, 0, 1)`; press 80 ms (scale 0.98, buttons only); state 120 ms; menus 150 ms; messages 200 ms; sheets and drawer 240 ms; cards fade-rise 6 px. Reduce-motion disables loops and decorative motion.
+- **Motion** (Reanimated, on the UI thread): movement uses springs, not timers. Tokens are mass-1 springs in `src/lib/theme/motion.ts` (`motion.<token>`; stiffness = ω², damping = 2ζω). Bigger objects get a lower ω.
+
+  | Token | ω / ζ | Stiffness / damping | Overshoot | Settles in | Use |
+  | --- | --- | --- | --- | --- | --- |
+  | `surface` | 14 / 0.90 | 196 / 25.2 | ~0.2 % | ~320 ms | Sheet, drawer, Assistant open |
+  | `surfaceClose` | 16 / 1.00 | 256 / 32 | 0 | ~250 ms | Sheet, drawer, Assistant close |
+  | `morph` | 16 / 0.76 | 256 / 24.3 | ~2.5 % | ~330 ms | Card expand, AI dock, picker growth, meters, snackbar |
+  | `indicator` | 24 / 0.70 | 576 / 33.6 | ~4.6 % | ~240 ms | Segmented pill, chip pill, chevrons, digit slides |
+  | `press` | 30 / 0.75 | 900 / 45 | ~2.8 % | ~180 ms | Press scale (in 0.97, out 1.0) |
+  | `settle` | 18 / 1.00 | 324 / 36 | 0 | ~220 ms | Collapse, exits, small closes |
+
+  - Stagger 50 ms per item (`staggerMs`), cap 6 items (`staggerCap`). Rises travel 8 dp (`riseDistance`).
+  - Gesture-driven motion starts the spring with the release velocity.
+  - Colour may change with timing: 120 ms (`colorMs`) on `standardEasing` `cubic-bezier(0.2, 0, 0, 1)`. Where possible, interpolate it from the spring's progress.
+  - Linear motion only for spinners.
+  - Reduce motion: every value jumps to its end state and loops stop.
+  - Deprecated aliases, kept for one batch: `fluidSpring` → `motion.morph`; `springs.morph` / `springs.settle` / `springs.fast` → `motion.morph` / `motion.settle` / `motion.indicator`; `messageMs` (200 ms chat rise).
 - **Touch targets** at least 44 × 44. Respect safe areas and keep the AI bar above the keyboard.
 
 ---
