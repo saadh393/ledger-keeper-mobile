@@ -1,4 +1,7 @@
 {
+  "artifactGallery": {
+    "title": "আর্টিফ্যাক্ট গ্যালারি"
+  },
   "assistant": {
     "artifacts": {
       "allTime": "সব সময়",

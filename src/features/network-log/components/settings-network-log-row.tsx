@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { SettingsArtifactGalleryRow } from '@/features/artifact-gallery/components/settings-artifact-gallery-row';
 import { SettingsRow } from '@/features/settings/components/settings-row';
 import { SettingsSection } from '@/features/settings/components/settings-section';
 import { useNetworkLogStore } from '@/lib/network-log/use-network-log-store';
@@ -18,6 +19,7 @@ export function SettingsNetworkLogRow() {
         value={String(count)}
         onPress={() => router.push('/network-log')}
       />
+      <SettingsArtifactGalleryRow />
     </SettingsSection>
   );
 }

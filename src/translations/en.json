@@ -1,4 +1,7 @@
 {
+  "artifactGallery": {
+    "title": "Artifact gallery"
+  },
   "assistant": {
     "artifacts": {
       "allTime": "All time",
