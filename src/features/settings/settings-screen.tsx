@@ -6,6 +6,7 @@ import { SettingsAutoCaptureRow } from '@/features/auto-capture/components/setti
 import { useUserProfile } from '@/features/currency';
 import { LedgerSummaryToggle } from '@/features/ledger';
 import { PrivacyPolicyLink } from '@/features/legal/components/privacy-policy-link';
+import { SettingsNetworkLogRow } from '@/features/network-log/components/settings-network-log-row';
 import { SettingsAccountSection } from '@/features/settings/components/settings-account-section';
 import { SettingsFooter } from '@/features/settings/components/settings-footer';
 import { SettingsLanguageRow } from '@/features/settings/components/settings-language-row';
@@ -30,6 +31,7 @@ export function SettingsScreen() {
       <SettingsMoneySection profile={profile} />
       <SettingsAutoCaptureRow />
       <SettingsAccountSection profile={profile} />
+      <SettingsNetworkLogRow />
       <PrivacyPolicyLink />
       <SettingsFooter />
     </ScrollView>

@@ -5,6 +5,7 @@ import { onlineManager } from '@tanstack/react-query';
 import axios from 'axios';
 import { ApiError, toApiError } from '@/lib/api/errors';
 import { getToken } from '@/lib/auth/token-storage';
+import { installNetworkLog } from '@/lib/network-log/install-network-log';
 
 export const DEFAULT_TIMEOUT_MS = 30000;
 
@@ -110,3 +111,5 @@ apiClient.interceptors.response.use(
     return Promise.reject(apiError);
   },
 );
+
+installNetworkLog(apiClient);

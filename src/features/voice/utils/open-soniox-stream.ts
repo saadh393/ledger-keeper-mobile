@@ -1,6 +1,7 @@
 import type { LiveVoiceSession } from '@/features/voice/schemas/live-voice-session-schema';
 import type { LiveText, SonioxToken } from '@/features/voice/utils/read-soniox-tokens';
 import { readSonioxTokens } from '@/features/voice/utils/read-soniox-tokens';
+import { logNetworkEvent } from '@/lib/network-log/log-network-event';
 
 type SonioxMessage = {
   tokens?: SonioxToken[];
@@ -34,6 +35,7 @@ export function openSonioxStream(session: LiveVoiceSession, { onText, onOpen, on
   const result = new Promise<string>((resolve, reject) => {
     socket.onopen = () => {
       isOpen = true;
+      logNetworkEvent('WS', 'soniox');
       onOpen();
       socket.send(JSON.stringify(session.config));
       queue.splice(0).forEach(chunk => socket.send(chunk));
@@ -43,6 +45,7 @@ export function openSonioxStream(session: LiveVoiceSession, { onText, onOpen, on
     socket.onmessage = (event) => {
       const message = JSON.parse(String(event.data)) as SonioxMessage;
       if (message.error_code) {
+        logNetworkEvent('WS', 'soniox', new Error(`soniox-${message.error_code}: ${message.error_message ?? ''}`));
         onDrop();
         reject(new Error(message.error_message ?? `soniox-${message.error_code}`));
         socket.close();
@@ -54,14 +57,17 @@ export function openSonioxStream(session: LiveVoiceSession, { onText, onOpen, on
       if (message.finished)
         resolve(final.trim());
     };
-    socket.onerror = () => {
+    socket.onerror = (event) => {
+      logNetworkEvent('WS', 'soniox', new Error(`soniox-socket-error: ${(event as { message?: string }).message ?? ''}`));
       if (!isEnding)
         onDrop();
       reject(new Error('soniox-socket-error'));
     };
-    socket.onclose = () => {
-      if (!isEnding)
+    socket.onclose = (event) => {
+      if (!isEnding) {
+        logNetworkEvent('WS', 'soniox', new Error(`soniox-closed: ${event.code} ${event.reason ?? ''}`));
         onDrop();
+      }
       reject(new Error('soniox-closed'));
     };
   });

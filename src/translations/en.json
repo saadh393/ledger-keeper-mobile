@@ -796,6 +796,14 @@
     "profileLoading": "Loading profile…",
     "settings": "Settings"
   },
+  "networkLog": {
+    "clear": "Clear network log",
+    "copied": "Copied request details",
+    "copyHint": "Copies the request details",
+    "emptyBody": "Server calls and voice connections since the app opened show here.",
+    "emptyTitle": "No requests yet",
+    "title": "Network log"
+  },
   "offline": {
     "banner": "You're offline"
   },
@@ -887,6 +895,7 @@
       "account": "Account",
       "appearance": "Appearance",
       "automation": "Automation",
+      "diagnostics": "Diagnostics",
       "ledger": "Ledger",
       "money": "Money"
     },

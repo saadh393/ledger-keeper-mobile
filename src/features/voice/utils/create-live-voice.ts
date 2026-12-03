@@ -3,6 +3,7 @@ import type { LiveText } from '@/features/voice/utils/read-soniox-tokens';
 import type { LiveTranscript } from '@/features/voice/utils/voice-recorder-reducer';
 import { startLiveVoice } from '@/features/voice/api/start-live-voice';
 import { openSonioxStream } from '@/features/voice/utils/open-soniox-stream';
+import { logNetworkEvent } from '@/lib/network-log/log-network-event';
 
 const FINISH_TIMEOUT_MS = 3000;
 
@@ -32,7 +33,8 @@ export function createLiveVoice(clientAudioId: string, { onText, onStatus }: Liv
       buffered.splice(0).forEach(chunk => stream!.send(chunk));
       return value;
     })
-    .catch(() => {
+    .catch((error: unknown) => {
+      logNetworkEvent('LIVE', 'voice/session', error);
       onStatus('offline');
       isClosed = true;
       buffered.length = 0;
@@ -53,7 +55,8 @@ export function createLiveVoice(clientAudioId: string, { onText, onStatus }: Liv
       try {
         return { clientAudioId, sessionToken: value.sessionToken, transcript: await stream.finish(FINISH_TIMEOUT_MS) };
       }
-      catch {
+      catch (error) {
+        logNetworkEvent('LIVE', 'soniox', error);
         return null;
       }
     },
