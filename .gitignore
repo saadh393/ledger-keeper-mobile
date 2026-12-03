@@ -26,3 +26,6 @@ expo-env.d.ts
 
 # local native module build output
 modules/*/android/build/
+
+# device login for scripts/device-reinstall.sh (never commit)
+.env.*.local

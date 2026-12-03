@@ -41,7 +41,8 @@
     "test:ci": "pnpm run test --coverage",
     "test:watch": "pnpm run test --watch",
     "install-maestro": "curl -Ls 'https://get.maestro.mobile.dev' | bash",
-    "e2e-test": "maestro test .maestro/ -e APP_ID=com.ledgerkeeper.app.development"
+    "e2e-test": "maestro test .maestro/ -e APP_ID=com.ledgerkeeper.app.development",
+    "device:reinstall": "./scripts/device-reinstall.sh"
   },
   "dependencies": {
     "@better-auth/expo": "^1.7.18",
