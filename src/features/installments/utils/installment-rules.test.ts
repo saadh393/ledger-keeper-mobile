@@ -5,7 +5,6 @@ import { getInstallmentChanges } from '@/features/installments/utils/get-install
 import { getInstallmentError } from '@/features/installments/utils/get-installment-error';
 import { getInstallmentTotal } from '@/features/installments/utils/get-installment-total';
 import { sortPayments } from '@/features/installments/utils/sort-payments';
-import { sumRemaining } from '@/features/installments/utils/sum-remaining';
 import { ApiError } from '@/lib/api/errors';
 
 const plan: Installment = { id: 'p1', title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12, priorPaidCount: 0, paidCount: 3, remainingAmount: 45000, currency: 'BDT', status: 'active', reminderDay: null };
@@ -121,10 +120,6 @@ describe('getInstallmentError', () => {
 });
 
 describe('list helpers', () => {
-  it('sums the remaining amount of active plans only', () => {
-    expect(sumRemaining([plan, { ...plan, id: 'p2', remainingAmount: 1000 }, { ...plan, id: 'p3', status: 'completed', remainingAmount: 0 }, { ...plan, id: 'p4', totalCount: null, remainingAmount: null }])).toBe(46000);
-  });
-
   it('sorts payments newest first', () => {
     const payments = [
       { id: 'a', amount: 1, dateIso: '2026-09-01T06:00:00.000Z', note: null },

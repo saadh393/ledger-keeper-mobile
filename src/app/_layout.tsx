@@ -84,6 +84,8 @@ function RootLayout() {
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="assistant" options={{ headerShown: false, animation: reducedMotion ? 'fade' : 'slide_from_bottom', contentStyle: { backgroundColor: themeColors['paper-100'] } }} />
+        {/* Pushed above the drawer so it slides in natively, with the back gesture. */}
+        <Stack.Screen name="installment-payments" options={{ headerShown: false, animation: reducedMotion ? 'fade' : 'slide_from_right', contentStyle: { backgroundColor: themeColors['paper-100'] } }} />
       </Stack>
     </Providers>
   );

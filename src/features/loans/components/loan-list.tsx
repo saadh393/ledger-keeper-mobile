@@ -95,7 +95,7 @@ export function LoanList({ bookId, status, query, locale, onAdd, onEdit, onRepay
       onRefresh={refresh}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 16 + 56 }}
+      contentContainerStyle={{ paddingTop: 12, paddingBottom: insets.bottom + 16 + 56 }}
       ListEmptyComponent={(
         <EmptyState
           testID="loan-list-empty"

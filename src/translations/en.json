@@ -568,7 +568,6 @@
       "title": "Paid installments"
     },
     "refreshError": "Couldn't refresh installment plans",
-    "remaining": "Remaining on active plans",
     "reminder": {
       "body": "Pay {{amount}} and record it in the app.",
       "channel": "Installment reminders",
@@ -842,6 +841,7 @@
     }
   },
   "navigation": {
+    "back": "Back",
     "bookSwitcherSlot": "Book switcher",
     "closeMenu": "Close menu",
     "credits": "Credits",

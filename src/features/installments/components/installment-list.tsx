@@ -87,7 +87,7 @@ export function InstallmentList({ bookId, status, query, locale, onAdd, onEdit, 
       extraData={expandedId}
       refreshing={refreshing}
       onRefresh={refresh}
-      contentContainerStyle={{ paddingBottom: insets.bottom + 16 + 56 }}
+      contentContainerStyle={{ paddingTop: 12, paddingBottom: insets.bottom + 16 + 56 }}
       ListEmptyComponent={(
         <EmptyState
           testID="installment-list-empty"

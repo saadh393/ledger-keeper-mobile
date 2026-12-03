@@ -6,7 +6,7 @@ import { useAuthStore } from '@/features/auth';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
 import { InstallmentsScreen } from '@/features/installments/components/installments-screen';
 import { apiClient } from '@/lib/api/client';
-import { act, fireEvent, render, screen, waitFor } from '@/lib/test-utils';
+import { act, fireEvent, render, screen } from '@/lib/test-utils';
 
 jest.mock('react-native-flash-message', () => ({ showMessage: jest.fn() }));
 
@@ -48,7 +48,7 @@ describe('installmentsScreen', () => {
     render(<InstallmentsScreen />);
     expect(await screen.findByTestId('installment-row-phone')).toHaveTextContent(/Phone EMI.*৳5,000.*3\/12/);
     expect(screen.getByTestId('installments-status-active')).toBeSelected();
-    await waitFor(() => expect(screen.getByTestId('installments-remaining-total')).toHaveTextContent(/৳46,000/));
+    expect(screen.queryByTestId('installments-remaining')).toBeNull();
     expect(screen.getAllByTestId('installment-summary-progress', { includeHiddenElements: true })[0]).toHaveStyle({ width: '25%' });
   });
 

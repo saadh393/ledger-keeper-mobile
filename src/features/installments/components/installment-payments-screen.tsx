@@ -1,7 +1,7 @@
 import type { ListRenderItem } from '@shopify/flash-list';
 import type { InstallmentPayment } from '@/features/installments/schemas/installment-schema';
 import { FlashList } from '@shopify/flash-list';
-import { Drawer } from 'expo-router/drawer';
+import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -13,6 +13,7 @@ import { InstallmentListLoading } from '@/features/installments/components/insta
 import { InstallmentPaymentItem } from '@/features/installments/components/installment-payment-item';
 import { InstallmentPaymentsHeader } from '@/features/installments/components/installment-payments-header';
 import { InstallmentUndoSheet } from '@/features/installments/components/installment-undo-sheet';
+import { SectionTopBar } from '@/features/navigation/components/section-top-bar';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
 
 export type InstallmentPaymentsScreenProps = {
@@ -24,6 +25,7 @@ export function InstallmentPaymentsScreen({ bookId, installmentId }: Installment
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const plan = useInstallment(bookId, installmentId);
   const query = useInstallmentPayments(bookId, installmentId);
   const [undoing, setUndoing] = React.useState<InstallmentPayment | null>(null);
@@ -70,7 +72,7 @@ export function InstallmentPaymentsScreen({ bookId, installmentId }: Installment
 
   return (
     <View testID="installment-payments-screen" className="flex-1 bg-paper-100">
-      <Drawer.Screen options={{ title: installment?.title ?? t('installments.payments.title') }} />
+      <SectionTopBar back title={installment?.title ?? t('installments.payments.title')} onOpenMenu={router.back} />
       {!query.data || !installment
         ? <InstallmentListLoading />
         : (

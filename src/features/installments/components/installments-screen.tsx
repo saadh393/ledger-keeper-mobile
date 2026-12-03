@@ -9,9 +9,7 @@ import { useInstallments } from '@/features/installments/api/use-installments';
 import { InstallmentList } from '@/features/installments/components/installment-list';
 import { InstallmentSheets } from '@/features/installments/components/installment-sheets';
 import { InstallmentStatusFilter } from '@/features/installments/components/installment-status-filter';
-import { InstallmentsRemaining } from '@/features/installments/components/installments-remaining';
 import { useInstallmentActions } from '@/features/installments/hooks/use-installment-actions';
-import { sumRemaining } from '@/features/installments/utils/sum-remaining';
 import { AddTransactionButton } from '@/features/ledger/components/add-transaction-button';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
 
@@ -24,7 +22,6 @@ export function InstallmentsScreen() {
   const [status, setStatus] = React.useState<StatusFilter>('active');
   const [sheet, setSheet] = React.useState<InstallmentSheet | null>(null);
   const query = useInstallments(bookId, status);
-  const active = useInstallments(bookId, 'active');
   const actions = useInstallmentActions(setSheet);
 
   if (activeBook.isError) {
@@ -41,7 +38,6 @@ export function InstallmentsScreen() {
 
   return (
     <View testID="installments-screen" className="flex-1 bg-paper-100">
-      <InstallmentsRemaining remaining={active.data && sumRemaining(active.data)} currency={currency} locale={locale} />
       <InstallmentStatusFilter value={status} onChange={setStatus} />
       <View className="flex-1">
         {bookId
