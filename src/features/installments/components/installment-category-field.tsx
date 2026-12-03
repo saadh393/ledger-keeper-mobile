@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
-import { Chip, Input, Text } from '@/components/ui';
+import { Chip, Text } from '@/components/ui';
 import { useCategories } from '@/features/categories/api/use-categories';
 import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { standardEasing } from '@/lib/theme/motion';
@@ -17,8 +17,8 @@ export type InstallmentCategoryFieldProps = {
   onChange: (name: string) => void;
 };
 
-// Search only helps once the list is longer than a couple of rows of chips.
-const SEARCH_FROM = 9;
+// Only categories that fit a repeating payment plan. Matched by name, case-insensitive.
+const INSTALLMENT_CATEGORIES = new Set(['emi', 'loan', 'bills', 'rent', 'insurance', 'education', 'shopping', 'utilities', 'medical', 'transportation']);
 // Let the chosen chip show as selected before the list closes.
 const CLOSE_DELAY_MS = 140;
 
@@ -29,21 +29,18 @@ export function InstallmentCategoryField({ value, error, disabled, onChange }: I
   const reducedMotion = useReducedMotion();
   const { data: categories = [], isLoading } = useCategories();
   const [open, setOpen] = React.useState(false);
-  const [query, setQuery] = React.useState('');
   const closeTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   const rotation = useSharedValue(0);
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.get() * 180}deg` }] }));
   const label = t('installments.form.category');
-  const expense = categories.filter((category: CategoryItem) => category.kind === 'expense');
-  const needle = query.trim().toLowerCase();
-  const shown = needle ? expense.filter((category: CategoryItem) => category.name.toLowerCase().includes(needle)) : expense;
+  // Keep the current value visible when editing an older plan with another category.
+  const shown = categories.filter((category: CategoryItem) => category.kind === 'expense'
+    && (INSTALLMENT_CATEGORIES.has(category.name.trim().toLowerCase()) || category.name === value));
 
   React.useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   const setOpenAnimated = (next: boolean) => {
     setOpen(next);
-    if (!next)
-      setQuery('');
     rotation.set(reducedMotion ? Number(next) : withTiming(Number(next), { duration: 200, easing: standardEasing }));
   };
 
@@ -74,20 +71,6 @@ export function InstallmentCategoryField({ value, error, disabled, onChange }: I
         {open
           ? (
               <Animated.View testID="installment-category-picker" entering={motion.entering} exiting={motion.exiting} className="gap-3 border-t border-border p-3 py-3">
-                {expense.length >= SEARCH_FROM
-                  ? (
-                      <Input
-                        testID="installment-category-picker-search"
-                        placeholder={t('ledger.form.searchCategory')}
-                        value={query}
-                        onChangeText={setQuery}
-                        autoCorrect={false}
-                        autoCapitalize="none"
-                        returnKeyType="search"
-                        containerClassName="mb-0"
-                      />
-                    )
-                  : null}
                 <View className="flex-row flex-wrap gap-2">
                   {shown.map((category: CategoryItem) => (
                     <Chip

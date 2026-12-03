@@ -46,7 +46,7 @@ describe('installmentsScreen', () => {
   it('shows active plans with progress and the remaining total', async () => {
     replyByStatus({ active: [phone, bike] });
     render(<InstallmentsScreen />);
-    expect(await screen.findByTestId('installment-row-phone')).toHaveTextContent(/Phone EMI.*Gadgets · ৳5,000 each.*3 of 12 paid.*৳45,000 remaining/);
+    expect(await screen.findByTestId('installment-row-phone')).toHaveTextContent(/Phone EMI.*৳5,000.*3\/12/);
     expect(screen.getByTestId('installments-status-active')).toBeSelected();
     await waitFor(() => expect(screen.getByTestId('installments-remaining-total')).toHaveTextContent(/৳46,000/));
     expect(screen.getAllByTestId('installment-summary-progress', { includeHiddenElements: true })[0]).toHaveStyle({ width: '25%' });

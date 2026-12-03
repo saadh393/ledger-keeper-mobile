@@ -469,9 +469,11 @@
     },
     "card": {
       "completed": "সম্পন্ন",
+      "due": "বাকি {{date}}",
       "each": "প্রতি কিস্তি {{amount}}",
       "empty": "কোনো চলমান কিস্তির পরিকল্পনা নেই",
       "listTitle": "কিস্তির পরিকল্পনাসমূহ",
+      "paidFor": "{{month}} মাসের পরিশোধ হয়েছে",
       "paidOnly": "{{paid}}টি পরিশোধিত",
       "progress": "{{total}}টির মধ্যে {{paid}}টি পরিশোধিত",
       "remaining": "{{amount}} বাকি",
@@ -486,9 +488,13 @@
     },
     "details": {
       "error": "পেমেন্ট লোড করা যায়নি",
+      "left": "বাকি কিস্তি",
       "noPayments": "এখনো কোনো পেমেন্ট নেই",
+      "paid": "পরিশোধিত",
       "payments": "পেমেন্ট",
-      "reminder": "প্রতি মাসের {{day}} তারিখে রিমাইন্ডার",
+      "remaining": "বাকি",
+      "reminderAt": "{{day}} তারিখ · {{time}}",
+      "reminderLabel": "রিমাইন্ডার",
       "seeAll": "সব পেমেন্ট দেখুন",
       "undoLabel": "{{date}} তারিখের {{amount}} পেমেন্ট বাতিল করুন"
     },
@@ -543,9 +549,12 @@
       "save": "সংরক্ষণ",
       "saving": "সংরক্ষণ হচ্ছে…",
       "title": "শিরোনাম",
-      "titlePlaceholder": "যেমন: ফোনের ইএমআই"
+      "titlePlaceholder": "যেমন: ফোনের ইএমআই",
+      "typeNumber": "সংখ্যা লিখতে দুবার ট্যাপ করুন"
     },
     "pay": {
+      "alreadyBody": "আপনি {{date}} তারিখে {{amount}} রেকর্ড করেছেন। সংরক্ষণ করলে আরেকটি কিস্তি যোগ হবে।",
+      "alreadyTitle": "{{month}} মাসের পরিশোধ হয়ে গেছে",
       "next": "{{title}} · কিস্তি {{next}}/{{total}}",
       "nextOpen": "{{title}} · কিস্তি {{next}}",
       "save": "পেমেন্ট যোগ করুন",

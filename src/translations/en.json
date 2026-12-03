@@ -469,9 +469,11 @@
     },
     "card": {
       "completed": "Completed",
+      "due": "Due {{date}}",
       "each": "{{amount}} each",
       "empty": "No active installment plans",
       "listTitle": "Installment plans",
+      "paidFor": "Paid for {{month}}",
       "paidOnly": "{{paid}} paid",
       "progress": "{{paid}} of {{total}} paid",
       "remaining": "{{amount}} remaining",
@@ -486,9 +488,13 @@
     },
     "details": {
       "error": "Couldn't load payments",
+      "left": "Left",
       "noPayments": "No payments yet",
+      "paid": "Paid",
       "payments": "Payments",
-      "reminder": "Reminder on day {{day}} of each month",
+      "remaining": "Remaining",
+      "reminderAt": "Day {{day}} · {{time}}",
+      "reminderLabel": "Reminder",
       "seeAll": "See all payments",
       "undoLabel": "Undo payment of {{amount}} on {{date}}"
     },
@@ -543,9 +549,12 @@
       "save": "Save",
       "saving": "Saving…",
       "title": "Title",
-      "titlePlaceholder": "e.g. Phone EMI"
+      "titlePlaceholder": "e.g. Phone EMI",
+      "typeNumber": "Double tap to type a number"
     },
     "pay": {
+      "alreadyBody": "You recorded {{amount}} on {{date}}. Saving adds another installment.",
+      "alreadyTitle": "Already paid for {{month}}",
       "next": "{{title}} · Installment {{next}} of {{total}}",
       "nextOpen": "{{title}} · Installment {{next}}",
       "save": "Record payment",

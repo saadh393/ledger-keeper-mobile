@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheet, Button, Input, Text, useBottomSheetModalRef } from '@/components/ui';
 import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
 import { SheetFooter } from '@/components/ui/sheet-footer';
+import { InstallmentPaymentNudge } from '@/features/installments/components/installment-payment-nudge';
 import { usePaymentForm } from '@/features/installments/hooks/use-payment-form';
 import { TransactionDatePicker } from '@/features/ledger/components/transaction-date-picker';
 import { LoanDateField } from '@/features/loans/components/loan-date-field';
@@ -76,6 +77,7 @@ export function InstallmentPaymentSheet({ bookId, installment, onDismiss }: Inst
                     ? t('installments.pay.nextOpen', { title: installment.title, next: formatNumber(installment.paidCount + 1, locale) })
                     : t('installments.pay.next', { title: installment.title, next: formatNumber(installment.paidCount + 1, locale), total: formatNumber(installment.totalCount, locale) })}
                 </Text>
+                <InstallmentPaymentNudge bookId={bookId} installment={installment} date={form.values.date} locale={locale} />
                 <Input
                   testID="installment-payment-amount"
                   label={t('installments.form.amount')}
