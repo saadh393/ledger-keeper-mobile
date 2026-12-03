@@ -77,6 +77,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-localization', { supportsRTL: false }],
     'expo-router',
     'expo-secure-store',
+    'expo-notifications',
     [
       'expo-audio',
       {

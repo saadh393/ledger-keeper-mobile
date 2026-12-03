@@ -5,9 +5,9 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { Meter, Text, ToneTile } from '@/components/ui';
+import { formatProgress } from '@/features/installments/utils/format-progress';
 import { LoanStatusBadge } from '@/features/loans/components/loan-status-badge';
 import { formatCurrency } from '@/lib/format/currency';
-import { formatNumber } from '@/lib/format/number';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type InstallmentSummaryProps = {
@@ -20,7 +20,7 @@ export function InstallmentSummary({ installment, locale }: InstallmentSummaryPr
   const themeColors = useThemeColors();
   const completed = installment.status === 'completed';
   const money = (value: number) => formatCurrency(value, locale, installment.currency);
-  const progress = installment.totalCount > 0 ? Math.min(100, (installment.paidCount / installment.totalCount) * 100) : 0;
+  const progress = installment.totalCount ? Math.min(100, (installment.paidCount / installment.totalCount) * 100) : null;
   const meta = [installment.category, t('installments.card.each', { amount: money(installment.amount) })].filter(Boolean).join(' · ');
 
   return (
@@ -34,13 +34,13 @@ export function InstallmentSummary({ installment, locale }: InstallmentSummaryPr
             : null}
         </View>
         <Text numberOfLines={1} className="mt-0.5 text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>{meta}</Text>
-        <Meter testID="installment-summary-progress" percent={progress} className="mt-2 h-1" color={themeColors['clay-500']} />
+        {progress === null ? null : <Meter testID="installment-summary-progress" percent={progress} className="mt-2 h-1" color={themeColors['clay-500']} />}
       </View>
       <View className="shrink-0 items-end">
         <Text testID="installment-summary-count" className="text-row-title font-semibold text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>
-          {t('installments.card.progress', { paid: formatNumber(installment.paidCount, locale), total: formatNumber(installment.totalCount, locale) })}
+          {formatProgress(installment, locale, t)}
         </Text>
-        {completed
+        {completed || installment.remainingAmount === null
           ? null
           : (
               <Text testID="installment-summary-remaining" className="text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>

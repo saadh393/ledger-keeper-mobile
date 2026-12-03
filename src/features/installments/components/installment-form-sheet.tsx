@@ -66,7 +66,7 @@ export function InstallmentFormSheet({ bookId, currency, installment, onDismiss 
                 onBack={() => setPicking(false)}
               />
             )
-          : <InstallmentFormFields form={form} currency={installment?.currency ?? currency} paidCount={installment?.paidCount ?? 0} onPickCategory={() => setPicking(true)} />}
+          : <InstallmentFormFields form={form} currency={installment?.currency ?? currency} onPickCategory={() => setPicking(true)} />}
       </View>
     </BottomSheet>
   );

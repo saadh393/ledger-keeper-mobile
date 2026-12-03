@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Input, Text } from '@/components/ui';
 import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
 import { InstallmentCategoryField } from '@/features/installments/components/installment-category-field';
+import { InstallmentReminderField } from '@/features/installments/components/installment-reminder-field';
 import { InstallmentTotalPreview } from '@/features/installments/components/installment-total-preview';
 import { LoanFormError } from '@/features/loans/components/loan-form-error';
 import { formatNumber } from '@/lib/format/number';
@@ -12,11 +13,10 @@ import { resolveLanguage } from '@/lib/i18n/resolve-language';
 export type InstallmentFormFieldsProps = {
   form: ReturnType<typeof useInstallmentForm>;
   currency: string;
-  paidCount: number;
   onPickCategory: () => void;
 };
 
-export function InstallmentFormFields({ form, currency, paidCount, onPickCategory }: InstallmentFormFieldsProps) {
+export function InstallmentFormFields({ form, currency, onPickCategory }: InstallmentFormFieldsProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const { values, fieldErrors, isPending } = form;
@@ -48,13 +48,31 @@ export function InstallmentFormFields({ form, currency, paidCount, onPickCategor
         testID="installment-form-count"
         label={t('installments.form.count')}
         value={values.totalCount}
+        placeholder={t('installments.form.countPlaceholder')}
         onChangeText={text => form.setField('totalCount', text)}
         keyboardType="number-pad"
+        maxLength={3}
         disabled={isPending}
         error={fieldErrors.totalCount}
       />
-      {paidCount > 0 ? <Text testID="installment-form-paid" className="-mt-2 mb-4 text-meta text-ink-500">{t('installments.form.alreadyPaid', { paid: formatNumber(paidCount, locale) })}</Text> : null}
+      {values.totalCount.trim()
+        ? (
+            <Input
+              testID="installment-form-prior-paid"
+              label={t('installments.form.priorPaid')}
+              placeholder="0"
+              value={values.priorPaidCount}
+              onChangeText={text => form.setField('priorPaidCount', text)}
+              keyboardType="number-pad"
+              maxLength={3}
+              disabled={isPending}
+              error={fieldErrors.priorPaidCount}
+            />
+          )
+        : <Text testID="installment-form-open-ended" className="-mt-2 mb-4 text-meta text-ink-500">{t('installments.form.openEnded')}</Text>}
+      {form.recordedCount > 0 ? <Text testID="installment-form-paid" className="-mt-2 mb-4 text-meta text-ink-500">{t('installments.form.alreadyRecorded', { paid: formatNumber(form.recordedCount, locale) })}</Text> : null}
       <InstallmentTotalPreview amount={values.amount} totalCount={values.totalCount} currency={currency} locale={locale} />
+      <InstallmentReminderField form={form} />
       <LoanFormError testID="installment-form-error" message={form.formError} />
     </KeyboardAwareSheetScrollView>
   );

@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import { Button, Text } from '@/components/ui';
 import { InstallmentPaymentHistory } from '@/features/installments/components/installment-payment-history';
+import { InstallmentRowNotes } from '@/features/installments/components/installment-row-notes';
 
 export type InstallmentRowDetailsProps = InstallmentActions & {
   bookId: string;
@@ -26,6 +27,7 @@ export function InstallmentRowDetails({ bookId, installment, locale, onEdit, onP
         <Text className="text-meta text-ink-500">{t('installments.details.payments')}</Text>
         <InstallmentPaymentHistory bookId={bookId} installment={installment} locale={locale} onUndo={onUndo} />
       </View>
+      <InstallmentRowNotes installment={installment} locale={locale} />
       <View className="flex-row flex-wrap gap-2">
         {installment.status === 'active'
           ? <Button testID="installment-row-pay" size="sm" fullWidth={false} label={t('installments.actions.pay')} onPress={() => onPay(installment)} />

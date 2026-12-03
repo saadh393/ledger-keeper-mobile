@@ -27,6 +27,7 @@ jest.mock('expo-router/drawer', () => {
 
 jest.mock('@/features/settings/hooks/use-language-sync', () => ({ useLanguageSync: jest.fn() }));
 jest.mock('@/features/auto-capture/hooks/use-auto-capture-sync', () => ({ useAutoCaptureSync: jest.fn() }));
+jest.mock('@/features/installments/hooks/use-installment-reminder-sync', () => ({ useInstallmentReminderSync: jest.fn() }));
 
 describe('appLayout and AuthLayout route guards', () => {
   beforeEach(() => {

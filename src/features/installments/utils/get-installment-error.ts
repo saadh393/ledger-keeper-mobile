@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { toApiError } from '@/lib/api/errors';
 
-export type InstallmentFieldKey = 'title' | 'category' | 'amount' | 'totalCount' | 'date';
+export type InstallmentFieldKey = 'title' | 'category' | 'amount' | 'totalCount' | 'priorPaidCount' | 'reminderDay' | 'date';
 
 export type InstallmentError
   = | { type: 'notFound'; message: string }
@@ -14,6 +14,8 @@ const issueFields: Record<string, InstallmentFieldKey> = {
   category: 'category',
   amount: 'amount',
   totalCount: 'totalCount',
+  priorPaidCount: 'priorPaidCount',
+  reminderDay: 'reminderDay',
   dateIso: 'date',
 };
 
@@ -37,6 +39,10 @@ export function getInstallmentError(error: unknown, t: TFunction, paid: string):
     return { type: 'completed', message: t('installments.errors.completed') };
   if (apiError.code === 'count_below_paid')
     return { type: 'fields', fields: { totalCount: t('installments.errors.countBelowPaid', { paid }) } };
+  if (apiError.code === 'paid_count_above_total')
+    return { type: 'fields', fields: { priorPaidCount: t('installments.errors.priorPaidAboveTotal') } };
+  if (apiError.code === 'paid_count_needs_total')
+    return { type: 'fields', fields: { totalCount: t('installments.errors.priorPaidNeedsTotal') } };
   if (apiError.code === 'invalid_installment_count')
     return { type: 'fields', fields: { totalCount: t('installments.errors.countInvalid') } };
 

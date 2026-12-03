@@ -72,7 +72,9 @@ export function InstallmentPaymentSheet({ bookId, installment, onDismiss }: Inst
           : (
               <KeyboardAwareSheetScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={96} enableFooterMarginAdjustment>
                 <Text testID="installment-payment-next" className="mb-4 text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>
-                  {t('installments.pay.next', { title: installment.title, next: formatNumber(installment.paidCount + 1, locale), total: formatNumber(installment.totalCount, locale) })}
+                  {installment.totalCount === null
+                    ? t('installments.pay.nextOpen', { title: installment.title, next: formatNumber(installment.paidCount + 1, locale) })
+                    : t('installments.pay.next', { title: installment.title, next: formatNumber(installment.paidCount + 1, locale), total: formatNumber(installment.totalCount, locale) })}
                 </Text>
                 <Input
                   testID="installment-payment-amount"

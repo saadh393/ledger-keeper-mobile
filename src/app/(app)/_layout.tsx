@@ -7,6 +7,7 @@ import { useWindowDimensions } from 'react-native';
 
 import { getRouteDecision, useAuthStatus } from '@/features/auth';
 import { useAutoCaptureSync } from '@/features/auto-capture/hooks/use-auto-capture-sync';
+import { useInstallmentReminderSync } from '@/features/installments/hooks/use-installment-reminder-sync';
 import { LedgerHeaderActions, MonthSwitcher } from '@/features/ledger';
 import {
   AppDrawerContent,
@@ -25,6 +26,7 @@ export default function AppLayout() {
   const themeColors = useThemeColors();
   useLanguageSync();
   useAutoCaptureSync();
+  useInstallmentReminderSync();
 
   if (!decision.canRender) {
     if (decision.redirect) {
@@ -32,7 +34,6 @@ export default function AppLayout() {
     }
     return null;
   }
-
   const drawerWidth = Math.min(DRAWER_WIDTH, windowWidth);
 
   return (

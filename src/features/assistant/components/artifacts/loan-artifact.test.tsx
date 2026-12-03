@@ -25,7 +25,7 @@ const debt: Debt = {
   status: 'open',
 };
 
-const plan: Installment = { id: 'i1', title: 'Phone EMI', category: 'Gadgets', amount: 2000, totalCount: 12, paidCount: 3, remainingAmount: 18000, currency: 'BDT', status: 'active' };
+const plan: Installment = { id: 'i1', title: 'Phone EMI', category: 'Gadgets', amount: 2000, totalCount: 12, priorPaidCount: 0, paidCount: 3, remainingAmount: 18000, currency: 'BDT', status: 'active' };
 
 describe('loanArtifact', () => {
   beforeEach(() => mockPush.mockClear());

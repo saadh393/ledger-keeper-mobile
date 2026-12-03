@@ -7,6 +7,7 @@ import { useCreateInstallment, useUpdateInstallment } from '@/features/installme
 import { useInstallmentErrorHandler } from '@/features/installments/hooks/use-installment-error-handler';
 import { createInstallmentFormSchema } from '@/features/installments/schemas/installment-form-schema';
 import { buildInstallmentInput } from '@/features/installments/utils/build-installment-input';
+import { getDayOfMonth } from '@/features/installments/utils/get-day-of-month';
 import { getInstallmentChanges } from '@/features/installments/utils/get-installment-changes';
 import { useConfirmDiscard } from '@/features/loans/hooks/use-confirm-discard';
 import { getAmountErrorMessages } from '@/features/loans/utils/get-amount-error-messages';
@@ -25,13 +26,17 @@ function getInitialValues(installment?: Installment): InstallmentFormValues {
     title: installment?.title ?? '',
     category: installment?.category ?? '',
     amount: installment ? String(installment.amount) : '',
-    totalCount: installment ? String(installment.totalCount) : '',
+    totalCount: installment?.totalCount ? String(installment.totalCount) : '',
+    priorPaidCount: installment?.priorPaidCount ? String(installment.priorPaidCount) : '',
+    reminder: Boolean(installment?.reminderDay),
+    reminderDay: String(installment?.reminderDay ?? getDayOfMonth(new Date())),
   };
 }
 
 export function useInstallmentForm({ bookId, installment, onClose }: UseInstallmentFormOptions) {
   const { t, i18n } = useTranslation();
   const paidCount = installment?.paidCount ?? 0;
+  const recordedCount = paidCount - (installment?.priorPaidCount ?? 0);
   const [initial] = React.useState(() => getInitialValues(installment));
   const [values, setValues] = React.useState(initial);
   const submitting = React.useRef(false);
@@ -45,15 +50,18 @@ export function useInstallmentForm({ bookId, installment, onClose }: UseInstallm
     titleTooLong: t('installments.errors.titleTooLong'),
     categoryRequired: t('installments.errors.categoryRequired'),
     countInvalid: t('installments.errors.countInvalid'),
-    countBelowPaid: t('installments.errors.countBelowPaid', { paid: formatNumber(paidCount, resolveLanguage(i18n.language)) }),
-  }, paidCount), [t, i18n.language, paidCount]);
+    countBelowPaid: t('installments.errors.countBelowPaid', { paid: formatNumber(recordedCount, resolveLanguage(i18n.language)) }),
+    priorPaidInvalid: t('installments.errors.priorPaidInvalid'),
+    priorPaidAboveTotal: t('installments.errors.priorPaidAboveTotal'),
+    reminderDayInvalid: t('installments.errors.reminderDayInvalid'),
+  }, recordedCount), [t, i18n.language, recordedCount]);
 
   const isDirty = JSON.stringify(values) !== JSON.stringify(initial);
   const requestClose = useConfirmDiscard(isDirty, isPending, onClose);
 
   const setField = <K extends keyof InstallmentFormValues>(field: K, value: InstallmentFormValues[K]) => {
     setValues(prev => ({ ...prev, [field]: value }));
-    errors.clearFieldError(field);
+    errors.clearFieldError(field as InstallmentFieldKey);
   };
 
   const submit = () => {
@@ -90,6 +98,7 @@ export function useInstallmentForm({ bookId, installment, onClose }: UseInstallm
     fieldErrors: errors.fieldErrors,
     formError: errors.formError,
     isEditing: Boolean(installment),
+    recordedCount,
     isPending,
     isSaveDisabled: isPending || (Boolean(installment) && !isDirty),
     submit,

@@ -1,5 +1,6 @@
 import type { Installment, InstallmentPayment } from '@/features/installments/schemas/installment-schema';
 import type { Language } from '@/lib/i18n/resources';
+import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -15,10 +16,13 @@ export type InstallmentPaymentHistoryProps = {
   onUndo: (installment: Installment, payment: InstallmentPayment) => void;
 };
 
+const PREVIEW_COUNT = 3;
+
 export function InstallmentPaymentHistory({ bookId, installment, locale, onUndo }: InstallmentPaymentHistoryProps) {
   const { t } = useTranslation();
+  const router = useRouter();
   const query = useInstallment(bookId, installment.id);
-  const payments = React.useMemo(() => sortPayments(query.data?.payments ?? []), [query.data]);
+  const payments = React.useMemo(() => sortPayments(query.data?.payments ?? []).slice(0, PREVIEW_COUNT), [query.data]);
 
   if (query.isError && !query.data) {
     return (
@@ -46,6 +50,15 @@ export function InstallmentPaymentHistory({ bookId, installment, locale, onUndo 
       {payments.map(payment => (
         <InstallmentPaymentItem key={payment.id} payment={payment} currency={installment.currency} locale={locale} onUndo={item => onUndo(query.data!, item)} />
       ))}
+      <Button
+        testID="installment-payments-see-all"
+        variant="text"
+        size="sm"
+        fullWidth={false}
+        label={t('installments.details.seeAll')}
+        onPress={() => router.push({ pathname: '/installment-payments', params: { id: installment.id } })}
+        className="self-start"
+      />
     </View>
   );
 }

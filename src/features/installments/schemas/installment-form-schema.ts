@@ -10,6 +10,9 @@ export type InstallmentFormErrorMessages = AmountErrorMessages & {
   categoryRequired: string;
   countInvalid: string;
   countBelowPaid: string;
+  priorPaidInvalid: string;
+  priorPaidAboveTotal: string;
+  reminderDayInvalid: string;
 };
 
 export type InstallmentFormValues = {
@@ -17,6 +20,9 @@ export type InstallmentFormValues = {
   category: string;
   amount: string;
   totalCount: string;
+  priorPaidCount: string;
+  reminder: boolean;
+  reminderDay: string;
 };
 
 export function parseCount(input: string) {
@@ -24,17 +30,33 @@ export function parseCount(input: string) {
   return /^\d+$/.test(normalized) ? Number(normalized) : Number.NaN;
 }
 
-export function createInstallmentFormSchema(messages: InstallmentFormErrorMessages, paidCount = 0) {
+function isBlank(input: string) {
+  return !input.trim();
+}
+
+function isCountInRange(input: string, min: number, max: number) {
+  const count = parseCount(input);
+  return Number.isInteger(count) && count >= min && count <= max;
+}
+
+export function createInstallmentFormSchema(messages: InstallmentFormErrorMessages, recordedCount = 0) {
   return z.object({
     title: z.string().trim().min(1, messages.titleRequired).max(200, messages.titleTooLong),
     category: z.string().trim().min(1, messages.categoryRequired),
     amount: createAmountSchema(messages),
     totalCount: z
       .string()
-      .refine((value) => {
-        const count = parseCount(value);
-        return Number.isInteger(count) && count >= 1 && count <= MAX_INSTALLMENTS;
-      }, messages.countInvalid)
-      .refine(value => !(parseCount(value) < paidCount), messages.countBelowPaid),
+      .refine(value => isBlank(value) || isCountInRange(value, 1, MAX_INSTALLMENTS), messages.countInvalid)
+      .refine(value => isBlank(value) || !(parseCount(value) < recordedCount), messages.countBelowPaid),
+    priorPaidCount: z.string().refine(value => isBlank(value) || isCountInRange(value, 0, MAX_INSTALLMENTS), messages.priorPaidInvalid),
+    reminder: z.boolean(),
+    reminderDay: z.string(),
+  }).superRefine((values, context) => {
+    if (values.reminder && !isCountInRange(values.reminderDay, 1, 31))
+      context.addIssue({ code: 'custom', path: ['reminderDay'], message: messages.reminderDayInvalid });
+    if (isBlank(values.totalCount) || isBlank(values.priorPaidCount))
+      return;
+    if (parseCount(values.priorPaidCount) + recordedCount > parseCount(values.totalCount))
+      context.addIssue({ code: 'custom', path: ['priorPaidCount'], message: messages.priorPaidAboveTotal });
   });
 }

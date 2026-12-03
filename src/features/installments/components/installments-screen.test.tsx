@@ -14,7 +14,7 @@ const personal: Book = { id: 'book-1', name: 'Personal', currency: 'BDT', isDefa
 const url = '/books/book-1/installments';
 
 function plan(overrides: Partial<Installment> & Pick<Installment, 'id'>): Installment {
-  return { title: overrides.id, category: 'Gadgets', amount: 5000, totalCount: 12, paidCount: 3, remainingAmount: 45000, currency: 'BDT', status: 'active', ...overrides };
+  return { title: overrides.id, category: 'Gadgets', amount: 5000, totalCount: 12, priorPaidCount: 0, paidCount: 3, remainingAmount: 45000, currency: 'BDT', status: 'active', ...overrides };
 }
 
 const phone = plan({ id: 'phone', title: 'Phone EMI' });

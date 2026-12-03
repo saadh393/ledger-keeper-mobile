@@ -469,6 +469,7 @@
       "each": "{{amount}} each",
       "empty": "No active installment plans",
       "listTitle": "Installment plans",
+      "paidOnly": "{{paid}} paid",
       "progress": "{{paid}} of {{total}} paid",
       "remaining": "{{amount}} remaining",
       "title": "Installment plan",
@@ -484,6 +485,8 @@
       "error": "Couldn't load payments",
       "noPayments": "No payments yet",
       "payments": "Payments",
+      "reminder": "Reminder on day {{day}} of each month",
+      "seeAll": "See all payments",
       "undoLabel": "Undo payment of {{amount}} on {{date}}"
     },
     "empty": {
@@ -499,6 +502,10 @@
       "countInvalid": "Enter a whole number from 1 to 600",
       "notFound": "This plan no longer exists",
       "offline": "You're offline. Try again.",
+      "priorPaidAboveTotal": "Already paid can't be more than the number of installments",
+      "priorPaidInvalid": "Enter a whole number, 0 or more",
+      "priorPaidNeedsTotal": "Enter the number of installments to set already paid",
+      "reminderDayInvalid": "Enter a day from 1 to 31",
       "server": "Something went wrong. Try again.",
       "titleRequired": "Enter a title",
       "titleTooLong": "Use 200 characters or fewer"
@@ -506,11 +513,19 @@
     "form": {
       "addTitle": "Add plan",
       "alreadyPaid": "{{paid}} already paid",
+      "alreadyRecorded": "{{paid}} payments recorded in the app",
       "amount": "Amount per installment",
       "category": "Category",
       "categoryPlaceholder": "Choose a category",
       "count": "Number of installments",
+      "countPlaceholder": "Optional",
       "editTitle": "Edit plan",
+      "openEnded": "Leave empty if you don't know. The app will count payments but not track progress.",
+      "priorPaid": "Already paid before using the app",
+      "reminder": "Remind me to pay",
+      "reminderBlocked": "Notifications are off for this app. Turn them on in system settings to get reminders.",
+      "reminderDay": "Day of the month",
+      "reminderHint": "A notification at 10 AM on this day if you haven't recorded this month's payment. The app never pays for you.",
       "save": "Save",
       "saving": "Saving…",
       "title": "Title",
@@ -519,12 +534,24 @@
     },
     "pay": {
       "next": "{{title}} · Installment {{next}} of {{total}}",
+      "nextOpen": "{{title}} · Installment {{next}}",
       "save": "Record payment",
       "saving": "Recording…",
       "title": "Record payment"
     },
+    "payments": {
+      "paidAmount": "{{amount}} paid in the app",
+      "prior_one": "{{paid}} installment paid before you added this plan",
+      "prior_other": "{{paid}} installments paid before you added this plan",
+      "title": "Paid installments"
+    },
     "refreshError": "Couldn't refresh installment plans",
     "remaining": "Remaining on active plans",
+    "reminder": {
+      "body": "Pay {{amount}} and record it in the app.",
+      "channel": "Installment reminders",
+      "title": "{{title}} installment is due"
+    },
     "retry": "Retry",
     "status": {
       "active": "Active",

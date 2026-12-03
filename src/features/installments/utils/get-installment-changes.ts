@@ -5,14 +5,14 @@ import { buildInstallmentInput } from '@/features/installments/utils/build-insta
 
 export function getInstallmentChanges(installment: Installment, values: InstallmentFormValues): Partial<InstallmentInput> {
   const next = buildInstallmentInput(values);
-  const changes: Partial<InstallmentInput> = {};
-  if (next.title !== installment.title)
-    changes.title = next.title;
-  if (next.category !== (installment.category ?? ''))
-    changes.category = next.category;
-  if (next.amount !== installment.amount)
-    changes.amount = next.amount;
-  if (next.totalCount !== installment.totalCount)
-    changes.totalCount = next.totalCount;
-  return changes;
+  const current: InstallmentInput = {
+    title: installment.title,
+    category: installment.category ?? '',
+    amount: installment.amount,
+    totalCount: installment.totalCount,
+    priorPaidCount: installment.priorPaidCount,
+    reminderDay: installment.reminderDay ?? null,
+  };
+  const keys = Object.keys(next) as (keyof InstallmentInput)[];
+  return Object.fromEntries(keys.filter(key => next[key] !== current[key]).map(key => [key, next[key]]));
 }

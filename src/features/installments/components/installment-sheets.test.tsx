@@ -12,7 +12,7 @@ jest.mock('react-native-flash-message', () => ({ showMessage: jest.fn() }));
 
 const personal: Book = { id: 'book-1', name: 'Personal', currency: 'BDT', isDefault: true, createdAt: '2026-01-01T00:00:00.000Z' };
 const url = '/books/book-1/installments';
-const phone: Installment = { id: 'phone', title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12, paidCount: 3, remainingAmount: 45000, currency: 'BDT', status: 'active' };
+const phone: Installment = { id: 'phone', title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12, priorPaidCount: 0, paidCount: 3, remainingAmount: 45000, currency: 'BDT', status: 'active' };
 const payment = { id: 't3', amount: 5000, dateIso: '2026-11-01T06:00:00.000Z', note: 'Installment 3 of 12' };
 
 describe('installment sheets', () => {
@@ -53,14 +53,14 @@ describe('installment sheets', () => {
     expect(screen.getByTestId('installment-form-total')).toHaveTextContent('12 × ৳5,000 = ৳60,000');
     fireEvent.press(screen.getByTestId('installment-form-submit'));
     await waitFor(() => expect(mock.history.post).toHaveLength(1));
-    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12 });
+    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12, priorPaidCount: 0, reminderDay: null });
   });
 
   it('edits only changed fields and blocks a count below paid', async () => {
     mock.onPatch(`${url}/phone`).reply(200, { ...phone, totalCount: 10 });
     await openRow();
     fireEvent.press(await screen.findByTestId('installment-row-edit'));
-    expect(await screen.findByTestId('installment-form-paid')).toHaveTextContent('3 already paid');
+    expect(await screen.findByTestId('installment-form-paid')).toHaveTextContent('3 payments recorded in the app');
     fireEvent.changeText(screen.getByTestId('installment-form-count'), '2');
     fireEvent.press(screen.getByTestId('installment-form-submit'));
     expect(await screen.findByText('3 already paid, so the total can\'t be lower')).toBeOnTheScreen();
