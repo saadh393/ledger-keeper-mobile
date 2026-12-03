@@ -44,6 +44,7 @@ jest.mock('react-native-reanimated', () => {
     default: {
       View,
       ScrollView: View,
+      FlatList: require('react-native').FlatList,
       createAnimatedComponent: (component: any) => component,
     },
     useSharedValue: jest.fn((init = 0) => {

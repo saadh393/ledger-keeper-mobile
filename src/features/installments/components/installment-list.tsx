@@ -1,14 +1,12 @@
-import type { FlashListRef, ListRenderItem } from '@shopify/flash-list';
+import type { ListRenderItem } from 'react-native';
 import type { useInstallments } from '@/features/installments/api/use-installments';
 import type { Installment, InstallmentStatusFilter } from '@/features/installments/schemas/installment-schema';
 import type { InstallmentActions } from '@/features/installments/types';
 import type { TxKeyPath } from '@/lib/i18n';
 import type { Language } from '@/lib/i18n/resources';
-import { FlashList } from '@shopify/flash-list';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { LayoutAnimation } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState, showErrorMessage } from '@/components/ui';
 import { InstallmentListLoading } from '@/features/installments/components/installment-list-loading';
@@ -33,23 +31,11 @@ export function InstallmentList({ bookId, status, query, locale, onAdd, onEdit, 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = React.useState(false);
-  const { expandedId, toggle: toggleExpanded } = useExpandedInstallment();
-  const listRef = React.useRef<FlashListRef<Installment>>(null);
-  const reducedMotion = useReducedMotion();
-  // FlashList's documented way to animate an item resize: the rows below glide
-  // to their new place while the details fade in (design.md: 240 ms).
-  const toggle = React.useCallback((installment: Installment) => {
-    if (!reducedMotion) {
-      listRef.current?.prepareForLayoutAnimationRender();
-      LayoutAnimation.configureNext({
-        duration: 240,
-        create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
-        update: { type: LayoutAnimation.Types.easeInEaseOut },
-        delete: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity, duration: 160 },
-      });
-    }
-    toggleExpanded(installment);
-  }, [reducedMotion, toggleExpanded]);
+  // Animated.FlatList, not FlashList: rows here sit in normal layout, so when a
+  // row's height springs open the rows below reflow on the UI thread every frame.
+  // FlashList positions rows from JS and can't follow that smoothly. Installment
+  // plans per book are few, so virtualization cost is not a concern.
+  const { expandedId, toggle } = useExpandedInstallment();
 
   const renderItem = React.useCallback<ListRenderItem<Installment>>(
     ({ item }) => (
@@ -93,8 +79,7 @@ export function InstallmentList({ bookId, status, query, locale, onAdd, onEdit, 
     return <InstallmentListLoading />;
 
   return (
-    <FlashList
-      ref={listRef}
+    <Animated.FlatList
       testID="installment-list"
       data={query.data}
       renderItem={renderItem}

@@ -7,6 +7,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Button, Text } from '@/components/ui';
+import { ExpandItem } from '@/features/installments/components/installment-expand';
 import { InstallmentPaymentHistory } from '@/features/installments/components/installment-payment-history';
 import { parseReminderTime, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { formatCurrency } from '@/lib/format/currency';
@@ -53,7 +54,11 @@ export function InstallmentRowDetails({ bookId, installment, locale, onEdit, onP
   const colors = useThemeColors();
   const time = useReminderTimesStore(state => state.times[installment.id]);
   const money = (value: number) => formatCurrency(value, locale, installment.currency);
-  const paidAmount = installment.paidAmount ?? installment.paidCount * installment.amount;
+  // The backend's paidAmount counts payments recorded in the app only; add the
+  // installments paid before the plan was added, so Paid matches the 4/28 count.
+  const paidAmount = installment.paidAmount === undefined
+    ? installment.paidCount * installment.amount
+    : installment.paidAmount + installment.priorPaidCount * installment.amount;
   const left = installment.totalCount === null ? null : Math.max(0, installment.totalCount - installment.paidCount);
   const active = installment.status === 'active';
   const reminder = installment.reminderDay && active
@@ -66,27 +71,35 @@ export function InstallmentRowDetails({ bookId, installment, locale, onEdit, onP
 
   return (
     <View testID="installment-row-details" className="gap-4 px-4 pb-4">
-      <View className="flex-row flex-wrap gap-2">
-        <Stat label={t('installments.details.paid')} value={money(paidAmount)} tone="forest" />
-        {installment.remainingAmount === null ? null : <Stat label={t('installments.details.remaining')} value={money(installment.remainingAmount)} tone="clay" />}
-        {left === null ? null : <Stat label={t('installments.details.left')} value={formatNumber(left, locale)} />}
-      </View>
-      <View testID="installment-row-notes" className="gap-1">
-        {installment.category ? <InfoRow icon={Tag} label={t('installments.form.category')} value={installment.category} /> : null}
-        {reminder ? <InfoRow icon={BellRing} label={t('installments.details.reminderLabel')} value={reminder} /> : null}
-        {installment.priorPaidCount > 0 ? <InfoRow icon={History} label={t('installments.form.priorPaid')} value={formatNumber(installment.priorPaidCount, locale)} /> : null}
-      </View>
-      <View className="gap-1">
-        <Text className="text-label text-ink-500">{t('installments.details.payments')}</Text>
-        <InstallmentPaymentHistory bookId={bookId} installment={installment} locale={locale} onUndo={onUndo} />
-      </View>
-      <View className="flex-row items-center gap-2">
-        {active
-          ? <Button testID="installment-row-pay" size="compact" className="flex-1" label={t('installments.actions.pay')} onPress={() => onPay(installment)} />
-          : <View className="flex-1" />}
-        <IconAction testID="installment-row-edit" icon={Pencil} label={t('installments.actions.edit')} color={colors['ink-900']} onPress={() => onEdit(installment)} />
-        <IconAction testID="installment-row-delete" icon={Trash2} label={t('installments.actions.delete')} color={colors['clay-500']} onPress={() => onDelete(installment)} />
-      </View>
+      <ExpandItem index={0}>
+        <View className="flex-row flex-wrap gap-2">
+          <Stat label={t('installments.details.paid')} value={money(paidAmount)} tone="forest" />
+          {installment.remainingAmount === null ? null : <Stat label={t('installments.details.remaining')} value={money(installment.remainingAmount)} tone="clay" />}
+          {left === null ? null : <Stat label={t('installments.details.left')} value={formatNumber(left, locale)} />}
+        </View>
+      </ExpandItem>
+      <ExpandItem index={1}>
+        <View testID="installment-row-notes" className="gap-1">
+          {installment.category ? <InfoRow icon={Tag} label={t('installments.form.category')} value={installment.category} /> : null}
+          {reminder ? <InfoRow icon={BellRing} label={t('installments.details.reminderLabel')} value={reminder} /> : null}
+          {installment.priorPaidCount > 0 ? <InfoRow icon={History} label={t('installments.form.priorPaid')} value={formatNumber(installment.priorPaidCount, locale)} /> : null}
+        </View>
+      </ExpandItem>
+      <ExpandItem index={2}>
+        <View className="gap-1">
+          <Text className="text-label text-ink-500">{t('installments.details.payments')}</Text>
+          <InstallmentPaymentHistory bookId={bookId} installment={installment} locale={locale} onUndo={onUndo} />
+        </View>
+      </ExpandItem>
+      <ExpandItem index={3}>
+        <View className="flex-row items-center gap-2">
+          {active
+            ? <Button testID="installment-row-pay" size="compact" className="flex-1" label={t('installments.actions.pay')} onPress={() => onPay(installment)} />
+            : <View className="flex-1" />}
+          <IconAction testID="installment-row-edit" icon={Pencil} label={t('installments.actions.edit')} color={colors['ink-900']} onPress={() => onEdit(installment)} />
+          <IconAction testID="installment-row-delete" icon={Trash2} label={t('installments.actions.delete')} color={colors['clay-500']} onPress={() => onDelete(installment)} />
+        </View>
+      </ExpandItem>
     </View>
   );
 }

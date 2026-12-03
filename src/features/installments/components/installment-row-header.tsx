@@ -1,42 +1,38 @@
+import type { SharedValue } from 'react-native-reanimated';
 import type { Installment } from '@/features/installments/schemas/installment-schema';
 import type { Language } from '@/lib/i18n/resources';
 import { CalendarClock, CheckCircle2, ChevronDown } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Meter, Text, ToneTile } from '@/components/ui';
 import { parseReminderTime, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { getInstallmentSchedule } from '@/features/installments/utils/get-installment-schedule';
 import { formatCurrency } from '@/lib/format/currency';
 import { timeZone } from '@/lib/format/locale';
 import { formatNumber } from '@/lib/format/number';
-import { standardEasing } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type InstallmentRowHeaderProps = {
   installment: Installment;
   locale: Language;
-  expanded: boolean;
+  /** Expand spring, 0 closed → 1 open. */
+  progress: SharedValue<number>;
 };
 
 const intlLocale = (locale: Language) => (locale === 'bn' ? 'bn' : 'en-GB');
 
 /** Collapsed row: what the user needs at a glance. Everything else lives in the expanded details. */
-export function InstallmentRowHeader({ installment, locale, expanded }: InstallmentRowHeaderProps) {
+export function InstallmentRowHeader({ installment, locale, progress }: InstallmentRowHeaderProps) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const reducedMotion = useReducedMotion();
   const time = useReminderTimesStore(state => state.times[installment.id]);
   const completed = installment.status === 'completed';
   const now = new Date();
   const { paidThisMonth, nextDue } = getInstallmentSchedule(installment, now, time ? parseReminderTime(time) : undefined);
-  const rotation = useSharedValue(Number(expanded));
-  const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.get() * 180}deg` }] }));
-
-  React.useEffect(() => {
-    rotation.set(reducedMotion ? Number(expanded) : withTiming(Number(expanded), { duration: 240, easing: standardEasing }));
-  }, [expanded, reducedMotion, rotation]);
+  // The chevron turns on the row's spring, so it lands with the card.
+  const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${progress.get() * 180}deg` }] }));
 
   const status = completed
     ? { icon: CheckCircle2, color: colors['ink-500'], text: t('installments.card.completed') }
@@ -45,7 +41,7 @@ export function InstallmentRowHeader({ installment, locale, expanded }: Installm
       : nextDue
         ? { icon: CalendarClock, color: colors['ink-500'], text: t('installments.card.due', { date: new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', timeZone }).format(nextDue) }) }
         : null;
-  const progress = installment.totalCount ? Math.min(100, (installment.paidCount / installment.totalCount) * 100) : null;
+  const percent = installment.totalCount ? Math.min(100, (installment.paidCount / installment.totalCount) * 100) : null;
   const count = installment.totalCount === null
     ? formatNumber(installment.paidCount, locale)
     : `${formatNumber(installment.paidCount, locale)}/${formatNumber(installment.totalCount, locale)}`;
@@ -76,7 +72,7 @@ export function InstallmentRowHeader({ installment, locale, expanded }: Installm
           <ChevronDown size={18} strokeWidth={1.75} color={colors['ink-500']} />
         </Animated.View>
       </View>
-      {progress === null ? null : <Meter testID="installment-summary-progress" percent={progress} className="h-1" color={completed ? colors['forest-500'] : colors['clay-500']} />}
+      {percent === null ? null : <Meter testID="installment-summary-progress" percent={percent} className="h-1" color={completed ? colors['forest-500'] : colors['clay-500']} />}
     </View>
   );
 }
