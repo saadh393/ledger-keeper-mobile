@@ -57,7 +57,7 @@ export function InstallmentPaymentHistory({ bookId, installment, locale, onUndo 
         fullWidth={false}
         label={t('installments.details.seeAll')}
         onPress={() => router.push({ pathname: '/installment-payments', params: { id: installment.id } })}
-        className="self-start"
+        className="self-start px-0"
       />
     </View>
   );
