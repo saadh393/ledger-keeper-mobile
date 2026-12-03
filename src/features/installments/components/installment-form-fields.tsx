@@ -1,7 +1,7 @@
 import type { useInstallmentForm } from '@/features/installments/hooks/use-installment-form';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,13 +19,10 @@ import { resolveLanguage } from '@/lib/i18n/resolve-language';
 export type InstallmentFormFieldsProps = {
   form: ReturnType<typeof useInstallmentForm>;
   currency: string;
-  onPickCategory: () => void;
 };
 
 // Gap between the focused field and the floating button above the keyboard.
 const FIELD_GAP = 12;
-// Fits about 10 digits with separators plus the currency code at font scale 1.
-const AMOUNT_WIDTH = 184;
 // Gorhom adds the footer height to this paddingBottom (enableFooterMarginAdjustment).
 const contentStyle = { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 };
 
@@ -43,15 +40,18 @@ function KeyboardSpacerOffset() {
   return <Animated.View style={style} />;
 }
 
-export function InstallmentFormFields({ form, currency, onPickCategory }: InstallmentFormFieldsProps) {
+export function InstallmentFormFields({ form, currency }: InstallmentFormFieldsProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const motion = useFormMotion();
-  const { fontScale } = useWindowDimensions();
   const { values, fieldErrors, isPending } = form;
+  const scrollRef = React.useRef<{ scrollToEnd: (options?: { animated?: boolean }) => void }>(null);
+  // The reminder picker opens at the end of the form; bring it fully into view once it has laid out.
+  const revealEnd = React.useCallback(() => setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 220), []);
 
   return (
     <KeyboardAwareSheetScrollView
+      ref={scrollRef as never}
       className="flex-1"
       contentContainerStyle={contentStyle}
       keyboardShouldPersistTaps="handled"
@@ -72,28 +72,26 @@ export function InstallmentFormFields({ form, currency, onPickCategory }: Instal
             maxLength={200}
             containerClassName="mb-0"
           />
-          <InstallmentCategoryField value={values.category} error={fieldErrors.category} disabled={isPending} onPress={onPickCategory} />
-          <InstallmentFormRow label={t('installments.form.amount')}>
-            <View style={{ width: Math.round(AMOUNT_WIDTH * Math.min(fontScale, 1.6)) }}>
-              <Input
-                testID="installment-form-amount"
-                accessibilityLabel={t('installments.form.amount')}
-                placeholder="0"
-                value={values.amount}
-                onChangeText={text => form.setField('amount', text)}
-                keyboardType="decimal-pad"
-                disabled={isPending}
-                error={fieldErrors.amount}
-                containerClassName="mb-0"
-                className="text-right"
-                style={{ fontVariant: ['tabular-nums'] }}
-                rightAccessory={<Text className="text-body font-medium text-ink-500">{currency}</Text>}
-              />
-            </View>
+          <InstallmentCategoryField value={values.category} error={fieldErrors.category} disabled={isPending} onChange={name => form.setField('category', name)} />
+          <InstallmentFormRow label={t('installments.form.amount')} fill>
+            <Input
+              testID="installment-form-amount"
+              accessibilityLabel={t('installments.form.amount')}
+              placeholder="0"
+              value={values.amount}
+              onChangeText={text => form.setField('amount', text)}
+              keyboardType="decimal-pad"
+              disabled={isPending}
+              error={fieldErrors.amount}
+              containerClassName="mb-0"
+              className="text-right"
+              style={{ fontVariant: ['tabular-nums'] }}
+              rightAccessory={<Text className="text-body font-medium text-ink-500">{currency}</Text>}
+            />
           </InstallmentFormRow>
         </Animated.View>
         <InstallmentCountField form={form} locale={locale} />
-        <InstallmentReminderField form={form} locale={locale} />
+        <InstallmentReminderField form={form} locale={locale} onOpen={revealEnd} />
         <LoanFormError testID="installment-form-error" message={form.formError} />
       </View>
       <KeyboardSpacerOffset />

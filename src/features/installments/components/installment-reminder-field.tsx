@@ -1,29 +1,34 @@
 import type { useInstallmentForm } from '@/features/installments/hooks/use-installment-form';
 import type { Language } from '@/lib/i18n/resources';
-import { BellRing } from 'lucide-react-native';
+import { BellPlus, BellRing, X } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppState, Linking, Pressable, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Button, Switch, Text } from '@/components/ui';
+import { Button, Text } from '@/components/ui';
+import { InstallmentFormRow } from '@/features/installments/components/installment-form-row';
+import { InstallmentReminderPicker } from '@/features/installments/components/installment-reminder-picker';
 import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { parseCount } from '@/features/installments/schemas/installment-form-schema';
+import { parseReminderTime } from '@/features/installments/store/use-reminder-times-store';
 import { getReminderDates } from '@/features/installments/utils/get-reminder-dates';
 import { canShowReminders, requestReminderPermission } from '@/features/installments/utils/request-reminder-permission';
 import { formatTime } from '@/lib/format/date';
+import { toDayKey } from '@/lib/format/day-key';
+import { timeZone } from '@/lib/format/locale';
 import { formatNumber } from '@/lib/format/number';
-import { formatWeekdayDate } from '@/lib/format/weekday-date';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type InstallmentReminderFieldProps = {
   form: ReturnType<typeof useInstallmentForm>;
   locale: Language;
+  /** Called when the picker opens, so the form can scroll it into view. */
+  onOpen?: () => void;
 };
 
-const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
-// Seven equal columns; at 360dp each cell is ~47dp wide and 44dp tall.
-const CELL_WIDTH = `${100 / 7}%` as const;
 const SHORT_MONTH_DAY = 29;
+const dhakaClock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });
+const shortDate = (date: Date, locale: Language) => new Intl.DateTimeFormat(locale === 'bn' ? 'bn' : 'en-GB', { day: 'numeric', month: 'short', timeZone }).format(date);
 
 // Shown when notifications are off. The user may fix it in system settings,
 // so check again each time the app comes back to the foreground.
@@ -53,91 +58,93 @@ function ReminderBlockedNotice({ onFixed }: { onFixed: () => void }) {
   );
 }
 
-export function InstallmentReminderField({ form, locale }: InstallmentReminderFieldProps) {
+export function InstallmentReminderField({ form, locale, onOpen }: InstallmentReminderFieldProps) {
   const { t } = useTranslation();
-  const themeColors = useThemeColors();
+  const colors = useThemeColors();
   const motion = useFormMotion();
+  const [open, setOpen] = React.useState(false);
   const [blocked, setBlocked] = React.useState(false);
-  const { values, fieldErrors, isPending } = form;
+  const clearBlocked = React.useCallback(() => setBlocked(false), []);
+  const { values, isPending } = form;
   const day = parseCount(values.reminderDay);
-  // Same rule the scheduler uses, so the preview matches the real notification.
-  const next = values.reminder && day >= 1 && day <= 31
-    ? getReminderDates({ status: 'active', reminderDay: day, totalCount: null, paidCount: 0, lastPaidAt: form.lastPaidAt }, new Date(), 1)[0]
+  const time = parseReminderTime(values.reminderTime);
+  // Same rule the scheduler uses, so the label matches the real notification.
+  const next = day >= 1 && day <= 31
+    ? getReminderDates({ status: 'active', reminderDay: day, totalCount: null, paidCount: 0, lastPaidAt: form.lastPaidAt, reminderTime: time }, new Date(), 1)[0]
     : undefined;
+  const label = values.reminder && next ? `${shortDate(next, locale)} · ${formatTime(next, locale)}` : t('installments.form.reminderSet');
 
-  const toggle = async (reminder: boolean) => {
-    form.setField('reminder', reminder);
-    setBlocked(reminder && !(await requestReminderPermission()));
+  const done = async (date: Date) => {
+    setOpen(false);
+    form.setField('reminder', true);
+    form.setField('reminderDay', String(Number(toDayKey(date).slice(8))));
+    form.setField('reminderTime', dhakaClock.format(date));
+    setBlocked(!(await requestReminderPermission()));
+  };
+
+  const clear = () => {
+    setOpen(false);
+    setBlocked(false);
+    form.setField('reminder', false);
   };
 
   return (
-    <Animated.View layout={motion.layout} className="gap-4">
-      <Switch.Root
-        testID="installment-form-reminder"
-        accessibilityLabel={t('installments.form.reminder')}
-        checked={values.reminder}
-        onChange={reminder => void toggle(reminder)}
-        disabled={isPending}
-        className="min-h-[44px] gap-4"
+    <Animated.View layout={motion.layout} className="gap-3">
+      <InstallmentFormRow
+        label={t('installments.form.reminder')}
+        hint={values.reminder ? t('installments.form.reminderRepeats', { day: formatNumber(day, locale) }) : t('installments.form.reminderOff')}
       >
-        <View className="flex-1 gap-1">
-          <Text className="text-row-title text-ink-900">{t('installments.form.reminder')}</Text>
-          <Text className="text-meta text-ink-500">{t('installments.form.reminderHint')}</Text>
+        <View className="flex-row items-center gap-1">
+          <Pressable
+            testID="installment-form-reminder"
+            accessibilityRole="button"
+            accessibilityLabel={`${t('installments.form.reminder')}, ${label}`}
+            accessibilityState={{ expanded: open, disabled: isPending }}
+            disabled={isPending}
+            onPress={() => {
+              if (!open)
+                onOpen?.();
+              setOpen(!open);
+            }}
+            className={`min-h-[40px] flex-row items-center gap-2 rounded-full px-3.5 ${values.reminder || open ? 'bg-selected' : 'bg-paper-200'} active:opacity-80`}
+          >
+            {values.reminder
+              ? <BellRing size={16} strokeWidth={1.75} color={colors['on-selected']} />
+              : <BellPlus size={16} strokeWidth={1.75} color={colors['ink-900']} />}
+            <Text
+              testID="installment-form-reminder-next"
+              className={`text-label ${values.reminder || open ? 'text-on-selected' : 'text-ink-900'}`}
+              style={{ fontVariant: ['tabular-nums'] }}
+            >
+              {label}
+            </Text>
+          </Pressable>
+          {values.reminder
+            ? (
+                <Pressable
+                  testID="installment-form-reminder-clear"
+                  accessibilityRole="button"
+                  accessibilityLabel={t('installments.form.reminderClear')}
+                  disabled={isPending}
+                  onPress={clear}
+                  hitSlop={6}
+                  className="size-8 items-center justify-center rounded-full active:bg-paper-200"
+                >
+                  <X size={16} strokeWidth={1.75} color={colors['ink-500']} />
+                </Pressable>
+              )
+            : null}
         </View>
-        <Switch.Icon checked={values.reminder} />
-      </Switch.Root>
-      {blocked && values.reminder ? <ReminderBlockedNotice onFixed={() => setBlocked(false)} /> : null}
-      {values.reminder
+      </InstallmentFormRow>
+      {open
         ? (
-            <Animated.View testID="installment-form-reminder-days" entering={motion.entering} exiting={motion.exiting} layout={motion.layout} className="gap-3">
-              <Text className="text-label text-ink-900">{t('installments.form.reminderDay')}</Text>
-              <View accessibilityRole="radiogroup" className="flex-row flex-wrap">
-                {DAYS.map((option) => {
-                  const selected = option === day;
-                  return (
-                    <Pressable
-                      key={option}
-                      testID={`installment-form-reminder-day-${option}`}
-                      accessibilityRole="radio"
-                      accessibilityLabel={t('installments.form.reminderDayOption', { day: formatNumber(option, locale) })}
-                      accessibilityState={{ selected, disabled: isPending }}
-                      disabled={isPending}
-                      onPress={() => form.setField('reminderDay', String(option))}
-                      style={{ width: CELL_WIDTH }}
-                      className="h-11 items-center justify-center"
-                    >
-                      {({ pressed }) => (
-                        <>
-                          {selected
-                            ? <Animated.View entering={motion.select} className="absolute size-10 rounded-full bg-accent" />
-                            : pressed ? <View className="absolute size-10 rounded-full bg-paper-200" /> : null}
-                          <Text
-                            className={selected ? 'text-body font-semibold text-on-accent' : 'text-body text-ink-900'}
-                            style={{ fontVariant: ['tabular-nums'] }}
-                          >
-                            {formatNumber(option, locale)}
-                          </Text>
-                        </>
-                      )}
-                    </Pressable>
-                  );
-                })}
-              </View>
-              {fieldErrors.reminderDay ? <Text testID="installment-form-reminder-day-error" accessibilityRole="alert" className="text-meta text-clay-500">{fieldErrors.reminderDay}</Text> : null}
-              {next
-                ? (
-                    <View className="flex-row items-center gap-2">
-                      <BellRing size={16} strokeWidth={1.75} color={themeColors.link} />
-                      <Text testID="installment-form-reminder-next" className="flex-1 text-body text-ink-700" style={{ fontVariant: ['tabular-nums'] }}>
-                        {t('installments.form.nextReminder', { date: formatWeekdayDate(next, locale), time: formatTime(next, locale) })}
-                      </Text>
-                    </View>
-                  )
-                : null}
-              {day >= SHORT_MONTH_DAY ? <Text testID="installment-form-reminder-short-month" className="text-meta text-ink-500">{t('installments.form.reminderShortMonth')}</Text> : null}
+            <Animated.View entering={motion.entering} exiting={motion.exiting} layout={motion.layout}>
+              <InstallmentReminderPicker initial={next ?? new Date()} locale={locale} onCancel={() => setOpen(false)} onDone={date => void done(date)} />
             </Animated.View>
           )
         : null}
+      {blocked && values.reminder ? <ReminderBlockedNotice onFixed={clearBlocked} /> : null}
+      {values.reminder && day >= SHORT_MONTH_DAY ? <Text testID="installment-form-reminder-short-month" className="text-meta text-ink-500">{t('installments.form.reminderShortMonth')}</Text> : null}
     </Animated.View>
   );
 }

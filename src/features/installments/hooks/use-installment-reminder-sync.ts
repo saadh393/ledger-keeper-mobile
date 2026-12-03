@@ -7,6 +7,7 @@ import { AppState } from 'react-native';
 import { registerSignOutHook } from '@/features/auth';
 import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { useInstallments } from '@/features/installments/api/use-installments';
+import { parseReminderTime, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { syncInstallmentReminders } from '@/features/installments/utils/sync-installment-reminders';
 import { formatCurrency } from '@/lib/format/currency';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
@@ -22,6 +23,7 @@ export function useInstallmentReminderSync() {
   const router = useRouter();
   const bookId = useActiveBook().activeBookId;
   const plans = useInstallments(bookId, 'active').data;
+  const times = useReminderTimesStore(state => state.times);
   const response = Notifications.useLastNotificationResponse();
   // Sync again on return from system settings, so turning notifications back on schedules the reminders.
   const [resumes, setResumes] = React.useState(0);
@@ -42,8 +44,8 @@ export function useInstallmentReminderSync() {
       title: t('installments.reminder.title', { title: plan.title }),
       body: t('installments.reminder.body', { amount: formatCurrency(plan.amount, locale, plan.currency) }),
     });
-    syncInstallmentReminders(bookId, plans, { channelName: t('installments.reminder.channel'), message }).catch(() => {});
-  }, [bookId, plans, t, i18n.language, resumes]);
+    syncInstallmentReminders(bookId, plans, { channelName: t('installments.reminder.channel'), message, time: plan => parseReminderTime(times[plan.id]) }).catch(() => {});
+  }, [bookId, plans, times, t, i18n.language, resumes]);
 
   React.useEffect(() => {
     if (response?.notification.request.content.data?.kind === 'installment-reminder')

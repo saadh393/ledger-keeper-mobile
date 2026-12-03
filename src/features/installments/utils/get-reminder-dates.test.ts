@@ -28,4 +28,9 @@ describe('getReminderDates', () => {
     expect(getReminderDates({ ...plan, reminderDay: null }, now, 3)).toEqual([]);
     expect(getReminderDates({ ...plan, status: 'completed' }, now, 3)).toEqual([]);
   });
+
+  it('uses the chosen Dhaka time, also before 6 AM', () => {
+    expect(iso(getReminderDates({ ...plan, reminderTime: { hour: 21, minute: 30 } }, now, 1))).toEqual(['2026-12-10T15:30:00.000Z']);
+    expect(iso(getReminderDates({ ...plan, reminderTime: { hour: 5, minute: 0 } }, now, 1))).toEqual(['2026-12-09T23:00:00.000Z']);
+  });
 });

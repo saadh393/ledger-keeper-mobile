@@ -9,7 +9,7 @@ import { sumRemaining } from '@/features/installments/utils/sum-remaining';
 import { ApiError } from '@/lib/api/errors';
 
 const plan: Installment = { id: 'p1', title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12, priorPaidCount: 0, paidCount: 3, remainingAmount: 45000, currency: 'BDT', status: 'active', reminderDay: null };
-const values = { title: 'Phone EMI', category: 'Gadgets', amount: '5000', totalCount: '12', priorPaidCount: '', reminder: false, reminderDay: '5' };
+const values = { title: 'Phone EMI', category: 'Gadgets', amount: '5000', totalCount: '12', priorPaidCount: '', reminder: false, reminderDay: '5', reminderTime: '10:00' };
 const t = ((key: string, options?: Record<string, unknown>) => (options ? `${key} ${JSON.stringify(options)}` : key)) as never;
 const messages = {
   amountRequired: 'amountRequired',

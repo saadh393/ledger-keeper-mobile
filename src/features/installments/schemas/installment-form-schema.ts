@@ -23,6 +23,8 @@ export type InstallmentFormValues = {
   priorPaidCount: string;
   reminder: boolean;
   reminderDay: string;
+  /** "HH:mm" Asia/Dhaka. Kept on this phone only, never sent to the backend. */
+  reminderTime: string;
 };
 
 export function parseCount(input: string) {
@@ -51,6 +53,7 @@ export function createInstallmentFormSchema(messages: InstallmentFormErrorMessag
     priorPaidCount: z.string().refine(value => isBlank(value) || isCountInRange(value, 0, MAX_INSTALLMENTS), messages.priorPaidInvalid),
     reminder: z.boolean(),
     reminderDay: z.string(),
+    reminderTime: z.string(),
   }).superRefine((values, context) => {
     if (values.reminder && !isCountInRange(values.reminderDay, 1, 31))
       context.addIssue({ code: 'custom', path: ['reminderDay'], message: messages.reminderDayInvalid });

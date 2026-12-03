@@ -5,6 +5,7 @@ import * as React from 'react';
 import { useAuthStore } from '@/features/auth';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
 import { InstallmentsScreen } from '@/features/installments/components/installments-screen';
+import { getDayOfMonth } from '@/features/installments/utils/get-day-of-month';
 import { apiClient } from '@/lib/api/client';
 import { act, fireEvent, render, screen, waitFor } from '@/lib/test-utils';
 
@@ -87,13 +88,15 @@ describe('installment form sheet', () => {
     await tap('installment-form-count-decrease');
     expect(screen.getByTestId('installment-form-count-value')).toHaveTextContent('—');
     await waitFor(() => expect(screen.queryByTestId('installment-form-prior-paid')).toBeNull());
+    expect(screen.getByTestId('installment-form-reminder-next')).toHaveTextContent('Set reminder');
     fireEvent.press(screen.getByTestId('installment-form-reminder'));
-    fireEvent.press(await screen.findByTestId('installment-form-reminder-day-31'));
-    expect(screen.getByTestId('installment-form-reminder-next')).toHaveTextContent(/^Next reminder: .+ · 10:00 AM$/);
-    expect(screen.getByTestId('installment-form-reminder-short-month')).toBeOnTheScreen();
+    fireEvent.press(await screen.findByTestId('installment-form-reminder-done'));
+    await waitFor(() => expect(screen.getByTestId('installment-form-reminder-next')).toHaveTextContent(/ · 10:00 AM$/));
+    expect(screen.queryByTestId('installment-form-reminder-picker')).toBeNull();
+    expect(screen.getByTestId('installment-form-reminder-clear')).toBeOnTheScreen();
     fireEvent.press(screen.getByTestId('installment-form-submit'));
     await waitFor(() => expect(mock.history.post).toHaveLength(1));
-    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ title: 'Bike', category: 'Gadgets', amount: 1000, totalCount: null, priorPaidCount: 0, reminderDay: 31 });
+    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ title: 'Bike', category: 'Gadgets', amount: 1000, totalCount: null, priorPaidCount: 0, reminderDay: getDayOfMonth(new Date()) });
   });
 
   it('edits only changed fields and never counts below paid', async () => {

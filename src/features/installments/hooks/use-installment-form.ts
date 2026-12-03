@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useCreateInstallment, useUpdateInstallment } from '@/features/installments/api/use-installment-mutations';
 import { useInstallmentErrorHandler } from '@/features/installments/hooks/use-installment-error-handler';
 import { createInstallmentFormSchema } from '@/features/installments/schemas/installment-form-schema';
+import { DEFAULT_REMINDER_TIME, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { buildInstallmentInput } from '@/features/installments/utils/build-installment-input';
 import { getDayOfMonth } from '@/features/installments/utils/get-day-of-month';
 import { getInstallmentChanges } from '@/features/installments/utils/get-installment-changes';
@@ -22,6 +23,7 @@ export type UseInstallmentFormOptions = {
 };
 
 function getInitialValues(installment?: Installment): InstallmentFormValues {
+  const time = installment ? useReminderTimesStore.getState().times[installment.id] : undefined;
   return {
     title: installment?.title ?? '',
     category: installment?.category ?? '',
@@ -30,6 +32,7 @@ function getInitialValues(installment?: Installment): InstallmentFormValues {
     priorPaidCount: installment?.priorPaidCount ? String(installment.priorPaidCount) : '',
     reminder: Boolean(installment?.reminderDay),
     reminderDay: String(installment?.reminderDay ?? getDayOfMonth(new Date())),
+    reminderTime: time ?? DEFAULT_REMINDER_TIME,
   };
 }
 
@@ -73,14 +76,20 @@ export function useInstallmentForm({ bookId, installment, onClose }: UseInstallm
       errors.setFieldErrors(getFormFieldErrors<InstallmentFieldKey>(validation.error));
       return;
     }
+    // The time is phone-only, so save it once the plan exists (or right away when nothing else changed).
+    const saveTime = (planId: string) => useReminderTimesStore.getState().setTime(planId, values.reminder ? values.reminderTime : null);
     const changes = installment ? getInstallmentChanges(installment, values) : null;
-    if (changes && !Object.keys(changes).length) {
+    if (installment && changes && !Object.keys(changes).length) {
+      saveTime(installment.id);
       onClose();
       return;
     }
     submitting.current = true;
     const callbacks = {
-      onSuccess: onClose,
+      onSuccess: (plan: Installment) => {
+        saveTime(plan.id);
+        onClose();
+      },
       onError: errors.handleError,
       onSettled: () => {
         submitting.current = false;
