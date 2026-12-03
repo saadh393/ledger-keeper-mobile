@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppState } from 'react-native';
 import { registerSignOutHook } from '@/features/auth';
 import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { useInstallments } from '@/features/installments/api/use-installments';
@@ -22,6 +23,16 @@ export function useInstallmentReminderSync() {
   const bookId = useActiveBook().activeBookId;
   const plans = useInstallments(bookId, 'active').data;
   const response = Notifications.useLastNotificationResponse();
+  // Sync again on return from system settings, so turning notifications back on schedules the reminders.
+  const [resumes, setResumes] = React.useState(0);
+
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active')
+        setResumes(count => count + 1);
+    });
+    return () => subscription.remove();
+  }, []);
 
   React.useEffect(() => {
     if (!bookId || !plans)
@@ -32,7 +43,7 @@ export function useInstallmentReminderSync() {
       body: t('installments.reminder.body', { amount: formatCurrency(plan.amount, locale, plan.currency) }),
     });
     syncInstallmentReminders(bookId, plans, { channelName: t('installments.reminder.channel'), message }).catch(() => {});
-  }, [bookId, plans, t, i18n.language]);
+  }, [bookId, plans, t, i18n.language, resumes]);
 
   React.useEffect(() => {
     if (response?.notification.request.content.data?.kind === 'installment-reminder')

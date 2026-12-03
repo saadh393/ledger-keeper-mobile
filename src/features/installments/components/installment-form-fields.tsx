@@ -1,13 +1,19 @@
 import type { useInstallmentForm } from '@/features/installments/hooks/use-installment-form';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useWindowDimensions, View } from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Input, Text } from '@/components/ui';
 import KeyboardAwareSheetScrollView from '@/components/ui/modal-keyboard-aware-scroll-view';
+import { FLOATING_FOOTER_HEIGHT } from '@/components/ui/sheet-footer';
 import { InstallmentCategoryField } from '@/features/installments/components/installment-category-field';
+import { InstallmentCountField } from '@/features/installments/components/installment-count-field';
+import { InstallmentFormRow } from '@/features/installments/components/installment-form-row';
 import { InstallmentReminderField } from '@/features/installments/components/installment-reminder-field';
-import { InstallmentTotalPreview } from '@/features/installments/components/installment-total-preview';
+import { useFormMotion } from '@/features/installments/components/use-form-motion';
 import { LoanFormError } from '@/features/loans/components/loan-form-error';
-import { formatNumber } from '@/lib/format/number';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
 
 export type InstallmentFormFieldsProps = {
@@ -16,64 +22,81 @@ export type InstallmentFormFieldsProps = {
   onPickCategory: () => void;
 };
 
+// Gap between the focused field and the floating button above the keyboard.
+const FIELD_GAP = 12;
+// Fits about 10 digits with separators plus the currency code at font scale 1.
+const AMOUNT_WIDTH = 184;
+// Gorhom adds the footer height to this paddingBottom (enableFooterMarginAdjustment).
+const contentStyle = { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 };
+
+/**
+ * The sheet (keyboardBehavior "interactive") already shrinks its content to end
+ * at the keyboard top. KeyboardAwareScrollView still appends a keyboard-height
+ * spacer, and the footer margin still counts the navigation-bar inset that the
+ * keyboard now covers. Both leave dead space at the end of the form while the
+ * keyboard is open, so this negative margin cancels them frame by frame.
+ */
+function KeyboardSpacerOffset() {
+  const insets = useSafeAreaInsets();
+  const { height, progress } = useReanimatedKeyboardAnimation();
+  const style = useAnimatedStyle(() => ({ marginBottom: Math.min(0, height.get()) - progress.get() * insets.bottom }));
+  return <Animated.View style={style} />;
+}
+
 export function InstallmentFormFields({ form, currency, onPickCategory }: InstallmentFormFieldsProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
+  const motion = useFormMotion();
+  const { fontScale } = useWindowDimensions();
   const { values, fieldErrors, isPending } = form;
 
   return (
-    <KeyboardAwareSheetScrollView className="flex-1" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={96} enableFooterMarginAdjustment>
-      <Input
-        testID="installment-form-title"
-        label={t('installments.form.title')}
-        placeholder={t('installments.form.titlePlaceholder')}
-        value={values.title}
-        onChangeText={text => form.setField('title', text)}
-        disabled={isPending}
-        error={fieldErrors.title}
-        maxLength={200}
-      />
-      <InstallmentCategoryField value={values.category} error={fieldErrors.category} disabled={isPending} onPress={onPickCategory} />
-      <Input
-        testID="installment-form-amount"
-        label={t('installments.form.amount')}
-        value={values.amount}
-        onChangeText={text => form.setField('amount', text)}
-        keyboardType="decimal-pad"
-        disabled={isPending}
-        error={fieldErrors.amount}
-        rightAccessory={<Text className="text-body font-medium text-ink-500">{currency}</Text>}
-      />
-      <Input
-        testID="installment-form-count"
-        label={t('installments.form.count')}
-        value={values.totalCount}
-        placeholder={t('installments.form.countPlaceholder')}
-        onChangeText={text => form.setField('totalCount', text)}
-        keyboardType="number-pad"
-        maxLength={3}
-        disabled={isPending}
-        error={fieldErrors.totalCount}
-      />
-      {values.totalCount.trim()
-        ? (
-            <Input
-              testID="installment-form-prior-paid"
-              label={t('installments.form.priorPaid')}
-              placeholder="0"
-              value={values.priorPaidCount}
-              onChangeText={text => form.setField('priorPaidCount', text)}
-              keyboardType="number-pad"
-              maxLength={3}
-              disabled={isPending}
-              error={fieldErrors.priorPaidCount}
-            />
-          )
-        : <Text testID="installment-form-open-ended" className="-mt-2 mb-4 text-meta text-ink-500">{t('installments.form.openEnded')}</Text>}
-      {form.recordedCount > 0 ? <Text testID="installment-form-paid" className="-mt-2 mb-4 text-meta text-ink-500">{t('installments.form.alreadyRecorded', { paid: formatNumber(form.recordedCount, locale) })}</Text> : null}
-      <InstallmentTotalPreview amount={values.amount} totalCount={values.totalCount} currency={currency} locale={locale} />
-      <InstallmentReminderField form={form} />
-      <LoanFormError testID="installment-form-error" message={form.formError} />
+    <KeyboardAwareSheetScrollView
+      className="flex-1"
+      contentContainerStyle={contentStyle}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      bottomOffset={FLOATING_FOOTER_HEIGHT + FIELD_GAP}
+      enableFooterMarginAdjustment
+    >
+      <View className="gap-6">
+        <Animated.View layout={motion.layout} className="gap-4">
+          <Input
+            testID="installment-form-title"
+            label={t('installments.form.title')}
+            placeholder={t('installments.form.titlePlaceholder')}
+            value={values.title}
+            onChangeText={text => form.setField('title', text)}
+            disabled={isPending}
+            error={fieldErrors.title}
+            maxLength={200}
+            containerClassName="mb-0"
+          />
+          <InstallmentCategoryField value={values.category} error={fieldErrors.category} disabled={isPending} onPress={onPickCategory} />
+          <InstallmentFormRow label={t('installments.form.amount')}>
+            <View style={{ width: Math.round(AMOUNT_WIDTH * Math.min(fontScale, 1.6)) }}>
+              <Input
+                testID="installment-form-amount"
+                accessibilityLabel={t('installments.form.amount')}
+                placeholder="0"
+                value={values.amount}
+                onChangeText={text => form.setField('amount', text)}
+                keyboardType="decimal-pad"
+                disabled={isPending}
+                error={fieldErrors.amount}
+                containerClassName="mb-0"
+                className="text-right"
+                style={{ fontVariant: ['tabular-nums'] }}
+                rightAccessory={<Text className="text-body font-medium text-ink-500">{currency}</Text>}
+              />
+            </View>
+          </InstallmentFormRow>
+        </Animated.View>
+        <InstallmentCountField form={form} locale={locale} />
+        <InstallmentReminderField form={form} locale={locale} />
+        <LoanFormError testID="installment-form-error" message={form.formError} />
+      </View>
+      <KeyboardSpacerOffset />
     </KeyboardAwareSheetScrollView>
   );
 }

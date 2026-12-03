@@ -99,6 +99,7 @@ export function useInstallmentForm({ bookId, installment, onClose }: UseInstallm
     formError: errors.formError,
     isEditing: Boolean(installment),
     recordedCount,
+    lastPaidAt: installment?.lastPaidAt ?? null,
     isPending,
     isSaveDisabled: isPending || (Boolean(installment) && !isDirty),
     submit,

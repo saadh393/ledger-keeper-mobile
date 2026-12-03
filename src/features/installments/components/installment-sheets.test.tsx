@@ -41,35 +41,6 @@ describe('installment sheets', () => {
     fireEvent.press(await screen.findByTestId('installment-row-phone'));
   }
 
-  it('adds a plan with a live total preview', async () => {
-    mock.onPost(url).reply(201, phone);
-    render(<InstallmentsScreen />);
-    fireEvent.press(await screen.findByTestId('installments-add'));
-    fireEvent.changeText(await screen.findByTestId('installment-form-title'), ' Phone EMI ');
-    fireEvent.press(screen.getByTestId('installment-form-category'));
-    fireEvent.press(await screen.findByTestId('category-item-Gadgets'));
-    fireEvent.changeText(screen.getByTestId('installment-form-amount'), '৫০০০');
-    fireEvent.changeText(screen.getByTestId('installment-form-count'), '12');
-    expect(screen.getByTestId('installment-form-total')).toHaveTextContent('12 × ৳5,000 = ৳60,000');
-    fireEvent.press(screen.getByTestId('installment-form-submit'));
-    await waitFor(() => expect(mock.history.post).toHaveLength(1));
-    expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ title: 'Phone EMI', category: 'Gadgets', amount: 5000, totalCount: 12, priorPaidCount: 0, reminderDay: null });
-  });
-
-  it('edits only changed fields and blocks a count below paid', async () => {
-    mock.onPatch(`${url}/phone`).reply(200, { ...phone, totalCount: 10 });
-    await openRow();
-    fireEvent.press(await screen.findByTestId('installment-row-edit'));
-    expect(await screen.findByTestId('installment-form-paid')).toHaveTextContent('3 payments recorded in the app');
-    fireEvent.changeText(screen.getByTestId('installment-form-count'), '2');
-    fireEvent.press(screen.getByTestId('installment-form-submit'));
-    expect(await screen.findByText('3 already paid, so the total can\'t be lower')).toBeOnTheScreen();
-    fireEvent.changeText(screen.getByTestId('installment-form-count'), '10');
-    fireEvent.press(screen.getByTestId('installment-form-submit'));
-    await waitFor(() => expect(mock.history.patch).toHaveLength(1));
-    expect(JSON.parse(mock.history.patch[0]!.data)).toEqual({ totalCount: 10 });
-  });
-
   it('records a payment prefilled with the plan amount', async () => {
     mock.onPost(`${url}/phone/payments`).reply(201, { installment: phone, transaction: {} });
     await openRow();

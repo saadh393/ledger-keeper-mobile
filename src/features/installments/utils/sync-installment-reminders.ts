@@ -1,8 +1,8 @@
 import type { Installment } from '@/features/installments/schemas/installment-schema';
 import * as Notifications from 'expo-notifications';
 import { getReminderDates } from '@/features/installments/utils/get-reminder-dates';
+import { canShowReminders, REMINDER_CHANNEL_ID } from '@/features/installments/utils/request-reminder-permission';
 
-export const REMINDER_CHANNEL_ID = 'installment-reminders';
 const REMINDER_KIND = 'installment-reminder';
 const REMINDERS_PER_PLAN = 3;
 
@@ -17,10 +17,10 @@ async function cancelBookReminders(bookId: string) {
   await Promise.all(reminders.map(item => Notifications.cancelScheduledNotificationAsync(item.identifier)));
 }
 
-export async function syncInstallmentReminders(bookId: string, plans: Installment[], content: ReminderContent) {
+async function sync(bookId: string, plans: Installment[], content: ReminderContent) {
   await cancelBookReminders(bookId);
-  const permission = await Notifications.getPermissionsAsync();
-  if (!permission.granted)
+  // A blocked app or channel drops notifications silently, so do not schedule them.
+  if (!(await canShowReminders()))
     return;
   await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, { name: content.channelName, importance: Notifications.AndroidImportance.DEFAULT });
   const now = new Date();
@@ -28,4 +28,14 @@ export async function syncInstallmentReminders(bookId: string, plans: Installmen
     content: { ...content.message(plan), data: { kind: REMINDER_KIND, bookId, installmentId: plan.id } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: REMINDER_CHANNEL_ID },
   }))));
+}
+
+// Runs one sync at a time. Two overlapping runs (plans refetch + app resume)
+// would both cancel first and then both schedule, which doubles every reminder.
+let queue: Promise<void> = Promise.resolve();
+
+export function syncInstallmentReminders(bookId: string, plans: Installment[], content: ReminderContent) {
+  const run = queue.then(() => sync(bookId, plans, content));
+  queue = run.catch(() => {});
+  return run;
 }

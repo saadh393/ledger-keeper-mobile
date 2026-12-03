@@ -19,7 +19,7 @@ export function InstallmentCategoryField({ value, error, disabled, onPress }: In
   const text = value || t('installments.form.categoryPlaceholder');
 
   return (
-    <View className="mb-4">
+    <View>
       <Text className="mb-1 text-label text-ink-900">{label}</Text>
       <Pressable
         testID="installment-form-category"

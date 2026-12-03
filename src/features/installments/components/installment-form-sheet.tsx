@@ -29,7 +29,7 @@ export function InstallmentFormSheet({ bookId, currency, installment, onDismiss 
   }, [modal]);
 
   const renderFooter = (props: BottomSheetFooterProps) => (
-    <SheetFooter {...props}>
+    <SheetFooter {...props} variant="floating">
       <Button
         testID="installment-form-submit"
         label={t(form.isPending ? 'installments.form.saving' : form.isEditing ? 'installments.form.save' : 'installments.actions.add')}
@@ -50,11 +50,17 @@ export function InstallmentFormSheet({ bookId, currency, installment, onDismiss 
       onDismiss={onDismiss}
       testID="installment-form-sheet"
       snapPoints={['90%']}
+      // Gorhom locks the scroll view whenever the sheet is not at its exact
+      // detent, which happens while the keyboard is open (the sheet is clamped
+      // at the top inset). That made the form unscrollable with the keyboard up
+      // and swallowed the first swipe after it closed. Drag-to-close still
+      // works from the handle and title row.
+      enableContentPanningGesture={false}
       footerComponent={picking ? undefined : renderFooter}
     >
-      <View className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
-        {picking
-          ? (
+      {picking
+        ? (
+            <View className="flex-1 px-4" style={{ paddingBottom: insets.bottom + 16 }}>
               <TransactionCategoryPicker
                 testID="installment-category-picker"
                 kind="expense"
@@ -65,9 +71,9 @@ export function InstallmentFormSheet({ bookId, currency, installment, onDismiss 
                 }}
                 onBack={() => setPicking(false)}
               />
-            )
-          : <InstallmentFormFields form={form} currency={installment?.currency ?? currency} onPickCategory={() => setPicking(true)} />}
-      </View>
+            </View>
+          )
+        : <InstallmentFormFields form={form} currency={installment?.currency ?? currency} onPickCategory={() => setPicking(true)} />}
     </BottomSheet>
   );
 }

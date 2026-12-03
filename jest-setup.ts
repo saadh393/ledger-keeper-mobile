@@ -35,6 +35,7 @@ jest.mock('react-native-reanimated', () => {
     const animation: Record<string, jest.Mock> = {};
     animation.duration = jest.fn(() => animation);
     animation.delay = jest.fn(() => animation);
+    animation.easing = jest.fn(() => animation);
     return animation;
   };
 
@@ -97,6 +98,7 @@ jest.mock('react-native-reanimated', () => {
     SlideInLeft: { duration: jest.fn(() => ({})) },
     SlideInRight: { duration: jest.fn(() => ({})) },
     Layout: {},
+    LinearTransition: layoutAnimation(),
     Keyframe: jest.fn(),
   };
 });
