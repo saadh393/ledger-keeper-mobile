@@ -36,10 +36,12 @@ function splitWords(text: string) {
 export type VoiceLiveTranscriptProps = {
   text: LiveText;
   status: LiveStatus;
+  /** Example phrases for new users. Returning users get a clean, quiet panel. */
+  showHint: boolean;
   onEdit: () => void;
 };
 
-export function VoiceLiveTranscript({ text, status, onEdit }: VoiceLiveTranscriptProps) {
+export function VoiceLiveTranscript({ text, status, showHint, onEdit }: VoiceLiveTranscriptProps) {
   const { t } = useTranslation();
   const themeColors = useThemeColors();
   const reducedMotion = useReducedMotion();
@@ -51,7 +53,7 @@ export function VoiceLiveTranscript({ text, status, onEdit }: VoiceLiveTranscrip
   return (
     <Animated.View testID="voice-live-transcript" entering={FadeIn.duration(200)} exiting={FadeOut.duration(140)} className="min-h-[52px] justify-end px-6 pb-3">
       {isEmpty
-        ? (
+        ? (status === 'offline' || showHint) && (
             <Animated.View key={status} entering={FadeIn.duration(220)} exiting={FadeOut.duration(120)}>
               <Text testID="voice-live-hint" className="text-center text-body text-ink-500">
                 {t(status === 'offline' ? 'voice.offlineHint' : 'voice.hint')}

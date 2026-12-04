@@ -411,6 +411,19 @@
         "trial": "Free trial credits"
       }
     },
+    "outOfCredits": {
+      "balance": "You have {{balance}} · a voice note needs ≈{{cost}}",
+      "body": "Say “lunch 250” and it's saved in seconds. Top up to keep talking.",
+      "comingSoon": "Buying credits is coming soon",
+      "cta": "Get credits",
+      "later": "Not now",
+      "perks": {
+        "insights": "Ask anything about your money",
+        "receipts": "Scan receipts in one tap",
+        "voice": "Speak in Bangla or English"
+      },
+      "title": "You're out of credits"
+    },
     "purchase": {
       "added_one": "{{credits}} credit added",
       "added_other": "{{credits}} credits added",

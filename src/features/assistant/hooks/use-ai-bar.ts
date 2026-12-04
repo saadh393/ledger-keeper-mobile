@@ -6,8 +6,10 @@ import { useAssistantStore } from '@/features/assistant/store/use-assistant-stor
 import { getDockLayout } from '@/features/assistant/utils/get-dock-layout';
 import { getDockMode } from '@/features/assistant/utils/get-dock-mode';
 import { getMessageLimit } from '@/features/assistant/utils/get-message-limit';
-import { getChatCredits, getReceiptLimit, getVoiceLimit, useRateCard } from '@/features/credits';
+import { getChatCredits, getReceiptLimit, getVoiceCredits, getVoiceLimit, useRateCard } from '@/features/credits';
+import { useCreditBalance } from '@/features/credits/api/use-credit-balance';
 import { useReceiptCapture } from '@/features/receipts/hooks/use-receipt-capture';
+import { minVoiceSeconds } from '@/features/voice/constants/voice-recording-options';
 import { useVoiceInput } from '@/features/voice/hooks/use-voice-input';
 
 export function useAiBar(onSend: (text: string) => void, onReceipt: (image: ReceiptImage) => void, onRecording: (recording: VoiceRecording) => boolean) {
@@ -21,6 +23,8 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   const [isTyping, setIsTyping] = React.useState(false);
   const [rowWidth, setRowWidth] = React.useState(0);
   const [inputHeight, setInputHeight] = React.useState(48);
+  const [isUpsellOpen, setIsUpsellOpen] = React.useState(false);
+  const balance = useCreditBalance().data?.balance;
   const trimmed = text.trim();
   const maxChars = rateCard.data?.limits.maxMessageChars;
   const chatCredits = rateCard.data ? getChatCredits(rateCard.data) : undefined;
@@ -31,6 +35,9 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   const isVoiceOff = isVoiceDisabled || Boolean(rateCard.data && getVoiceLimit(rateCard.data) === null);
   const receiptLimit = getReceiptLimit(rateCard.data);
   const isReceiptOff = Boolean(rateCard.data) && receiptLimit === null;
+  // Checked on the phone only to skip a recording that would be refused. The server still enforces credits.
+  const voiceCost = rateCard.data ? getVoiceCredits(rateCard.data, minVoiceSeconds) : null;
+  const isOutOfCredits = balance !== undefined && voiceCost !== null && balance < voiceCost;
   const mode = getDockMode({ voiceStatus: voice.status, isTyping, isSending });
 
   const closeKeyboard = () => {
@@ -44,8 +51,13 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
     closeKeyboard();
   };
 
+  const startVoice = (start: () => void) => () => (isOutOfCredits ? setIsUpsellOpen(true) : start());
+
   return {
     rateCard: rateCard.data,
+    voiceTap: startVoice(voice.tap),
+    voiceHold: startVoice(voice.hold),
+    upsell: isUpsellOpen && voiceCost !== null ? { balance: balance ?? 0, voiceCost, close: () => setIsUpsellOpen(false) } : null,
     text,
     trimmed,
     setText,

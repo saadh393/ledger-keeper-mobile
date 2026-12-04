@@ -49,7 +49,7 @@ export function useVoiceAutoStop({ finish, cancel }: AutoStopActions, { isRecord
     silenceRef.current = markSpeech(silenceRef.current);
   }, []);
 
-  const onLevel = useCallback((level: number, chunkBytes: number) => {
+  const onLevel = useCallback((level: number | null, chunkBytes: number) => {
     silenceRef.current = trackSilence(silenceRef.current, level, chunkBytes / pcmBytesPerMs);
     setSilenceProgress(getSilenceProgress(silenceRef.current));
     const action = getSilenceAction(silenceRef.current);

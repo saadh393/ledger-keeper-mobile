@@ -24,7 +24,7 @@ export function useVoiceRecorder() {
   const maxSeconds = getVoiceLimit(useRateCard().data);
   const [state, setState] = useState(initialVoiceRecorderState);
   const [level, setLevel] = useState(0);
-  const { liveText, liveStatus, open: openLive } = useLiveText();
+  const { liveText, liveStatus, open: openLive, isLiveTextOff } = useLiveText();
   const stateRef = useRef(state);
   const liveRef = useRef<LiveVoice | null>(null);
 
@@ -95,7 +95,7 @@ export function useVoiceRecorder() {
         live.send(bytes);
         if (!autoStop || stateRef.current.status !== 'recording')
           return;
-        onLevel(level, bytes.byteLength);
+        onLevel(isLiveTextOff() ? level : null, bytes.byteLength);
       } });
       send({ type: 'granted' });
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -106,7 +106,7 @@ export function useVoiceRecorder() {
       send({ type: 'fail', reason: 'recording-failed' });
       return 'recording-failed';
     }
-  }, [maxSeconds, onLevel, onWords, openLive, recorder, resetSilence, send]);
+  }, [isLiveTextOff, maxSeconds, onLevel, onWords, openLive, recorder, resetSilence, send]);
 
   const stop = useCallback(() => finish(false), [finish]);
 

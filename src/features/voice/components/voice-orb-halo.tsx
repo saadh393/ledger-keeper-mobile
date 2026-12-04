@@ -1,32 +1,22 @@
 import type { DockFrame } from '@/features/assistant/utils/get-dock-layout';
 import * as React from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeOut, useAnimatedProps, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
-import Svg, { Circle } from 'react-native-svg';
+import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import { motion } from '@/lib/theme/motion';
-
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Room around the orb for the rings to grow into. */
 const pad = 22;
-const arcGap = 5;
-const arcWidth = 2.5;
 const pingMs = 1800;
 
 export type VoiceOrbHaloProps = {
   frame: DockFrame;
   level: number;
-  /** 0 → 1 while the end-of-speech timer runs. */
-  silence: number;
   color: string;
 };
 
-export function VoiceOrbHalo({ frame, level, silence, color }: VoiceOrbHaloProps) {
+export function VoiceOrbHalo({ frame, level, color }: VoiceOrbHaloProps) {
   const reducedMotion = useReducedMotion();
   const ping = useSharedValue(0);
   const size = frame.width + pad * 2;
-  const radius = frame.width / 2 + arcGap;
-  const circumference = 2 * Math.PI * radius;
 
   React.useEffect(() => {
     if (!reducedMotion)
@@ -44,12 +34,6 @@ export function VoiceOrbHalo({ frame, level, silence, color }: VoiceOrbHaloProps
     transform: [{ scale: 1 + ping.get() * 0.5 }],
   }));
 
-  const arc = useDerivedValue(() => (reducedMotion ? silence : withTiming(silence, { duration: 120 })));
-  const arcProps = useAnimatedProps(() => ({
-    strokeDashoffset: circumference * (1 - arc.get()),
-    strokeOpacity: arc.get() > 0.01 ? 1 : 0,
-  }));
-
   const ring = { position: 'absolute', left: pad, top: pad, width: frame.width, height: frame.height, borderRadius: frame.width / 2, backgroundColor: color } as const;
 
   return (
@@ -63,22 +47,6 @@ export function VoiceOrbHalo({ frame, level, silence, color }: VoiceOrbHaloProps
     >
       {reducedMotion ? null : <Animated.View style={[ring, pingStyle]} />}
       <Animated.View style={[ring, voiceStyle]} />
-      <View style={StyleSheet.absoluteFill}>
-        <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-          <AnimatedCircle
-            testID="voice-silence-arc"
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            stroke={color}
-            strokeWidth={arcWidth}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${circumference} ${circumference}`}
-            animatedProps={arcProps}
-          />
-        </Svg>
-      </View>
     </Animated.View>
   );
 }

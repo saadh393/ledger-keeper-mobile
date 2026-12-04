@@ -2,6 +2,7 @@ import type { VoiceRecording } from '@/features/voice/utils/voice-recorder-reduc
 import { useRef, useState } from 'react';
 import { useVoiceRecorder } from '@/features/voice/hooks/use-voice-recorder';
 import { getHoldRelease } from '@/features/voice/utils/get-hold-release';
+import { countVoiceUse, shouldShowVoiceHint } from '@/features/voice/utils/voice-uses';
 
 type Review = {
   recording: VoiceRecording | null;
@@ -14,18 +15,23 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
   const holdStartedAt = useRef<number | null>(null);
   const [review, setReview] = useState<Review>({ recording: null, draft: null });
   const [focusDraft, setFocusDraft] = useState(false);
+  // Read once per recording start, so the hint does not vanish mid-recording.
+  const [showHint, setShowHint] = useState(shouldShowVoiceHint);
 
   // Start a fresh draft each time a new recording is saved.
   if (review.recording !== recorder.recording)
     setReview({ recording: recorder.recording, draft: recorder.recording?.live?.transcript ?? null });
 
   const submit = (recording: VoiceRecording | null) => {
-    if (recording && onRecording(recording))
+    if (recording && onRecording(recording)) {
+      countVoiceUse();
       recorder.release();
+    }
   };
 
   const tap = () => {
     setFocusDraft(false);
+    setShowHint(shouldShowVoiceHint());
     void recorder.start({ autoStop: true });
   };
 
@@ -74,6 +80,7 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
     draft: review.draft,
     setDraft,
     focusDraft,
+    showHint,
     isReviewing,
     isFinishing,
     tap,
