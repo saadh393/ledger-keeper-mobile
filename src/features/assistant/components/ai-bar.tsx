@@ -38,6 +38,9 @@ const glass = {
 
 const transparent = 'rgba(0,0,0,0)';
 
+/** The orb hangs 8 dp below the row, so this leaves a standard 16 dp under it. */
+const recordingGap = 24;
+
 export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -57,7 +60,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
 
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
-      <View testID="ai-bar" onLayout={event => setBarHeight(event.nativeEvent.layout.height)} className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + 8 }}>
+      <View testID="ai-bar" onLayout={event => setBarHeight(event.nativeEvent.layout.height)} className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + (isRecording ? recordingGap : 8) }}>
         {isRecording
           ? (
               <VoicePanel

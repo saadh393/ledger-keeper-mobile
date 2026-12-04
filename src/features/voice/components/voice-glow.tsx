@@ -40,7 +40,8 @@ function Beam({ id, color, left, width, cycles, phase, clock, energy, strength }
         <Defs>
           <RadialGradient id={`beam-${id}`} cx="50%" cy="100%" rx="50%" ry="100%" fx="50%" fy="100%">
             <Stop offset="0" stopColor={color} stopOpacity={strength} />
-            <Stop offset="0.55" stopColor={color} stopOpacity={strength * 0.35} />
+            <Stop offset="0.35" stopColor={color} stopOpacity={strength * 0.45} />
+            <Stop offset="0.7" stopColor={color} stopOpacity={strength * 0.12} />
             <Stop offset="1" stopColor={color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
@@ -84,10 +85,12 @@ export function VoiceGlow({ active, level }: VoiceGlowProps) {
       <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="voice-scrim" x1="0" y1="0" x2="0" y2="1">
+            {/* One smooth ramp over the whole voice area: clear at the top, fully opaque by the dock. */}
             <Stop offset="0" stopColor={paper} stopOpacity={0} />
-            <Stop offset="0.18" stopColor={paper} stopOpacity={0.8} />
-            {/* Fully opaque by the dock, so it meets the bar's own background with no seam. */}
-            <Stop offset="0.4" stopColor={paper} stopOpacity={1} />
+            <Stop offset="0.12" stopColor={paper} stopOpacity={0.45} />
+            <Stop offset="0.25" stopColor={paper} stopOpacity={0.78} />
+            <Stop offset="0.4" stopColor={paper} stopOpacity={0.95} />
+            <Stop offset="0.55" stopColor={paper} stopOpacity={1} />
             <Stop offset="1" stopColor={paper} stopOpacity={1} />
           </LinearGradient>
         </Defs>
@@ -101,6 +104,6 @@ export function VoiceGlow({ active, level }: VoiceGlowProps) {
 }
 
 const styles = StyleSheet.create({
-  beams: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
+  beams: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '90%' },
   beam: { position: 'absolute', bottom: 0, height: '100%' },
 });
