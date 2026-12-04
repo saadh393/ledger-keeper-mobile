@@ -9,6 +9,7 @@ const noticeKeys: Record<VoiceRecorderError, string> = {
   'permission-blocked': 'voice.permission',
   'voice-unavailable': 'voice.unavailable',
   'too-short': 'voice.tooShort',
+  'no-speech': 'voice.noSpeech',
   'recording-failed': 'voice.recordingFailed',
 };
 

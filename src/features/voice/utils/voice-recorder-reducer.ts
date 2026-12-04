@@ -1,6 +1,6 @@
 export type VoiceRecorderStatus = 'idle' | 'requesting-permission' | 'recording' | 'stopped' | 'error';
 
-export type VoiceRecorderError = 'permission-denied' | 'permission-blocked' | 'voice-unavailable' | 'too-short' | 'recording-failed';
+export type VoiceRecorderError = 'permission-denied' | 'permission-blocked' | 'voice-unavailable' | 'too-short' | 'no-speech' | 'recording-failed';
 
 export type LiveTranscript = {
   clientAudioId: string;
