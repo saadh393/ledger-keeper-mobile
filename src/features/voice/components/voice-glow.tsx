@@ -1,6 +1,6 @@
 import type { SharedValue } from 'react-native-reanimated';
 import * as React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useUniwind } from 'uniwind';
@@ -57,13 +57,15 @@ export type VoiceGlowProps = {
   /** Listening: colours move and follow the voice. Reviewing: they settle and dim. */
   active: boolean;
   level: number;
+  /** Height of the clear-to-solid band at the top, in dp. */
+  fadeHeight: number;
 };
 
 /**
- * Background of the voice area. Transparent at the top so it melts into the screen behind,
- * a soft scrim in the middle so text stays readable, and moving colour at the bottom.
+ * Background of the voice area: clear at the top so it melts into the screen behind,
+ * near-solid behind the text, and moving colour rising from the bottom edge.
  */
-export function VoiceGlow({ active, level }: VoiceGlowProps) {
+export function VoiceGlow({ active, level, fadeHeight }: VoiceGlowProps) {
   const themeColors = useThemeColors();
   const { theme } = useUniwind();
   const reducedMotion = useReducedMotion();
@@ -84,20 +86,24 @@ export function VoiceGlow({ active, level }: VoiceGlowProps) {
 
   return (
     <Animated.View testID="voice-glow" pointerEvents="none" entering={FadeIn.duration(420)} exiting={FadeOut.duration(260)} style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
-        <Defs>
-          <LinearGradient id="voice-scrim" x1="0" y1="0" x2="0" y2="1">
-            {/* One smooth ramp over the whole voice area: clear at the top, fully opaque by the dock. */}
-            <Stop offset="0" stopColor={paper} stopOpacity={0} />
-            <Stop offset="0.12" stopColor={paper} stopOpacity={0.45} />
-            <Stop offset="0.25" stopColor={paper} stopOpacity={0.78} />
-            <Stop offset="0.4" stopColor={paper} stopOpacity={0.95} />
-            <Stop offset="0.55" stopColor={paper} stopOpacity={1} />
-            <Stop offset="1" stopColor={paper} stopOpacity={1} />
-          </LinearGradient>
-        </Defs>
-        <Rect width={100} height={100} fill="url(#voice-scrim)" />
-      </Svg>
+      {/*
+        Fade band of a fixed height above the text, then solid. Fixed in dp, not in percent,
+        so the text always sits on a calm background however tall the panel grows.
+      */}
+      <View style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height={fadeHeight} viewBox="0 0 100 100" preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="voice-scrim" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={paper} stopOpacity={0} />
+              <Stop offset="0.35" stopColor={paper} stopOpacity={0.55} />
+              <Stop offset="0.7" stopColor={paper} stopOpacity={0.86} />
+              <Stop offset="1" stopColor={paper} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={100} height={100} fill="url(#voice-scrim)" />
+        </Svg>
+        <View style={{ flex: 1, backgroundColor: paper }} />
+      </View>
       <Animated.View style={styles.beams}>
         {beams.map(beam => <Beam key={beam.id} {...beam} clock={clock} energy={energy} strength={strength} />)}
       </Animated.View>
