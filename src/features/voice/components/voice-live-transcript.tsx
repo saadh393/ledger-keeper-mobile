@@ -3,16 +3,15 @@ import type { LiveText } from '@/features/voice/utils/read-soniox-tokens';
 import { PencilLine } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, useReducedMotion, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Text } from '@/components/ui';
+import { voiceTextScreenShare } from '@/features/voice/constants/voice-recording-options';
 import { motion } from '@/lib/theme/motion';
 import { springLayout } from '@/lib/theme/spring-layout';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
-/** Three lines of body-l. Older lines slide up under the fade. */
-const maxHeight = 72;
 const fadeHeight = 20;
 
 const wordLayout = springLayout(motion.indicator);
@@ -46,6 +45,8 @@ export function VoiceLiveTranscript({ text, status, showHint, onEdit }: VoiceLiv
   const themeColors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const [contentHeight, setContentHeight] = React.useState(0);
+  // Grows with the words up to a share of the screen, so it fits any phone and font size. Older lines then slide under the fade.
+  const maxHeight = Math.round(useWindowDimensions().height * voiceTextScreenShare);
   const words = splitWords(`${text.final}${text.interim}`);
   const finalCount = splitWords(text.final).length;
   const isEmpty = words.length === 0;

@@ -12,3 +12,6 @@ export const voiceRecordingConfig: RecordingConfig = {
 export const minVoiceSeconds = 1;
 
 export const voiceLevelIntervalMs = 100;
+
+/** Live and review text may take up to this share of the screen height. Beyond it, the oldest lines scroll away. */
+export const voiceTextScreenShare = 0.28;

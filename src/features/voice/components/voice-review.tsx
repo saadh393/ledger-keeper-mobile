@@ -1,12 +1,11 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TextInput } from 'react-native';
+import { TextInput, useWindowDimensions } from 'react-native';
 import Animated, { FadeOut, useReducedMotion, withSpring, withTiming } from 'react-native-reanimated';
 import { Text } from '@/components/ui';
+import { voiceTextScreenShare } from '@/features/voice/constants/voice-recording-options';
 import { motion } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
-
-const maxInputHeight = 136;
 
 function cardEntering() {
   'worklet';
@@ -30,6 +29,8 @@ export function VoiceReview({ draft, onChangeDraft, autoFocus }: VoiceReviewProp
   const { t } = useTranslation();
   const themeColors = useThemeColors();
   const reducedMotion = useReducedMotion();
+  // Same cap as the live text, so the panel keeps its height when it turns editable. Longer text scrolls inside.
+  const maxInputHeight = Math.round(useWindowDimensions().height * voiceTextScreenShare);
 
   return (
     <Animated.View testID="voice-review" entering={reducedMotion ? undefined : cardEntering} exiting={FadeOut.duration(140)} className="pb-3">
