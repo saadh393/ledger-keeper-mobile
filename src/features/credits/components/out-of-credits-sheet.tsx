@@ -41,10 +41,16 @@ function rise(beat: number, distance = riseDistance) {
   };
 }
 
+/** Why the paywall opened: a new note cannot start, Add more on a note that used the credits up, or the server refused. */
+export type CreditGateCause = 'start' | 'note-at-cap' | 'server';
+
 export type OutOfCreditsPaywallProps = {
   balance: number;
   /** Credits for a 10-second voice note, so the gap is concrete. */
   voiceCost: number;
+  /** Seconds of voice the balance still pays for after what the current note uses. 0 when the note used it all. */
+  affordableSeconds?: number;
+  cause?: CreditGateCause;
   onDismiss: () => void;
 };
 

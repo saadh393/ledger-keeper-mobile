@@ -1,3 +1,4 @@
+import type { CreditGateCause } from '@/features/credits/components/out-of-credits-sheet';
 import type { VoiceRecorderError, VoiceRecorderEvent, VoiceRecorderState, VoiceStopReason } from '@/features/voice/utils/voice-recorder-reducer';
 import * as Haptics from 'expo-haptics';
 import { useCallback } from 'react';
@@ -19,7 +20,7 @@ export type VoiceRecorderOptions = {
   /** Whole-note seconds the balance pays for. Null when not known yet: the server decides. */
   affordableSeconds: number | null;
   /** The balance cannot pay for a start, by the phone's check or the server's. */
-  onNoCredits: () => void;
+  onNoCredits: (cause: CreditGateCause) => void;
 };
 
 const notRecording = { capSeconds: null, capReason: null, secondsLeft: null, isTextFull: false };
@@ -85,7 +86,7 @@ export function useVoiceRecorder({ affordableSeconds, onNoCredits }: VoiceRecord
       return;
     void dropPart({ type: 'fail', reason });
     if (reason === 'no-credits')
-      onNoCredits();
+      onNoCredits('server');
   }, [dropPart, onNoCredits, stateRef]);
   const cancel = useCallback(() => abort('no-speech'), [abort]);
 
@@ -99,7 +100,7 @@ export function useVoiceRecorder({ affordableSeconds, onNoCredits }: VoiceRecord
     if (block) {
       send({ type: 'notice', reason: block });
       if (block === 'no-credits')
-        onNoCredits();
+        onNoCredits(joins ? 'note-at-cap' : 'start');
       return block;
     }
     send({ type: 'start', voiceAvailable: maxSeconds !== null, append: joins });

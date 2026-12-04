@@ -6,12 +6,12 @@ const fresh = { maxSeconds: 120, usedSeconds: 0, parts: 0 };
 
 describe('getVoiceBudget', () => {
   it('caps at the time limit when the balance is unknown or large', () => {
-    expect(getVoiceBudget({ ...fresh, affordableSeconds: null })).toEqual({ capSeconds: 120, capReason: 'time-limit', block: null });
-    expect(getVoiceBudget({ ...fresh, affordableSeconds: 600 })).toEqual({ capSeconds: 120, capReason: 'time-limit', block: null });
+    expect(getVoiceBudget({ ...fresh, affordableSeconds: null })).toEqual({ capSeconds: 120, capReason: 'time-limit', block: null, creditSeconds: Infinity });
+    expect(getVoiceBudget({ ...fresh, affordableSeconds: 600 })).toEqual({ capSeconds: 120, capReason: 'time-limit', block: null, creditSeconds: 599 });
   });
 
   it('caps at what the credits pay for, one second spare for the server clock', () => {
-    expect(getVoiceBudget({ ...fresh, affordableSeconds: 30 })).toEqual({ capSeconds: 29, capReason: 'credit-limit', block: null });
+    expect(getVoiceBudget({ ...fresh, affordableSeconds: 30 })).toEqual({ capSeconds: 29, capReason: 'credit-limit', block: null, creditSeconds: 29 });
   });
 
   it('opens the paywall under 10 s of credit', () => {
@@ -20,9 +20,15 @@ describe('getVoiceBudget', () => {
     expect(getVoiceBudget({ ...fresh, affordableSeconds: 0 })).toMatchObject({ capSeconds: 0, block: 'no-credits' });
   });
 
+  it('tells how many seconds the balance still pays for after the note, never below 0', () => {
+    expect(getVoiceBudget({ ...fresh, affordableSeconds: 15 }).creditSeconds).toBe(14);
+    // A 14 s note that stopped at the credit cap: Add more needs 1 s spare for each of 2 parts.
+    expect(getVoiceBudget({ maxSeconds: 120, affordableSeconds: 15, usedSeconds: 14, parts: 1 }).creditSeconds).toBe(0);
+  });
+
   it('counts the whole note for add more', () => {
-    expect(getVoiceBudget({ maxSeconds: 120, affordableSeconds: 60, usedSeconds: 20, parts: 1 })).toEqual({ capSeconds: 38, capReason: 'credit-limit', block: null });
-    expect(getVoiceBudget({ maxSeconds: 120, affordableSeconds: 600, usedSeconds: 100, parts: 2 })).toEqual({ capSeconds: 20, capReason: 'time-limit', block: null });
+    expect(getVoiceBudget({ maxSeconds: 120, affordableSeconds: 60, usedSeconds: 20, parts: 1 })).toEqual({ capSeconds: 38, capReason: 'credit-limit', block: null, creditSeconds: 38 });
+    expect(getVoiceBudget({ maxSeconds: 120, affordableSeconds: 600, usedSeconds: 100, parts: 2 })).toEqual({ capSeconds: 20, capReason: 'time-limit', block: null, creditSeconds: 497 });
   });
 
   it('near the end of the note, asks credit only for the time left', () => {

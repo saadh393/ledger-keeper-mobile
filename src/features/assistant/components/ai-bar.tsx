@@ -52,7 +52,6 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
   const { mode, layout, voice, receipt } = bar;
   const glassTone = glass[theme === 'dark' ? 'dark' : 'light'];
   const isRecording = mode === 'recording';
-  const isListening = voice.status === 'recording';
   const voicePhase = voice.isReviewing ? 'review' : voice.isFinishing ? 'finishing' : voice.liveStatus;
   const showSend = mode === 'typing' && Boolean(bar.trimmed);
   const surface = themeColors['surface-container'];
@@ -78,7 +77,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
           {bar.rowWidth
             ? (
                 <>
-                  {isListening ? <VoiceOrbHalo frame={layout.center} level={voice.level} color={themeColors.accent} /> : null}
+                  {voice.status === 'recording' ? <VoiceOrbHalo frame={layout.center} level={voice.level} color={themeColors.accent} /> : null}
                   <AiDockSlot frame={layout.left} color={isRecording ? glassTone.fill : surface} borderColor={isRecording ? glassTone.edge : transparent}>
                     <AiDockSwap key={isRecording || mode === 'typing' ? mode : 'camera'}>
                       {isRecording
@@ -99,16 +98,17 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
                   </AiDockSlot>
                   <AiDockSlot
                     frame={layout.center}
+                    gesture={bar.holdToTalk}
                     color={mode === 'idle' ? themeColors.accent : isRecording ? glassTone.fill : surface}
                     borderColor={mode === 'typing' ? themeColors['border-strong'] : isRecording ? glassTone.edge : transparent}
                   >
                     <AiDockSwap key={voice.isReviewing ? (voice.canAddMore ? 'add-more' : 'record-again') : mode}>
                       {mode === 'idle'
-                        ? <AiSpeakContent label={t(bar.isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')} disabled={bar.isMicOff} onPress={bar.voiceTap} onLongPress={bar.voiceHold} onPressOut={voice.release} />
+                        ? <AiSpeakContent label={t(bar.isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')} disabled={bar.isMicOff} onPress={bar.voiceTap} />
                         : mode === 'typing'
                           ? <AiDockInput value={bar.text} editable={!bar.isChatOff} onChangeText={bar.setText} onHeightChange={bar.setInputHeight} onBlur={() => !bar.trimmed && bar.setIsTyping(false)} />
                           : voice.isReviewing
-                            ? <AiDockIcon testID="voice-record-again" icon={Mic} plusMark={voice.canAddMore} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} onLongPress={bar.voiceHold} onPressOut={voice.release} />
+                            ? <AiDockIcon testID="voice-record-again" icon={Mic} plusMark={voice.canAddMore} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} />
                             : isRecording
                               ? (
                                   <>
@@ -144,7 +144,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
           isOverLimit={bar.limit.isOverLimit}
         />
       </View>
-      {bar.upsell ? <OutOfCreditsSheet balance={bar.upsell.balance} voiceCost={bar.upsell.voiceCost} onDismiss={bar.upsell.close} /> : null}
+      {bar.upsell ? <OutOfCreditsSheet balance={bar.upsell.balance} voiceCost={bar.upsell.voiceCost} affordableSeconds={bar.upsell.affordableSeconds} cause={bar.upsell.cause} onDismiss={bar.upsell.close} /> : null}
       {receipt.step === 'choosing' ? <ReceiptSourceSheet onSelect={receipt.choose} onDismiss={receipt.dismiss} /> : null}
       {receipt.source && bar.receiptLimit !== null
         ? <ReceiptEditor source={receipt.source} maxBytes={bar.receiptLimit} onReady={receipt.finish} onCancel={receipt.cancel} />

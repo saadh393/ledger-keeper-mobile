@@ -26,6 +26,8 @@ export type VoiceBudget = {
   capReason: Extract<VoiceStopReason, 'time-limit' | 'credit-limit'>;
   /** Why the next part must not start, or null. */
   block: 'no-credits' | 'note-full' | null;
+  /** Seconds of voice the balance still pays for after what the note already uses. 0 when it is used up; Infinity when the balance is not known. */
+  creditSeconds: number;
 };
 
 export function getVoiceBudget({ maxSeconds, affordableSeconds, usedSeconds, parts }: VoiceBudgetInput): VoiceBudget {
@@ -38,6 +40,7 @@ export function getVoiceBudget({ maxSeconds, affordableSeconds, usedSeconds, par
     capReason: isCreditCap ? 'credit-limit' : 'time-limit',
     // Near the note's end, the credit rule asks only for the time that is left.
     block: isFull ? 'note-full' : creditLeft < Math.min(minStartSeconds, timeLeft) ? 'no-credits' : null,
+    creditSeconds: Math.max(0, creditLeft),
   };
 }
 

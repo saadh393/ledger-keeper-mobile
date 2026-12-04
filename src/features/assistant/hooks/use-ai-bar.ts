@@ -1,9 +1,11 @@
 import type { SendFailure } from '@/features/assistant/utils/send-retry';
+import type { CreditGateCause } from '@/features/credits/components/out-of-credits-sheet';
 import type { ReceiptImage } from '@/features/receipts/types';
 import type { VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
 import { useIsFocused } from '@react-navigation/native';
 import * as React from 'react';
 import { Keyboard } from 'react-native';
+import { Gesture } from 'react-native-gesture-handler';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { getDockLayout } from '@/features/assistant/utils/get-dock-layout';
 import { getDockMode } from '@/features/assistant/utils/get-dock-mode';
@@ -12,8 +14,13 @@ import { getAffordableVoiceSeconds, getChatCredits, getReceiptLimit, getVoiceCre
 import { useCreditBalance } from '@/features/credits/api/use-credit-balance';
 import { useReceiptCapture } from '@/features/receipts/hooks/use-receipt-capture';
 import { useVoiceInput } from '@/features/voice/hooks/use-voice-input';
-import { minStartSeconds } from '@/features/voice/utils/get-voice-budget';
+import { getNoteBudget, minStartSeconds } from '@/features/voice/utils/get-voice-budget';
 
+/** A hold keeps going while the finger drifts; only lifting it ends the hold. */
+const holdSlop = 10000;
+
+// The dock is one surface: text, voice, receipts and the paywall share its state. Splitting it reads worse.
+// eslint-disable-next-line max-lines-per-function
 export function useAiBar(onSend: (text: string) => void, onReceipt: (image: ReceiptImage) => void, onRecording: (recording: VoiceRecording) => boolean) {
   const rateCard = useRateCard();
   const text = useAssistantStore(state => state.draft);
@@ -24,11 +31,18 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   const creditFailure = useAssistantStore(state => state.pending?.voice && state.pending.failure?.reason === 'credits' ? state.pending.failure : null);
   const isFocused = useIsFocused();
   const [closedFailure, setClosedFailure] = React.useState<SendFailure | null>(null);
-  const [isUpsellOpen, setIsUpsellOpen] = React.useState(false);
-  const balance = useCreditBalance().data?.balance;
+  const [upsellCause, setUpsellCause] = React.useState<CreditGateCause | null>(null);
+  const creditBalance = useCreditBalance();
+  const balance = creditBalance.data?.balance;
   // Unknown balance: let the server decide.
   const affordableSeconds = rateCard.data && balance !== undefined ? getAffordableVoiceSeconds(rateCard.data, balance) : null;
-  const voice = useVoiceInput(onRecording, { affordableSeconds, onNoCredits: () => setIsUpsellOpen(true) });
+  // The cached balance is not refreshed while the app runs (screens stay mounted), so credits added
+  // elsewhere would keep the gate shut until a restart. Each refusal reloads it; the next tap uses the fresh value.
+  const askForCredits = (cause: CreditGateCause) => {
+    setUpsellCause(cause);
+    void creditBalance.refetch();
+  };
+  const voice = useVoiceInput(onRecording, { affordableSeconds, onNoCredits: askForCredits });
   const receipt = useReceiptCapture(onReceipt);
   const [isTyping, setIsTyping] = React.useState(false);
   const [rowWidth, setRowWidth] = React.useState(0);
@@ -46,6 +60,22 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   // Cost of the shortest note voice lets you start. The paywall shows it; the server still enforces credits.
   const voiceCost = rateCard.data ? getVoiceCredits(rateCard.data, minStartSeconds) : null;
   const mode = getDockMode({ voiceStatus: voice.status, isTyping, isSending });
+  const isMicOff = isChatOff || isVoiceOff || isSending;
+
+  // Hold-to-talk lives on the centre slot, not on the button in it: the button is swapped out the moment
+  // recording starts, and a removed button never hears the finger lift (the note then ran on to its cap).
+  const holdHandlers = React.useRef({ hold: voice.hold, release: voice.release });
+  React.useEffect(() => {
+    holdHandlers.current = { hold: voice.hold, release: voice.release };
+  });
+  const canHold = mode === 'recording' || (mode === 'idle' && !isMicOff);
+  const holdToTalk = React.useMemo(() => Gesture.LongPress()
+    .enabled(canHold)
+    .maxDistance(holdSlop)
+    .shouldCancelWhenOutside(false)
+    .runOnJS(true)
+    .onStart(() => holdHandlers.current.hold())
+    .onFinalize(() => void holdHandlers.current.release()), [canHold]);
 
   const closeKeyboard = () => {
     setIsTyping(false);
@@ -61,16 +91,28 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   // Home and Assistant both mount a bar; only the one on screen shows the paywall, once per refusal.
   const isCreditRefused = creditFailure !== null && isFocused && creditFailure !== closedFailure;
   const closeUpsell = () => {
-    setIsUpsellOpen(false);
+    setUpsellCause(null);
     setClosedFailure(creditFailure);
   };
+  // What the balance still pays for after the note in Review (a fresh note when it cannot join). Unknown balance: 0, the server refused.
+  const creditSeconds = getNoteBudget(voice, voice.maxSeconds, affordableSeconds)?.creditSeconds ?? 0;
 
   return {
     rateCard: rateCard.data,
     voiceTap: voice.tap,
-    voiceHold: voice.hold,
-    openUpsell: () => setIsUpsellOpen(true),
-    upsell: (isUpsellOpen || isCreditRefused) && voiceCost !== null ? { balance: balance ?? 0, voiceCost, close: closeUpsell } : null,
+    holdToTalk,
+    /** The "Get credits" link on the credit-limit line in Review. */
+    openUpsell: () => askForCredits('note-at-cap'),
+    upsell: (upsellCause || isCreditRefused) && voiceCost !== null
+      ? {
+          balance: balance ?? 0,
+          voiceCost,
+          affordableSeconds: Number.isFinite(creditSeconds) ? creditSeconds : 0,
+          minSeconds: minStartSeconds,
+          cause: upsellCause ?? 'server' as const,
+          close: closeUpsell,
+        }
+      : null,
     text,
     trimmed,
     setText,
@@ -91,7 +133,7 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
     canSendVoice: voice.status === 'recording' || (voice.isReviewing && (voiceDraft === null || (Boolean(voiceDraft) && !limit.isOverLimit))),
     noticeCount: (voiceDraft ?? trimmed).length,
     isVoiceOff,
-    isMicOff: isChatOff || isVoiceOff || isSending,
+    isMicOff,
     voiceNotice: isVoiceOff ? 'voice-unavailable' as const : voice.reason,
     receiptLimit,
     isReceiptOff,

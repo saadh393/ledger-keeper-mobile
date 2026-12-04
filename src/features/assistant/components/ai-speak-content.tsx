@@ -11,8 +11,8 @@ export type AiSpeakContentProps = {
   label: string;
   disabled: boolean;
   onPress: () => void;
-  onLongPress: () => void;
-  onPressOut: () => void;
+  onLongPress?: () => void;
+  onPressOut?: () => void;
 };
 
 const examples = ['spent', 'salary', 'lent', 'food'] as const;

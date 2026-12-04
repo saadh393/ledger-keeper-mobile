@@ -7,6 +7,8 @@ import { getHoldRelease } from '@/features/voice/utils/get-hold-release';
 import { canJoin, toSendable } from '@/features/voice/utils/voice-recorder-reducer';
 import { countVoiceUse, shouldShowVoiceHint } from '@/features/voice/utils/voice-uses';
 
+// Tap, hold, review, undo and send share the same refs and recorder. Splitting it reads worse.
+// eslint-disable-next-line max-lines-per-function
 export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolean, options: VoiceRecorderOptions) {
   const recorder = useVoiceRecorder(options);
   const holdStartedAt = useRef<number | null>(null);
@@ -19,6 +21,8 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
   const isReviewing = recorder.status === 'stopped' && Boolean(recorder.recording) && !recorder.isAppending;
   const isFinishing = recorder.status === 'stopped' && (!recorder.recording || recorder.isAppending);
   const canAddMore = isReviewing && canJoin(recorder);
+  // A part is starting, running or finishing: nothing to start.
+  const isBusy = recorder.status === 'recording' || recorder.status === 'requesting-permission' || isFinishing;
 
   const submit = (recording: VoiceRecording | null) => {
     if (recording && onRecording(recording)) {
@@ -37,9 +41,16 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
     await recorder.start({ autoStop, append: true });
   };
 
-  const tap = () => void begin(true);
+  const tap = () => {
+    if (isBusy)
+      return;
+    holdStartedAt.current = null; // A tap is a new gesture; an unfinished hold must not stop what it starts.
+    void begin(true);
+  };
 
   const hold = () => {
+    if (isBusy)
+      return;
     holdStartedAt.current = Date.now();
     holdAppends.current = canAddMore;
     void begin(false);
@@ -91,7 +102,7 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
       return;
     // The balance fell since recording (spent elsewhere). Keep the note and ask for credits.
     if (state.recording && options.affordableSeconds !== null && state.usedSeconds > options.affordableSeconds) {
-      options.onNoCredits();
+      options.onNoCredits('note-at-cap');
       return;
     }
     submit(toSendable(state));
