@@ -25,7 +25,9 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   const maxChars = rateCard.data?.limits.maxMessageChars;
   const chatCredits = rateCard.data ? getChatCredits(rateCard.data) : undefined;
   const isChatOff = chatCredits === null;
-  const limit = getMessageLimit(trimmed.length, maxChars);
+  const voiceDraft = voice.isReviewing ? voice.draft?.trim() ?? null : null;
+  // While reviewing a voice draft, the counter and limit follow the draft instead of the typed text.
+  const limit = getMessageLimit((voiceDraft ?? trimmed).length, maxChars);
   const isVoiceOff = isVoiceDisabled || Boolean(rateCard.data && getVoiceLimit(rateCard.data) === null);
   const receiptLimit = getReceiptLimit(rateCard.data);
   const isReceiptOff = Boolean(rateCard.data) && receiptLimit === null;
@@ -61,6 +63,8 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
     maxChars,
     limit,
     canSend: Boolean(trimmed) && !limit.isOverLimit && !isChatOff && !isSending,
+    canSendVoice: voice.status === 'recording' || (voice.isReviewing && (voiceDraft === null || (Boolean(voiceDraft) && !limit.isOverLimit))),
+    noticeCount: (voiceDraft ?? trimmed).length,
     isVoiceOff,
     isMicOff: isChatOff || isVoiceOff || isSending,
     voiceNotice: isVoiceOff ? 'voice-unavailable' as const : voice.status === 'error' ? voice.reason : null,

@@ -1,4 +1,4 @@
-import type { LiveStatus } from '@/features/voice/utils/create-live-voice';
+import type { VoicePhase } from '@/features/voice/components/voice-live-status';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
@@ -13,15 +13,17 @@ export type VoiceRecordingBarProps = {
   maxSeconds: number | null;
   hitLimit: boolean;
   credits: number | null;
-  liveStatus: LiveStatus;
+  phase: VoicePhase;
 };
 
-export function VoiceRecordingBar({ elapsedSeconds, maxSeconds, hitLimit, credits, liveStatus }: VoiceRecordingBarProps) {
+export function VoiceRecordingBar({ elapsedSeconds, maxSeconds, hitLimit, credits, phase }: VoiceRecordingBarProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
-  const timer = maxSeconds === null
-    ? formatVoiceDuration(elapsedSeconds, locale)
-    : t('voice.timer', { elapsed: formatVoiceDuration(elapsedSeconds, locale), max: formatVoiceDuration(maxSeconds, locale) });
+  const elapsed = formatVoiceDuration(elapsedSeconds, locale);
+  // While listening, show the limit. Once stopped, only the length matters.
+  const timer = maxSeconds === null || phase === 'review' || phase === 'finishing'
+    ? elapsed
+    : t('voice.timer', { elapsed, max: formatVoiceDuration(maxSeconds, locale) });
 
   return (
     <Animated.View
@@ -29,10 +31,9 @@ export function VoiceRecordingBar({ elapsedSeconds, maxSeconds, hitLimit, credit
       entering={FadeInDown.duration(260)}
       exiting={FadeOutDown.duration(160)}
       accessibilityLiveRegion="polite"
-      className="flex-row items-center justify-center gap-1.5 pb-4"
+      className="flex-row items-center justify-center gap-2 pb-4"
     >
-      <VoiceLiveStatus status={liveStatus} />
-      <Text className="text-label text-ink-500">·</Text>
+      <VoiceLiveStatus phase={phase} />
       <Text testID="voice-timer" className="text-label font-semibold text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>
         {hitLimit ? t('voice.limitReached') : timer}
       </Text>
