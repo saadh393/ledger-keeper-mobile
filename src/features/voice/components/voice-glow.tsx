@@ -30,22 +30,24 @@ function Beam({ id, color, left, width, cycles, phase, clock, energy, strength }
     const breath = Math.cos(2 * Math.PI * (clock.get() * cycles + phase));
     return {
       opacity: (0.75 + breath * 0.25) * energy.get(),
-      transform: [{ translateX: `${wave * driftPct}%` as `${number}%` }, { scaleY: 0.85 + breath * 0.12 + energy.get() * 0.2 }],
+      // Breathe by sliding up and down, not by scaling: Android scales around the centre, which would lift the bottom edge.
+      transform: [{ translateX: `${wave * driftPct}%` as `${number}%` }, { translateY: `${(1 - breath) * 3 - energy.get() * 7}%` as `${number}%` }],
     };
   });
 
   return (
-    <Animated.View style={[styles.beam, { left: `${left}%`, width: `${width}%`, transformOrigin: 'bottom' }, style]}>
-      <Svg width="100%" height="100%">
+    <Animated.View style={[styles.beam, { left: `${left}%`, width: `${width}%` }, style]}>
+      {/* A fixed 100×100 box stretched to the view: percentage rects go stale when the view resizes. */}
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>
-          <RadialGradient id={`beam-${id}`} cx="50%" cy="100%" rx="50%" ry="100%" fx="50%" fy="100%">
+          <RadialGradient id={`beam-${id}`} cx="50%" cy="77%" rx="50%" ry="77%" fx="50%" fy="77%">
             <Stop offset="0" stopColor={color} stopOpacity={strength} />
             <Stop offset="0.35" stopColor={color} stopOpacity={strength * 0.45} />
             <Stop offset="0.7" stopColor={color} stopOpacity={strength * 0.12} />
             <Stop offset="1" stopColor={color} stopOpacity={0} />
           </RadialGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill={`url(#beam-${id})`} />
+        <Rect width={100} height={100} fill={`url(#beam-${id})`} />
       </Svg>
     </Animated.View>
   );
@@ -82,7 +84,7 @@ export function VoiceGlow({ active, level }: VoiceGlowProps) {
 
   return (
     <Animated.View testID="voice-glow" pointerEvents="none" entering={FadeIn.duration(420)} exiting={FadeOut.duration(260)} style={StyleSheet.absoluteFill}>
-      <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="voice-scrim" x1="0" y1="0" x2="0" y2="1">
             {/* One smooth ramp over the whole voice area: clear at the top, fully opaque by the dock. */}
@@ -94,7 +96,7 @@ export function VoiceGlow({ active, level }: VoiceGlowProps) {
             <Stop offset="1" stopColor={paper} stopOpacity={1} />
           </LinearGradient>
         </Defs>
-        <Rect width="100%" height="100%" fill="url(#voice-scrim)" />
+        <Rect width={100} height={100} fill="url(#voice-scrim)" />
       </Svg>
       <Animated.View style={styles.beams}>
         {beams.map(beam => <Beam key={beam.id} {...beam} clock={clock} energy={energy} strength={strength} />)}
@@ -104,6 +106,7 @@ export function VoiceGlow({ active, level }: VoiceGlowProps) {
 }
 
 const styles = StyleSheet.create({
-  beams: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '90%' },
-  beam: { position: 'absolute', bottom: 0, height: '100%' },
+  beams: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '90%', overflow: 'hidden' },
+  // Each beam reaches 30% below the edge and is clipped there, so colour always starts at the very bottom.
+  beam: { position: 'absolute', bottom: '-30%', height: '130%' },
 });
