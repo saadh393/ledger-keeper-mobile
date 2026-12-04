@@ -69,6 +69,8 @@ function pillExiting() {
   };
 }
 
+const noticeMs = 5000;
+
 export type AiDockNoticeProps = Notices & {
   /** Distance from the bottom of the AI bar. Set it to float the pill above the bar; leave it out to place the pill in the flow (inside the voice panel). */
   bottom?: number;
@@ -80,7 +82,21 @@ export type AiDockNoticeProps = Notices & {
  */
 export function AiDockNotice({ bottom, ...notices }: AiDockNoticeProps) {
   const reducedMotion = useReducedMotion();
-  if (isSteady(notices))
+  const key = notices.voiceNotice ?? notices.receiptNotice;
+  const [hiddenKey, setHiddenKey] = React.useState<string | null>(null);
+  // A cleared notice resets the timer, so the same notice after a new try shows again.
+  if (!key && hiddenKey)
+    setHiddenKey(null);
+
+  // It floats over the ledger, so it leaves on its own.
+  React.useEffect(() => {
+    if (!key)
+      return;
+    const timer = setTimeout(() => setHiddenKey(key), noticeMs);
+    return () => clearTimeout(timer);
+  }, [key]);
+
+  if (isSteady(notices) || hiddenKey === key)
     return null;
   const notice = noticeFor(notices);
   if (!notice)
