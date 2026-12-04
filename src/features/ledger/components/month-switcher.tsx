@@ -24,12 +24,12 @@ export function MonthSwitcher() {
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${t('ledger.monthPicker.title')}`}
         onPress={() => setIsOpen(true)}
-        className="h-11 min-w-0 flex-1 flex-row items-center gap-1.5 self-center rounded-xl px-2 active:bg-paper-200"
+        className="-ml-2 h-11 min-w-0 flex-1 flex-row items-center gap-1.5 self-center rounded-xl px-2 active:bg-paper-200"
       >
         <Text
           testID="month-switcher-label"
           numberOfLines={1}
-          className={twMerge('shrink text-title font-semibold text-ink-900 tabular-nums', !isCurrentMonth && 'text-link')}
+          className={twMerge('shrink text-title text-ink-900 tabular-nums', !isCurrentMonth && 'text-link')}
         >
           {label}
         </Text>

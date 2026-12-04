@@ -44,7 +44,7 @@ export function LoanSummary({ debt, locale }: LoanSummaryProps) {
         {settled
           ? null
           : (
-              <Text testID="loan-summary-outstanding" className={`text-row-title font-semibold ${lent ? 'text-forest-500' : 'text-ink-900'}`} style={{ fontVariant: ['tabular-nums'] }}>
+              <Text testID="loan-summary-outstanding" className={`text-amount ${lent ? 'text-forest-500' : 'text-ink-900'}`} style={{ fontVariant: ['tabular-nums'] }}>
                 {formatCurrency(debt.outstanding, locale, debt.currency)}
               </Text>
             )}

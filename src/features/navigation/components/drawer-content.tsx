@@ -52,7 +52,7 @@ export function AppDrawerContent(props: AppDrawerContentProps) {
         <Logo size={32} testID="drawer-logo" />
         <Text
           numberOfLines={1}
-          className="text-title font-medium text-ink-900"
+          className="text-title text-ink-900"
           testID="drawer-app-title"
         >
           {t('home.title')}
@@ -68,7 +68,7 @@ export function AppDrawerContent(props: AppDrawerContentProps) {
       </View>
 
       {/* 3. Nav rows */}
-      <View testID="drawer-nav-items" className="flex-1 gap-1 px-3 py-2">
+      <View testID="drawer-nav-items" className="flex-1 gap-1 px-4 py-2">
         {NAV_ITEMS.map((item) => {
           const isSelected = currentRouteName === item.name;
           return (

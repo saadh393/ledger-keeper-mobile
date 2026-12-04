@@ -1,11 +1,11 @@
-import type { ListRenderItem } from '@shopify/flash-list';
+import type { ListRenderItem } from 'react-native';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import type { LedgerListItem } from '@/features/ledger/utils/group-rows-by-day';
 import type { Month, MonthRange } from '@/features/ledger/utils/month';
-import { FlashList } from '@shopify/flash-list';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { EmptyState, showErrorMessage } from '@/components/ui';
 import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { useBookTable } from '@/features/ledger/api/use-book-table';
@@ -35,6 +35,14 @@ export type TransactionListProps = MonthRange & {
 const placeholderKeys = Array.from({ length: 6 }, (_, index) => `placeholder-${index}`);
 
 const searchDelayMs = 250;
+
+// The last row and the footer must clear the 48 dp bottom fade (LedgerListFade) with a 16 dp gap.
+const listBottomPadding = 48 + 16;
+
+// The list is an Animated.FlatList, not FlashList: an opening row springs its
+// height on the UI thread, and rows in normal layout follow it every frame.
+// FlashList places rows from JS and would jump. Day headers stay flat items,
+// so the grouping is unchanged. Checked on a Galaxy S8 with 240 rows.
 
 function toFlatItems(rows: TransactionRow[]): LedgerListItem[] {
   return rows.map(row => ({ type: 'row', key: row.id, row }));
@@ -115,15 +123,18 @@ export function TransactionList({ month, firstDay, lastDay }: TransactionListPro
 
   return (
     <>
-      <FlashList
+      <Animated.FlatList
         testID="ledger-list"
         data={items}
         renderItem={renderItem}
         keyExtractor={item => item.key}
-        getItemType={item => item.type}
+        extraData={expandedId}
+        initialNumToRender={12}
+        maxToRenderPerBatch={12}
+        windowSize={11}
         refreshing={refreshing}
         onRefresh={refresh}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: listBottomPadding }}
         ListEmptyComponent={table.data.rows.length
           ? (
               <EmptyState

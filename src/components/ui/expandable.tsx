@@ -1,10 +1,12 @@
+import type { PressableProps } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { ChevronDown } from 'lucide-react-native';
 import * as React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
-import { springs } from '@/lib/theme/motion';
+import { motion, riseDistance } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
+import { twMerge } from '@/lib/tw-merge';
 
 /**
  * One spring (0 = closed, 1 = open) drives everything in an expanding row:
@@ -30,7 +32,7 @@ export function useExpandProgress(expanded: boolean) {
       progress.set(Number(expanded));
       return;
     }
-    progress.set(withSpring(Number(expanded), expanded ? springs.morph : springs.settle, (finished) => {
+    progress.set(withSpring(Number(expanded), expanded ? motion.morph : motion.settle, (finished) => {
       if (finished && !expanded)
         runOnJS(setClosing)(false);
     }));
@@ -55,9 +57,9 @@ export function ExpandBody({ progress, children }: { progress: SharedValue<numbe
   );
 }
 
+// On the morph spring, 0.1 of progress is about 50 ms between sections.
 const STAGGER = 0.1;
 const SPAN = 0.5;
-const RISE = 8;
 
 /**
  * A section that rises out of the header as the row opens. Each index starts a
@@ -70,7 +72,7 @@ export function ExpandItem({ index, children }: { index: number; children: React
       return {};
     const start = 0.12 + index * STAGGER;
     const t = interpolate(progress.get(), [start, start + SPAN], [0, 1], Extrapolation.CLAMP);
-    return { opacity: t, transform: [{ translateY: (1 - t) * -RISE }] };
+    return { opacity: t, transform: [{ translateY: (1 - t) * -riseDistance }] };
   });
   return <Animated.View style={style}>{children}</Animated.View>;
 }
@@ -86,7 +88,7 @@ export function ExpandChevron({ progress }: { progress: SharedValue<number> }) {
   );
 }
 
-export type ExpandableCardProps = {
+export type ExpandableCardProps = Pick<PressableProps, 'onLongPress' | 'delayLongPress' | 'accessibilityActions' | 'onAccessibilityAction'> & {
   expanded: boolean;
   onPress: () => void;
   testID: string;
@@ -96,13 +98,19 @@ export type ExpandableCardProps = {
   header: (progress: SharedValue<number>) => React.ReactNode;
   /** Rendered only while open or closing. Wrap sections in ExpandItem. */
   children: React.ReactNode;
+  /** Space below the row. Spaced lists use the default; dense lists pass `mb-0`. */
+  className?: string;
 };
 
 /**
  * A list row that opens into a card. The card surface grows out of the flat row
  * on the same spring as the height, so the whole open reads as one motion.
+ *
+ * Gutter: the card edge sits 8 dp from the screen and its content 8 dp inside
+ * that, so collapsed rows keep the 16 dp gutter and the text does not move when
+ * the card opens. Headers and details must not add their own side padding.
  */
-export function ExpandableCard({ expanded, onPress, testID, accessibilityLabel, accessibilityHint, header, children }: ExpandableCardProps) {
+export function ExpandableCard({ expanded, onPress, testID, accessibilityLabel, accessibilityHint, header, children, className, ...pressableProps }: ExpandableCardProps) {
   const { progress, mounted } = useExpandProgress(expanded);
   const surface = useAnimatedStyle(() => ({
     opacity: Math.min(1, Math.max(0, progress.get())),
@@ -110,20 +118,21 @@ export function ExpandableCard({ expanded, onPress, testID, accessibilityLabel, 
   }));
 
   return (
-    <View className="mx-4 mb-2">
+    <View className={twMerge('mx-2 mb-2', className)}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, surface]} className="rounded-[16px] bg-surface-container" />
       <Pressable
         testID={testID}
-        className="rounded-[16px] active:bg-paper-200"
+        className="rounded-[16px] px-2 active:bg-paper-200"
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
         accessibilityState={{ expanded }}
         onPress={onPress}
+        {...pressableProps}
       >
         {header(progress)}
       </Pressable>
-      {mounted ? <ExpandBody progress={progress}>{children}</ExpandBody> : null}
+      {mounted ? <ExpandBody progress={progress}><View className="px-2">{children}</View></ExpandBody> : null}
     </View>
   );
 }

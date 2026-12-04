@@ -92,7 +92,7 @@ describe('ledgerStats', () => {
     expect(valueNodes()[0]?.props.className).toContain('text-forest-500');
     expect(valueNodes()[1]?.props.className).toContain('text-clay-500');
     expect(valueNodes()[2]?.props.className).toContain('text-forest-500');
-    valueNodes().forEach(value => expect(value.props.className).toContain('text-title'));
+    valueNodes().forEach(value => expect(value.props.className).toContain('text-stat'));
   });
 
   it('shows the exact value on long-press with an option to hide the strip', async () => {
@@ -129,7 +129,7 @@ describe('ledgerStats', () => {
       expect(value.props.style).toEqual(expect.objectContaining({ fontVariant: ['tabular-nums'] }));
       expect(value.props.adjustsFontSizeToFit).toBe(true);
       expect(value.props.numberOfLines).toBe(1);
-      expect(value.props.minimumFontScale).toBe(0.8);
+      expect(value.props.minimumFontScale).toBeCloseTo(14 / 18);
     });
     expect(cells()[0]?.props.accessibilityLabel).toBe('আয়, ৳১,২৩,৪৫,৬৭৮');
   });
@@ -196,6 +196,21 @@ describe('ledgerStats', () => {
     await waitFor(() => expect(values()).toHaveLength(3));
     expect(screen.getByTestId('ledger-stats').props.className).toContain('flex-row');
     cells().forEach(cell => expect(cell.props.className).toContain('flex-1 basis-0'));
+  });
+
+  it('stacks the tiles one per row when the longest value cannot fit side by side', async () => {
+    act(() => {
+      ReactNative.Dimensions.set({
+        window: { width: 360, height: 740, scale: 3, fontScale: 1.3 },
+        screen: { width: 360, height: 740, scale: 3, fontScale: 1.3 },
+      });
+    });
+    mock.onGet('/books/book-1/table').reply(200, table([19860, 80000, -123456, 1]));
+    render(<LedgerStats {...november} />);
+
+    await waitFor(() => expect(values()).toHaveLength(3));
+    expect(screen.getByTestId('ledger-stats').props.className).not.toContain('flex-row');
+    cells().forEach(cell => expect(cell.props.className).toContain('flex-row'));
   });
 
   it('shows a negative net position with − in clay-500', async () => {

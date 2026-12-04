@@ -171,7 +171,7 @@ function BottomSheetHeader({
                   {canShowClose ? <View className="size-11" /> : null}
                   <Text
                     testID={testID ? `${testID}-title` : 'bottom-sheet-title'}
-                    className="flex-1 text-center text-title font-medium text-ink-900"
+                    className="flex-1 text-center text-title text-ink-900"
                   >
                     {title}
                   </Text>

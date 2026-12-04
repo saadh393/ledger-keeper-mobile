@@ -5,13 +5,14 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import * as React from 'react';
 import { showMessage } from 'react-native-flash-message';
-import { FadeIn, useReducedMotion } from 'react-native-reanimated';
+import { useReducedMotion, withSpring } from 'react-native-reanimated';
 import { useAuthStore } from '@/features/auth';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
 import { TransactionList } from '@/features/ledger/components/transaction-list';
 import { apiClient } from '@/lib/api/client';
 import i18n from '@/lib/i18n';
 import { act, fireEvent, render, screen, waitFor, within } from '@/lib/test-utils';
+import { motion } from '@/lib/theme/motion';
 
 jest.mock('react-native-safe-area-context', () => ({
   ...jest.requireActual('react-native-safe-area-context'),
@@ -111,12 +112,13 @@ describe('ledger row details', () => {
     expect(rowNamed('Lunch').props.accessibilityState).toEqual(expect.objectContaining({ expanded: true }));
 
     fireEvent.press(screen.getByText('Bus'));
-    expect(screen.getAllByTestId('ledger-row-details')).toHaveLength(1);
-    expect(screen.queryByTestId('ledger-row-detail-note')).not.toBeOnTheScreen();
-    expect(screen.getByTestId('ledger-row-detail-category')).toHaveTextContent('CategoryTransport');
+    // Lunch closes on its spring while Bus opens; only Bus is expanded.
+    expect(rowNamed('Lunch').props.accessibilityState).toEqual(expect.objectContaining({ expanded: false }));
+    expect(rowNamed('Bus').props.accessibilityState).toEqual(expect.objectContaining({ expanded: true }));
+    expect(screen.getAllByTestId('ledger-row-detail-category').at(-1)).toHaveTextContent('CategoryTransport');
 
     fireEvent.press(screen.getByText('Bus'));
-    expect(screen.queryByTestId('ledger-row-details')).not.toBeOnTheScreen();
+    expect(rowNamed('Bus').props.accessibilityState).toEqual(expect.objectContaining({ expanded: false }));
   });
 
   it('shows category, Dhaka date and time, note, merchant and the original amount', async () => {
@@ -171,19 +173,22 @@ describe('ledger row details', () => {
     expect(screen.getByTestId('ledger-row-items-total')).toHaveTextContent('Total৳900');
   });
 
-  it('animates the details over 120 ms, and not at all with animations removed', async () => {
+  it('opens the row into a card on the morph spring, closes on settle, and jumps with animations removed', async () => {
     api.mock.onGet(tableUrl).reply(200, table([row({ id: 'Lunch' })]));
     render(<TransactionList {...november} />);
 
     fireEvent.press(await screen.findByText('Lunch'));
-    expect(FadeIn.duration).toHaveBeenCalledWith(120);
-
+    expect(withSpring).toHaveBeenCalledWith(1, motion.morph, expect.any(Function));
     fireEvent.press(screen.getByText('Lunch'));
-    jest.mocked(FadeIn.duration).mockClear();
+    expect(withSpring).toHaveBeenCalledWith(0, motion.settle, expect.any(Function));
+
+    jest.mocked(withSpring).mockClear();
     jest.mocked(useReducedMotion).mockReturnValue(true);
     fireEvent.press(screen.getByText('Lunch'));
     expect(screen.getByTestId('ledger-row-details')).toBeOnTheScreen();
-    expect(FadeIn.duration).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByText('Lunch'));
+    expect(screen.queryByTestId('ledger-row-details')).not.toBeOnTheScreen();
+    expect(withSpring).not.toHaveBeenCalled();
     jest.mocked(useReducedMotion).mockReturnValue(false);
   });
 });

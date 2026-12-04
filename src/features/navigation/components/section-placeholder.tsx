@@ -12,7 +12,7 @@ export function SectionPlaceholder({ title }: SectionPlaceholderProps) {
       className="flex-1 items-center justify-center bg-paper-100 px-4"
     >
       <Text
-        className="text-center text-title font-medium text-ink-900"
+        className="text-center text-title text-ink-900"
         testID="section-placeholder-title"
       >
         {title}

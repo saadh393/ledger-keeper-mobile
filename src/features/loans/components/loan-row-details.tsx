@@ -26,7 +26,7 @@ export function LoanRowDetails({ bookId, debt, locale, onEdit, onRepay, onDelete
   const lent = debt.direction === 'lent';
 
   return (
-    <View testID="loan-row-details" className="gap-4 px-4 pb-4">
+    <View testID="loan-row-details" className="gap-4 pb-4">
       <ExpandItem index={0}>
         <View className="flex-row flex-wrap gap-2">
           <DetailStat label={t('loans.details.amount')} value={money(debt.amount)} />

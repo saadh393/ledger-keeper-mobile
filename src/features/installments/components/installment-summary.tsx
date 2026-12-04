@@ -37,7 +37,7 @@ export function InstallmentSummary({ installment, locale }: InstallmentSummaryPr
         {progress === null ? null : <Meter testID="installment-summary-progress" percent={progress} className="mt-2 h-1" color={themeColors['clay-500']} />}
       </View>
       <View className="shrink-0 items-end">
-        <Text testID="installment-summary-count" className="text-row-title font-semibold text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>
+        <Text testID="installment-summary-count" className="text-amount text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>
           {formatProgress(installment, locale, t)}
         </Text>
         {completed || installment.remainingAmount === null

@@ -1,6 +1,28 @@
-> Ledger Keeper mobile app. Read `_docs/README.md` first: `_docs/plan.md` is the product scope, `_docs/design.md` the UI rules, `_docs/teams/` the issue workflow.
+# Ledger Keeper mobile app. Read `_docs/README.md` first: `_docs/plan.md` is the product scope, `_docs/design.md` the UI rules, `_docs/teams/` the issue workflow.
 >
-> This project was generated from the [Obytes React Native Template](https://github.com/obytes/react-native-template-obytes), a production-ready React Native starter with modern tooling and best practices.
+
+Bare React Native, Android only. No Expo packages, no iOS code. Full rules: `.claude/skills/android-app-standards/SKILL.md`.
+
+## Agents
+| Agent | Use it for |
+| :- | :- |
+| `rn-ux-planner` | New feature or flow, user journeys, screen states, permission timing, UX problems. Runs first. |
+| `rn-ui-designer` | Screens, styling, components, animation, playful visual design. |
+| `rn-engineer` | Logic, state, data, native Android, permissions logic, performance, R8, app size, security. |
+| `rn-tester` | Test every finished feature or fix on a real ADB device. |
+ 
+**Flow:** `rn-ux-planner` → `rn-ui-designer` → `rn-engineer` → `rn-tester`. Skip steps that do not apply (for example, a pure logic bug goes straight to `rn-engineer`, then `rn-tester`).
+**Handoff:** Each agent ends its report with a `HANDOFF:` list. Send each item to the named agent. Send bugs from `rn-tester` to the owner it names.
+**Parallel work:** Run agents in parallel only when they touch different files.
+
+## Rules
+- Always work on `main`. Never create, switch to, or merge other branches.
+- Commit after each finished feature or bug fix. Commit small and often, with a clear message.
+- Push after each commit.
+- Never commit secrets (`.env`, keystores, API keys).
+- Device testing: never start an emulator. Use `adb devices`. If no device is connected, ask the developer to connect one or say if they prefer an emulator.
+- Responses to the developer: plain English, 3-5 short sentences, ASD-STE100.
+
 
 ## What: Technology Stack
 
@@ -70,6 +92,9 @@ pnpm build:production:ios       # EAS production build
 - ✅ **DO** use EAS Build for production: `pnpm build:production:ios`
 - ✅ **DO** prefix env vars with `EXPO_PUBLIC_*` for app access
 - ❌ **DO NOT** modify `android/` or `ios/` directly (use Expo config plugins)
+- Alaways debug on Device over ADB
+- Don't uninstall release Build
+- When Testing is Done, Build a release Build and and Install on the connected device
 
 # Backlog Implementation Guideline
 - `_docs/process.md` - how work is organized

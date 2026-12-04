@@ -139,7 +139,9 @@ describe('transactionList', () => {
       expect(amount.props.numberOfLines).toBeUndefined();
     });
     const tones = screen.getAllByTestId('ledger-row-tone', { includeHiddenElements: true });
-    expect(tones.map(tone => tone.props.className)).toEqual([expect.stringContaining('bg-paper-200'), expect.stringContaining('bg-paper-200')]);
+    // ToneTile 40: expense red tint, income green tint, same as Loans and Installments.
+    expect(tones.map(tone => tone.props.className)).toEqual([expect.stringContaining('size-10'), expect.stringContaining('size-10')]);
+    expect(tones[0]?.props.style).not.toEqual(tones[1]?.props.style);
   });
 
   it('truncates a long title to one line', async () => {
@@ -170,7 +172,7 @@ describe('transactionList', () => {
     render(<TransactionList {...november} />);
 
     await screen.findByText('Lunch');
-    expect(screen.getByTestId('ledger-list').props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 24 }));
+    expect(screen.getByTestId('ledger-list').props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 64 }));
   });
 
   it('shows 6 placeholder rows while loading the first time', async () => {

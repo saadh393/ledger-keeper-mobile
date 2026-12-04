@@ -2,7 +2,7 @@ import type { InstallmentStatusFilter as StatusFilter } from '@/features/install
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Chip } from '@/components/ui/chip';
+import { FilterPills } from '@/components/ui/filter-pills';
 
 export type InstallmentStatusFilterProps = {
   value: StatusFilter;
@@ -15,17 +15,12 @@ export function InstallmentStatusFilter({ value, onChange }: InstallmentStatusFi
   const { t } = useTranslation();
 
   return (
-    <View testID="installments-status" accessibilityRole="tablist" className="flex-row gap-2 px-4 pt-3 pb-1">
-      {statuses.map(status => (
-        <Chip
-          key={status}
-          testID={`installments-status-${status}`}
-          accessibilityRole="tab"
-          label={t(`installments.status.${status}`)}
-          selected={value === status}
-          onPress={() => onChange(status)}
-        />
-      ))}
+    <View testID="installments-status" accessibilityRole="tablist" className="px-4 pt-3 pb-1">
+      <FilterPills
+        options={statuses.map(status => ({ value: status, label: t(`installments.status.${status}`), testID: `installments-status-${status}` }))}
+        value={value}
+        onChange={onChange}
+      />
     </View>
   );
 }

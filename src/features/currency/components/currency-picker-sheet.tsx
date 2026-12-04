@@ -39,7 +39,7 @@ function CurrencyPickerHeader({ testID }: { testID?: string }) {
       <View className="flex-1">
         <Text
           testID={testID ? `${testID}-title` : undefined}
-          className="text-title font-medium text-ink-900"
+          className="text-title text-ink-900"
           tx="currency.pickerTitle"
         />
         <Text

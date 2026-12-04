@@ -13,7 +13,7 @@ export type LedgerSearchMorphProps = {
   isOpen: boolean;
 };
 
-const chipSize = 36;
+const chipSize = 32;
 const focusDelayMs = 140;
 
 export function LedgerSearchMorph({ progress, width, isOpen }: LedgerSearchMorphProps) {
@@ -48,15 +48,15 @@ export function LedgerSearchMorph({ progress, width, isOpen }: LedgerSearchMorph
   }));
 
   return (
-    <Animated.View className="absolute top-0 right-0 h-9 flex-row items-center overflow-hidden rounded-full border" style={fieldStyle}>
+    <Animated.View className="absolute top-0 right-0 h-8 flex-row items-center overflow-hidden rounded-full border" style={fieldStyle}>
       <Pressable
         testID="ledger-search-button"
         accessibilityRole="button"
         accessibilityLabel={t('ledger.search.placeholder')}
         accessibilityState={{ expanded: isOpen }}
         onPress={isOpen ? () => inputRef.current?.focus() : openSearch}
-        hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-        className="size-[34px] items-center justify-center"
+        hitSlop={8}
+        className="size-[30px] items-center justify-center"
       >
         <Search size={16} strokeWidth={1.75} color={themeColors[isOpen ? 'ink-500' : 'ink-900']} />
       </Pressable>
@@ -74,15 +74,15 @@ export function LedgerSearchMorph({ progress, width, isOpen }: LedgerSearchMorph
           importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
           returnKeyType="search"
           autoCorrect={false}
-          className="h-9 flex-1 py-0 text-label text-ink-900"
+          className="h-8 flex-1 py-0 text-label text-ink-900"
         />
         <Pressable
           testID="ledger-search-clear"
           accessibilityRole="button"
           accessibilityLabel={t(query ? 'ledger.search.clear' : 'ledger.search.close')}
           onPress={() => (query ? setQuery('') : closeSearch())}
-          hitSlop={4}
-          className="size-[34px] items-center justify-center"
+          hitSlop={8}
+          className="size-[30px] items-center justify-center"
         >
           <X size={16} strokeWidth={1.75} color={themeColors['ink-500']} />
         </Pressable>

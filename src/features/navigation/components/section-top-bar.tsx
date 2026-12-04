@@ -42,7 +42,7 @@ export function SectionTopBar({ title, titleElement, onOpenMenu, rightElement, b
         {titleElement ?? (
           <Text
             numberOfLines={1}
-            className="flex-1 text-title font-medium text-ink-900"
+            className="flex-1 text-title text-ink-900"
             testID="top-bar-title"
           >
             {title}

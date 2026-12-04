@@ -26,7 +26,7 @@ export function DrawerNavItem({ item, isSelected, onPress }: DrawerNavItemProps)
       accessibilityState={{ selected: isSelected }}
       accessibilityLabel={t(item.labelTx)}
       onPress={onPress}
-      className={`min-h-[44px] flex-row items-center gap-3 rounded-full px-4 py-2.5 ${
+      className={`min-h-12 flex-row items-center gap-3 rounded-full px-4 py-3 ${
         isSelected ? 'bg-selected' : 'bg-transparent active:bg-paper-200'
       }`}
     >

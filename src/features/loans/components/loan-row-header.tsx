@@ -36,7 +36,7 @@ export function LoanRowHeader({ debt, locale, progress }: LoanRowHeaderProps) {
         : null;
 
   return (
-    <View className="gap-3 px-4 py-3">
+    <View className="gap-3 py-3">
       <View className="flex-row items-center gap-3">
         <ToneTile tone={lent ? 'income' : 'expense'} icon={HandCoins} iconSize={18} />
         <View className="min-w-0 flex-1 gap-0.5">
@@ -54,7 +54,7 @@ export function LoanRowHeader({ debt, locale, progress }: LoanRowHeaderProps) {
           </View>
         </View>
         <View className="shrink-0 items-end">
-          <Text testID="loan-summary-outstanding" className={`text-row-title font-semibold ${settled ? 'text-ink-500' : lent ? 'text-forest-500' : 'text-ink-900'}`} style={{ fontVariant: ['tabular-nums'] }}>
+          <Text testID="loan-summary-outstanding" className={`text-amount ${settled ? 'text-ink-500' : lent ? 'text-forest-500' : 'text-ink-900'}`} style={{ fontVariant: ['tabular-nums'] }}>
             {money(settled ? debt.amount : debt.outstanding)}
           </Text>
           {settled ? null : <Text testID="loan-summary-original" className="text-meta text-ink-500" style={{ fontVariant: ['tabular-nums'] }}>{t('loans.row.of', { amount: money(debt.amount) })}</Text>}

@@ -12,9 +12,10 @@ import { useLedgerPreferencesStore } from '@/features/ledger/store/use-ledger-pr
 import { formatCompactStat } from '@/features/ledger/utils/format-compact-stat';
 import { formatStat } from '@/features/ledger/utils/format-stat';
 import { getSpendShare } from '@/features/ledger/utils/get-spend-share';
-import { getSummaryFontSize } from '@/features/ledger/utils/get-summary-font-size';
 import { averageLabel, getStatLabelKey, getStatShortLabelKey, placeholderStats } from '@/features/ledger/utils/stat-labels';
+import { statTilesFit } from '@/features/ledger/utils/stat-tiles-fit';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
+import { twMerge } from '@/lib/tw-merge';
 
 const kindValueClassName = {
   income: 'text-forest-500',
@@ -48,14 +49,14 @@ export function LedgerStats({ firstDay, lastDay }: MonthRange) {
   const locale = resolveLanguage(i18n.language);
   const currency = activeBook.activeBook?.currency ?? 'BDT';
   const compactValues = stats.map(stat => formatCompactStat(stat, locale, currency));
-  const fontSize = getSummaryFontSize(width - 32, compactValues.map(value => value.value), fontScale);
+  const stacked = !statTilesFit(width - 32, compactValues.map(value => value.value), fontScale);
   const share = loading ? null : getSpendShare(stats);
 
   return (
     <View>
       <View
         testID="ledger-stats"
-        className="mx-4 flex-row gap-2"
+        className={twMerge('mx-4 gap-2', !stacked && 'flex-row')}
       >
         {stats.map((stat, index) => {
           const fullKey = getStatLabelKey(stat.label);
@@ -70,7 +71,7 @@ export function LedgerStats({ firstDay, lastDay }: MonthRange) {
               label={shortKey ? t(shortKey) : stat.label}
               value={loading ? null : compact.value}
               valueClassName={compact.valueClassName ?? (stat.kind && kindValueClassName[stat.kind])}
-              fontSize={fontSize}
+              stacked={stacked}
               accessibilityLabel={`${fullLabel}, ${exact}`}
               onLongPress={loading ? undefined : () => setExactValue(`${fullLabel} ${exact}`)}
             />

@@ -1,8 +1,9 @@
 import * as React from 'react';
 import { AccessibilityInfo, Text } from 'react-native';
-import { useReducedMotion, withTiming } from 'react-native-reanimated';
+import { useReducedMotion, withSpring } from 'react-native-reanimated';
 
 import { act, cleanup, fireEvent, render, screen, setup } from '@/lib/test-utils';
+import { motion } from '@/lib/theme/motion';
 
 import { Button } from './button';
 
@@ -33,11 +34,11 @@ describe('button rendering and variants', () => {
     expect(screen.getByTestId('button-label').props.className).toContain('text-row-title');
   });
 
-  it('should have pill shape and height 44 by default', () => {
+  it('should have pill shape and height 48 by default', () => {
     render(<Button testID="button" label="Primary action" />);
     const button = screen.getByTestId('button');
     expect(button.props.className).toContain('rounded-full');
-    expect(button.props.className).toContain('min-h-[44px]');
+    expect(button.props.className).toContain('min-h-12');
   });
 
   it('should support compact size with height 40 and hitSlop for 44 touch target', () => {
@@ -59,12 +60,12 @@ describe('button rendering and variants', () => {
     expect(screen.getByTestId('button-label').props.className).toContain('text-ink-900');
   });
 
-  it('should render text variant (no fill, link text) with minimum 44 touch target', () => {
+  it('should render text variant (no fill, link text) with minimum 48 touch target', () => {
     render(<Button testID="button" variant="text" label="Learn more" />);
     const button = screen.getByTestId('button');
     expect(button.props.className).toContain('bg-transparent');
-    expect(button.props.className).toContain('min-h-[44px]');
-    expect(button.props.className).toContain('min-w-[44px]');
+    expect(button.props.className).toContain('min-h-12');
+    expect(button.props.className).toContain('min-w-12');
     expect(screen.getByTestId('button-label').props.className).toContain('text-link');
   });
 
@@ -163,21 +164,15 @@ describe('button animation and accessibility', () => {
     );
   });
 
-  it('should scale to 0.98 on pressIn and return to 1 on pressOut', () => {
+  it('should spring to 0.97 on pressIn and return to 1 on pressOut', () => {
     render(<Button testID="button" label="Press me" />);
     const button = screen.getByTestId('button');
 
     fireEvent(button, 'pressIn');
-    expect(withTiming).toHaveBeenCalledWith(
-      0.98,
-      expect.objectContaining({ duration: 80 }),
-    );
+    expect(withSpring).toHaveBeenCalledWith(0.97, motion.press);
 
     fireEvent(button, 'pressOut');
-    expect(withTiming).toHaveBeenCalledWith(
-      1,
-      expect.objectContaining({ duration: 80 }),
-    );
+    expect(withSpring).toHaveBeenCalledWith(1, motion.press);
   });
 
   it('should not scale on press when AccessibilityInfo reduce motion is enabled', () => {
@@ -193,10 +188,10 @@ describe('button animation and accessibility', () => {
     });
 
     const button = screen.getByTestId('button');
-    jest.mocked(withTiming).mockClear();
+    jest.mocked(withSpring).mockClear();
 
     fireEvent(button, 'pressIn');
-    expect(withTiming).not.toHaveBeenCalledWith(0.98, expect.anything());
+    expect(withSpring).not.toHaveBeenCalledWith(0.97, expect.anything());
   });
 
   it('should not scale on press when Reanimated reduced motion is enabled', () => {
@@ -204,10 +199,10 @@ describe('button animation and accessibility', () => {
 
     render(<Button testID="button" label="Reduce motion" />);
     const button = screen.getByTestId('button');
-    jest.mocked(withTiming).mockClear();
+    jest.mocked(withSpring).mockClear();
 
     fireEvent(button, 'pressIn');
-    expect(withTiming).not.toHaveBeenCalledWith(0.98, expect.anything());
+    expect(withSpring).not.toHaveBeenCalledWith(0.97, expect.anything());
   });
 
   it('should wrap or truncate long label with numberOfLines and ellipsizeMode', () => {

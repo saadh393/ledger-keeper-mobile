@@ -26,7 +26,7 @@ export function ArtifactDeletedRow({ row, locale, currency }: ArtifactDeletedRow
           {[t('assistant.artifacts.deleted'), formatRowMeta(row, locale, true)].join(' · ')}
         </Text>
       </View>
-      <Text testID="artifact-deleted-row-amount" className="shrink-0 text-row-title font-semibold text-ink-500 line-through" style={{ fontVariant: ['tabular-nums'] }}>
+      <Text testID="artifact-deleted-row-amount" className="shrink-0 text-amount text-ink-500 line-through" style={{ fontVariant: ['tabular-nums'] }}>
         {formatRowAmount(row, locale, currency)}
       </Text>
     </View>

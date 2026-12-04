@@ -4,18 +4,18 @@ import type { VariantProps } from 'tailwind-variants';
 import * as React from 'react';
 import { AccessibilityInfo, ActivityIndicator, Pressable } from 'react-native';
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withTiming,
+  withSpring,
 } from 'react-native-reanimated';
 
 import { Text } from '@/components/ui/text';
+import { motion } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 import { tv } from '@/lib/tv';
 
-const EASING_CUBIC_BEZIER = Easing.bezier(0.2, 0, 0, 1);
+const PRESSED_SCALE = 0.97;
 
 const buttonTv = tv({
   slots: {
@@ -60,7 +60,7 @@ const buttonTv = tv({
     },
     size: {
       default: {
-        container: 'min-h-[44px] min-w-[44px] px-5 py-2',
+        container: 'min-h-12 min-w-12 px-5 py-2',
         label: 'text-row-title',
       },
       compact: {
@@ -244,10 +244,7 @@ function useButtonMotion(
     (e: GestureResponderEvent) => {
       onPressIn?.(e);
       if (!shouldReduceMotion) {
-        scale.value = withTiming(0.98, {
-          duration: 80,
-          easing: EASING_CUBIC_BEZIER,
-        });
+        scale.value = withSpring(PRESSED_SCALE, motion.press);
       }
     },
     [onPressIn, shouldReduceMotion, scale],
@@ -257,10 +254,7 @@ function useButtonMotion(
     (e: GestureResponderEvent) => {
       onPressOut?.(e);
       if (!shouldReduceMotion) {
-        scale.value = withTiming(1, {
-          duration: 80,
-          easing: EASING_CUBIC_BEZIER,
-        });
+        scale.value = withSpring(1, motion.press);
       }
     },
     [onPressOut, shouldReduceMotion, scale],

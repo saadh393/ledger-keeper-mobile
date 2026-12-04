@@ -41,7 +41,7 @@ export function InstallmentRowDetails({ bookId, installment, locale, onEdit, onP
     : null;
 
   return (
-    <View testID="installment-row-details" className="gap-4 px-4 pb-4">
+    <View testID="installment-row-details" className="gap-4 pb-4">
       <ExpandItem index={0}>
         <View className="flex-row flex-wrap gap-2">
           <DetailStat label={t('installments.details.paid')} value={money(paidAmount)} tone="forest" />

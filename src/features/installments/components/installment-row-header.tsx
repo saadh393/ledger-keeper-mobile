@@ -45,7 +45,7 @@ export function InstallmentRowHeader({ installment, locale, progress }: Installm
     : `${formatNumber(installment.paidCount, locale)}/${formatNumber(installment.totalCount, locale)}`;
 
   return (
-    <View className="gap-3 px-4 py-3">
+    <View className="gap-3 py-3">
       <View className="flex-row items-center gap-3">
         <ToneTile tone={completed ? 'info' : 'expense'} icon={CalendarClock} iconSize={18} />
         <View className="min-w-0 flex-1 gap-0.5">
@@ -65,7 +65,7 @@ export function InstallmentRowHeader({ installment, locale, progress }: Installm
               : null}
           </View>
         </View>
-        <Text testID="installment-summary-count" className="text-row-title font-semibold text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>{count}</Text>
+        <Text testID="installment-summary-count" className="text-amount text-ink-900" style={{ fontVariant: ['tabular-nums'] }}>{count}</Text>
         <ExpandChevron progress={progress} />
       </View>
       {percent === null ? null : <Meter testID="installment-summary-progress" percent={percent} className="h-1" color={completed ? colors['forest-500'] : colors['clay-500']} />}

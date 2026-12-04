@@ -42,7 +42,7 @@ export function AddTransactionButton({
         shadowOpacity: 0.25,
         shadowRadius: 4,
       }}
-      className="h-[44px] flex-row items-center justify-center rounded-full bg-accent px-5 active:opacity-90"
+      className="h-12 flex-row items-center justify-center rounded-full bg-accent px-5 active:opacity-90"
     >
       <Plus size={18} strokeWidth={2.5} color={themeColors['on-accent']} />
       <Text className="ml-2 text-row-title font-medium text-on-accent">

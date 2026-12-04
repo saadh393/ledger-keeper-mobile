@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { useReducedMotion, withTiming } from 'react-native-reanimated';
+import { useReducedMotion, withSpring } from 'react-native-reanimated';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { cleanup, fireEvent, render, screen, setup } from '@/lib/test-utils';
+import { motion } from '@/lib/theme/motion';
 
 afterEach(() => {
   cleanup();
@@ -218,7 +219,7 @@ describe('segmentedControl interaction', () => {
 });
 
 describe('segmentedControl animation and reduced motion', () => {
-  it('animates indicator with 120ms on layout and respects reduced motion', () => {
+  it('slides the indicator on the indicator spring and respects reduced motion', () => {
     const { rerender } = render(
       <SegmentedControl
         options={['A', 'B']}
@@ -243,10 +244,7 @@ describe('segmentedControl animation and reduced motion', () => {
         testID="anim-ctrl"
       />,
     );
-    expect(withTiming).toHaveBeenCalledWith(
-      expect.any(Number),
-      expect.objectContaining({ duration: 120 }),
-    );
+    expect(withSpring).toHaveBeenCalledWith(expect.any(Number), motion.indicator);
 
     jest.mocked(useReducedMotion).mockReturnValue(true);
     rerender(

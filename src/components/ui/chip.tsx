@@ -30,6 +30,7 @@ export type ChipProps = {
   testID?: string;
 } & Omit<PressableProps, 'children' | 'hitSlop' | 'style'>;
 
+// 32 dp chip + 8 dp above and below = 48 dp touch target.
 const DEFAULT_PRESSABLE_HIT_SLOP: Insets = {
   top: 8,
   bottom: 8,
@@ -65,7 +66,7 @@ export function Chip({
   const isPressable = Boolean(onPress);
 
   const containerClasses = twMerge(
-    'min-h-[32px] flex-row items-center justify-center self-start rounded-full px-3.5 py-1.5',
+    'min-h-8 flex-row items-center justify-center self-start rounded-full px-3.5',
     selected ? 'bg-selected' : 'bg-paper-200',
     disabled ? 'opacity-50' : 'active:opacity-80',
     className,

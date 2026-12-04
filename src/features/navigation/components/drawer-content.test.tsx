@@ -154,7 +154,7 @@ describe('appDrawerContent', () => {
       expect(screen.getByTestId('drawer-nav-settings-icon')).toBeOnTheScreen();
     });
 
-    it('nav rows are pill-shaped with minimum height 44 dp', () => {
+    it('nav rows are pill-shaped with minimum height 48 dp', () => {
       renderDrawer();
       const rows = [
         screen.getByTestId('drawer-nav-ledger'),
@@ -166,7 +166,7 @@ describe('appDrawerContent', () => {
 
       for (const row of rows) {
         expect(row.props.className).toContain('rounded-full');
-        expect(row.props.className).toContain('min-h-[44px]');
+        expect(row.props.className).toContain('min-h-12');
       }
     });
 
