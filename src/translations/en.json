@@ -412,19 +412,24 @@
       }
     },
     "outOfCredits": {
+      "balanceSeconds_one": "You have {{balance}} credit · enough for about {{seconds}} s. Voice needs {{min}} s to start.",
+      "balanceSeconds_other": "You have {{balance}} credits · enough for about {{seconds}} s. Voice needs {{min}} s to start.",
       "balance_one": "You have {{balance}} credit · voice needs ≈{{cost}} to start",
       "balance_other": "You have {{balance}} credits · voice needs ≈{{cost}} to start",
       "body": "Say “lunch 250” and it's saved in seconds.",
       "close": "Close",
-      "comingSoon": "Buying credits is coming soon",
+      "comingSoon": "Coming soon",
+      "comingSoonBody": "Buying credits isn't open yet. Nothing was charged.",
       "cta": "Get credits",
       "free": "Adding transactions by hand is always free.",
       "later": "Not now",
+      "noteAtCap": "This note used the rest of your credits. Send it as it is, or get more to keep talking.",
       "perks": {
         "insights": "Ask anything about your money",
         "receipts": "Scan receipts in one tap",
         "voice": "Speak in Bangla or English"
       },
+      "server": "Your balance is too low for voice right now.",
       "title": "Keep talking to your ledger"
     },
     "purchase": {

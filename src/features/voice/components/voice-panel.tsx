@@ -27,13 +27,15 @@ export type VoicePanelProps = {
   credits: number | null;
   /** Opens the paywall from the credit-limit line in Review. */
   onGetCredits: () => void;
+  /** A tap notice ("Nothing new heard…"), shown at the top of the panel so the dock row never moves. */
+  notice?: React.ReactNode;
 };
 
 /**
  * Transcript, review and status, floating over the screen above the dock.
  * Rendered inside the AI bar, which turns transparent, so the glow fades into whatever is behind.
  */
-export function VoicePanel({ voice, barHeight, phase, credits, onGetCredits }: VoicePanelProps) {
+export function VoicePanel({ voice, barHeight, phase, credits, onGetCredits, notice }: VoicePanelProps) {
   const [panelHeight, setPanelHeight] = React.useState(0);
   const layout = useReducedMotion() ? undefined : grow;
 
@@ -43,6 +45,7 @@ export function VoicePanel({ voice, barHeight, phase, credits, onGetCredits }: V
         <VoiceGlow active={voice.status === 'recording'} level={voice.level} fadeHeight={glowOverhang} />
       </Animated.View>
       <Animated.View layout={layout} testID="voice-panel" className="absolute inset-x-3" style={{ bottom: barHeight }} onLayout={event => setPanelHeight(event.nativeEvent.layout.height)}>
+        {notice}
         {voice.isReviewing
           ? <VoiceReview draft={voice.draft} onChangeDraft={voice.setDraft} autoFocus={voice.focusDraft} />
           : <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} showHint={voice.showHint} onEdit={voice.edit} earlier={voice.isAppending ? voice.draft : null} />}

@@ -1,10 +1,9 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Mic, ScanLine, Sparkles, X } from 'lucide-react-native';
+import { Clock, Mic, ScanLine, Sparkles, X } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { showMessage } from 'react-native-flash-message';
-import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Button, Text } from '@/components/ui';
@@ -26,6 +25,22 @@ const screenRise = 96;
 const fadeMs = 200;
 /** Text beats, in reading order. Gaps shrink so the group lands as one wave, not a queue. */
 const beatDelays = [90, 150, 200, 240, 270, 295];
+/** How long "Coming soon" stays on the button before it turns back into "Get credits". */
+const comingSoonMs = 2500;
+/** Seconds of speech a voice note needs before it may start. Matches the gate in the dock. */
+const minVoiceSeconds = 10;
+
+/** The coming-soon state settles in with a small, soft lift; reduced motion gets a plain fade. */
+function settleIn() {
+  'worklet';
+  return {
+    initialValues: { opacity: 0, transform: [{ translateY: 4 }, { scale: 0.96 }] },
+    animations: {
+      opacity: withTiming(1, { duration: 160 }),
+      transform: [{ translateY: withSpring(0, motion.morph) }, { scale: withSpring(1, motion.morph) }],
+    },
+  };
+}
 
 function rise(beat: number, distance = riseDistance) {
   return () => {
@@ -55,7 +70,7 @@ export type OutOfCreditsPaywallProps = {
 };
 
 /** Full-screen paywall shown when the balance does not cover 10 seconds of voice. */
-export function OutOfCreditsPaywall({ balance, voiceCost, onDismiss }: OutOfCreditsPaywallProps) {
+export function OutOfCreditsPaywall({ balance, voiceCost, affordableSeconds, cause = 'start', onDismiss }: OutOfCreditsPaywallProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const insets = useSafeAreaInsets();
@@ -82,11 +97,15 @@ export function OutOfCreditsPaywall({ balance, voiceCost, onDismiss }: OutOfCred
     shown.set(reducedMotion ? withTiming(0, { duration: 160 }, done) : withSpring(0, { ...motion.surfaceClose, overshootClamping: true }, done));
   }, [reducedMotion, shown, onDismiss]);
 
-  // In-app purchase is not live yet. The button shows the path without charging anyone.
-  const getCredits = () => {
-    showMessage({ type: 'info', duration: 3000, message: t('credits.outOfCredits.comingSoon') });
-    close();
-  };
+  // Honest gap: say why voice is blocked for this exact case, never just "You have N credits".
+  const numbers = { count: balance, balance: formatNumber(balance, locale), cost: formatNumber(voiceCost, locale) };
+  const gap = cause === 'note-at-cap'
+    ? t('credits.outOfCredits.noteAtCap')
+    : cause === 'server'
+      ? t('credits.outOfCredits.server')
+      : affordableSeconds
+        ? t('credits.outOfCredits.balanceSeconds', { ...numbers, seconds: formatNumber(affordableSeconds, locale), min: formatNumber(minVoiceSeconds, locale) })
+        : t('credits.outOfCredits.balance', numbers);
 
   const scrimStyle = useAnimatedStyle(() => ({ opacity: shown.get() }));
   const screenStyle = useAnimatedStyle(() => ({
@@ -112,9 +131,9 @@ export function OutOfCreditsPaywall({ balance, voiceCost, onDismiss }: OutOfCred
             <Text accessibilityRole="header" className="text-center text-headline font-semibold text-ink-900">{t('credits.outOfCredits.title')}</Text>
             <Text className="text-center text-body-l text-ink-700">{t('credits.outOfCredits.body')}</Text>
           </Animated.View>
-          <Animated.View entering={enter(1)} className="mt-5 rounded-full bg-surface-container px-4 py-2">
+          <Animated.View entering={enter(1)} className="mt-5 max-w-sm rounded-2xl bg-surface-container px-4 py-2.5">
             <Text testID="out-of-credits-balance" className="text-center text-label text-ink-700" style={{ fontVariant: ['tabular-nums'] }}>
-              {t('credits.outOfCredits.balance', { count: balance, balance: formatNumber(balance, locale), cost: formatNumber(voiceCost, locale) })}
+              {gap}
             </Text>
           </Animated.View>
           <View className="mt-8 w-full max-w-sm gap-4">
@@ -132,20 +151,7 @@ export function OutOfCreditsPaywall({ balance, voiceCost, onDismiss }: OutOfCred
           </Animated.View>
         </ScrollView>
 
-        {/* Pinned actions: visible from the first frame, so nobody waits for the button. */}
-        <View className="px-6 pt-2" style={{ paddingBottom: insets.bottom + 12 }}>
-          <Svg pointerEvents="none" style={styles.fade} width="100%" height={24} viewBox="0 0 100 100" preserveAspectRatio="none">
-            <Defs>
-              <LinearGradient id="paywall-fade" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={paper} stopOpacity={0} />
-                <Stop offset="1" stopColor={paper} stopOpacity={1} />
-              </LinearGradient>
-            </Defs>
-            <Rect width={100} height={100} fill="url(#paywall-fade)" />
-          </Svg>
-          <Button testID="out-of-credits-buy" size="lg" label={t('credits.outOfCredits.cta')} onPress={getCredits} />
-          <Button testID="out-of-credits-later" variant="ghost" label={t('credits.outOfCredits.later')} onPress={close} className="mt-1" />
-        </View>
+        <PaywallActions onLater={close} />
 
         <Pressable
           testID="out-of-credits-close"
@@ -160,6 +166,74 @@ export function OutOfCreditsPaywall({ balance, voiceCost, onDismiss }: OutOfCred
         </Pressable>
       </Animated.View>
     </Modal>
+  );
+}
+
+/** Pinned actions: visible from the first frame, so nobody waits for the button. */
+function PaywallActions({ onLater }: { onLater: () => void }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const themeColors = useThemeColors();
+  const reducedMotion = useReducedMotion();
+  const paper = themeColors['paper-100'];
+  const [isComingSoon, setIsComingSoon] = React.useState(false);
+  const comingSoonTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  React.useEffect(() => () => clearTimeout(comingSoonTimer.current), []);
+
+  // In-app purchase is not live yet. The button answers in place and the paywall stays open:
+  // a flash message would sit behind this full-screen modal, and closing would feel like a failure.
+  const getCredits = () => {
+    setIsComingSoon(true);
+    clearTimeout(comingSoonTimer.current);
+    comingSoonTimer.current = setTimeout(setIsComingSoon, comingSoonMs, false);
+  };
+  const settle = reducedMotion ? FadeIn.duration(150) : settleIn;
+
+  return (
+    <View className="px-6 pt-2" style={{ paddingBottom: insets.bottom + 12 }}>
+      <Svg pointerEvents="none" style={styles.fade} width="100%" height={24} viewBox="0 0 100 100" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id="paywall-fade" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={paper} stopOpacity={0} />
+            <Stop offset="1" stopColor={paper} stopOpacity={1} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={100} height={100} fill="url(#paywall-fade)" />
+      </Svg>
+      {isComingSoon
+        ? (
+            <Animated.View
+              key="soon-line"
+              entering={settle}
+              exiting={FadeOut.duration(140)}
+              pointerEvents="none"
+              accessibilityLiveRegion="polite"
+              className="absolute inset-x-6 items-center"
+              style={{ bottom: '100%' }}
+            >
+              <Text testID="out-of-credits-soon" className="rounded-full px-3 py-1 text-center text-meta text-ink-700" style={{ backgroundColor: paper }}>
+                {t('credits.outOfCredits.comingSoonBody')}
+              </Text>
+            </Animated.View>
+          )
+        : null}
+      <Button
+        testID="out-of-credits-buy"
+        size="lg"
+        variant={isComingSoon ? 'secondary' : 'primary'}
+        accessibilityLabel={t(isComingSoon ? 'credits.outOfCredits.comingSoon' : 'credits.outOfCredits.cta')}
+        onPress={getCredits}
+      >
+        <Animated.View key={isComingSoon ? 'soon' : 'cta'} entering={isComingSoon ? settle : FadeIn.duration(150)} className="flex-row items-center gap-2">
+          {isComingSoon ? <Clock size={18} strokeWidth={1.75} color={themeColors['ink-900']} /> : null}
+          <Text testID="out-of-credits-buy-label" className={`text-row-title ${isComingSoon ? 'text-ink-900' : 'text-on-accent'}`}>
+            {t(isComingSoon ? 'credits.outOfCredits.comingSoon' : 'credits.outOfCredits.cta')}
+          </Text>
+        </Animated.View>
+      </Button>
+      <Button testID="out-of-credits-later" variant="ghost" label={t('credits.outOfCredits.later')} onPress={onLater} className="mt-1" />
+    </View>
   );
 }
 

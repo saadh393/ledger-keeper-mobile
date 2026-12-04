@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUniwind } from 'uniwind';
-import { AiBarNotice } from '@/features/assistant/components/ai-bar-notice';
+import { AiBarNotice, AiDockNotice } from '@/features/assistant/components/ai-bar-notice';
 import { AiDockIcon } from '@/features/assistant/components/ai-dock-icon';
 import { AiDockInput } from '@/features/assistant/components/ai-dock-input';
 import { AiDockSlot } from '@/features/assistant/components/ai-dock-slot';
@@ -41,6 +41,8 @@ const transparent = 'rgba(0,0,0,0)';
 
 /** The orb hangs 8 dp below the row, so this leaves a standard 16 dp under it. */
 const recordingGap = 24;
+/** Lifts a dock notice over the "Note discarded · Undo" snackbar when both show. */
+const undoClearance = 64;
 
 export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
   const { t } = useTranslation();
@@ -57,11 +59,13 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
   const surface = themeColors['surface-container'];
   const ink = themeColors['ink-700'];
   const onAccent = themeColors['on-accent'];
+  const notices = { voiceNotice: bar.voiceNotice, receiptNotice: bar.receiptNotice };
 
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
       <View testID="ai-bar" onLayout={event => setBarHeight(event.nativeEvent.layout.height)} className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + (isRecording ? recordingGap : 8) }}>
         {voice.canUndoDiscard && !isRecording ? <VoiceUndoSnackbar barHeight={barHeight} onUndo={voice.undoDiscard} /> : null}
+        {isRecording ? null : <AiDockNotice {...notices} bottom={barHeight + (voice.canUndoDiscard ? undoClearance : 8)} />}
         {isRecording
           ? (
               <VoicePanel
@@ -70,6 +74,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
                 phase={voicePhase}
                 credits={bar.rateCard ? getVoiceCredits(bar.rateCard, voice.elapsedSeconds) : null}
                 onGetCredits={bar.openUpsell}
+                notice={<AiDockNotice {...notices} />}
               />
             )
           : null}
@@ -134,15 +139,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
               )
             : null}
         </View>
-        <AiBarNotice
-          chatCredits={bar.chatCredits}
-          voiceNotice={bar.voiceNotice}
-          receiptNotice={bar.receiptNotice}
-          count={bar.noticeCount}
-          max={bar.maxChars}
-          showCounter={bar.limit.showCounter}
-          isOverLimit={bar.limit.isOverLimit}
-        />
+        <AiBarNotice {...notices} chatCredits={bar.chatCredits} count={bar.noticeCount} max={bar.maxChars} showCounter={bar.limit.showCounter} isOverLimit={bar.limit.isOverLimit} />
       </View>
       {bar.upsell ? <OutOfCreditsSheet balance={bar.upsell.balance} voiceCost={bar.upsell.voiceCost} affordableSeconds={bar.upsell.affordableSeconds} cause={bar.upsell.cause} onDismiss={bar.upsell.close} /> : null}
       {receipt.step === 'choosing' ? <ReceiptSourceSheet onSelect={receipt.choose} onDismiss={receipt.dismiss} /> : null}
