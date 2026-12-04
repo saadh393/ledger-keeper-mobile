@@ -12,6 +12,8 @@ export type AiDockInputProps = {
 };
 
 const maxHeight = 136;
+/** The slot's 1 dp border on top and bottom sits outside the text box. */
+const slotBorder = 2;
 
 export function AiDockInput({ value, editable, onChangeText, onHeightChange, onBlur }: AiDockInputProps) {
   const { t } = useTranslation();
@@ -22,7 +24,7 @@ export function AiDockInput({ value, editable, onChangeText, onHeightChange, onB
       testID="ai-bar-input"
       value={value}
       onChangeText={onChangeText}
-      onContentSizeChange={event => onHeightChange(Math.min(event.nativeEvent.contentSize.height, maxHeight))}
+      onContentSizeChange={event => onHeightChange(Math.min(event.nativeEvent.contentSize.height + slotBorder, maxHeight))}
       onBlur={onBlur}
       autoFocus
       multiline
@@ -31,7 +33,8 @@ export function AiDockInput({ value, editable, onChangeText, onHeightChange, onB
       placeholderTextColor={themeColors['ink-500']}
       accessibilityLabel={t('assistant.bar.inputLabel')}
       className="size-full px-4 py-[11px] text-body-l text-ink-900"
-      style={{ textAlignVertical: 'center' }}
+      // Top alignment: the padding already centres one line, and the first line stays put when a second arrives.
+      style={{ textAlignVertical: 'top' }}
     />
   );
 }

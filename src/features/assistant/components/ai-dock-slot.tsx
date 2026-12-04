@@ -1,7 +1,7 @@
 import type { DockFrame } from '@/features/assistant/utils/get-dock-layout';
 import * as React from 'react';
 import Animated, { useAnimatedStyle, useReducedMotion, withSpring, withTiming } from 'react-native-reanimated';
-import { fluidSpring } from '@/lib/theme/motion';
+import { motion } from '@/lib/theme/motion';
 
 export type AiDockSlotProps = {
   frame: DockFrame;
@@ -15,15 +15,15 @@ const colorTiming = { duration: 240 };
 
 export function AiDockSlot({ frame, color, borderColor, children, testID }: AiDockSlotProps) {
   const reducedMotion = useReducedMotion();
-  const { x, y, width, height } = frame;
+  const { x, y, width, height, radius } = frame;
 
   const style = useAnimatedStyle(() => {
-    const move = (value: number) => (reducedMotion ? value : withSpring(value, fluidSpring));
+    const move = (value: number) => (reducedMotion ? value : withSpring(value, motion.morph));
     const fade = (value: string) => (reducedMotion ? value : withTiming(value, colorTiming));
     return {
       width: move(width),
       height: move(height),
-      borderRadius: move(Math.min(width, height) / 2),
+      borderRadius: move(radius),
       backgroundColor: fade(color),
       borderColor: fade(borderColor),
       transform: [{ translateX: move(x) }, { translateY: move(y) }],
