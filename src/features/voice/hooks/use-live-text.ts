@@ -6,13 +6,16 @@ import { createLiveVoice } from '@/features/voice/utils/create-live-voice';
 
 const emptyLiveText: LiveText = { final: '', interim: '' };
 
-/** Live transcript state for one recording. `onWords` fires only when new words arrive. */
+/**
+ * Live transcript state for one recording. `onWords` fires only when new words arrive.
+ * `onNoCredits` fires when the server refuses the session for lack of credits.
+ */
 export function useLiveText() {
   const [liveText, setLiveText] = useState(emptyLiveText);
   const [liveStatus, setLiveStatus] = useState<LiveStatus>('connecting');
   const statusRef = useRef<LiveStatus>('connecting');
 
-  const open = useCallback((onWords: () => void) => {
+  const open = useCallback((onWords: () => void, onNoCredits: () => void) => {
     setLiveText(emptyLiveText);
     setLiveStatus('connecting');
     statusRef.current = 'connecting';
@@ -29,6 +32,7 @@ export function useLiveText() {
         shown = text;
         setLiveText(text);
       },
+      onNoCredits,
     });
   }, []);
 

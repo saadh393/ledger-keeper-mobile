@@ -1,5 +1,5 @@
 import type { ChatMessage } from '@/features/assistant/schemas/conversation-schema';
-import { classifySendError, getReplyFailure, getRetryKey, hasServerReply } from '@/features/assistant/utils/send-retry';
+import { classifySendError, getReplyFailure, getRetryInput, getRetryKey, hasServerReply } from '@/features/assistant/utils/send-retry';
 import { ApiError } from '@/lib/api/errors';
 
 const createKey = () => 'new-key';
@@ -29,9 +29,9 @@ describe('classifySendError', () => {
     expect(getRetryKey(failure, 'key-1', createKey)).toBe('new-key');
   });
 
-  it('returns the credits card data on 402', () => {
+  it('returns the credits card data on 402 and keeps the key for a retry after buying', () => {
     expect(classifySendError(new ApiError({ kind: 'insufficient_credits', status: 402, required: 3, available: 1 })))
-      .toEqual({ reason: 'credits', retryKey: null, required: 3, available: 1 });
+      .toEqual({ reason: 'credits', retryKey: 'same', required: 3, available: 1 });
   });
 
   it('maps limits, disabled, rate limit and 413', () => {
@@ -76,5 +76,23 @@ describe('hasServerReply', () => {
     const sent = [message('1', 'user', { artifacts: voice('transcribed', 'audio-1') }), message('2', 'ai', { text: 'ok' })];
     expect(hasServerReply(sent, null, { text: '', key: 'audio-1' })).toBe(true);
     expect(hasServerReply(sent, null, { text: '', key: 'audio-2' })).toBe(false);
+  });
+});
+
+describe('getRetryInput', () => {
+  const recording = { uri: 'file:///a.wav', durationSeconds: 5, sizeBytes: 1, mimeType: 'audio/wav' as const };
+  const live = (sessionTokens: string[]) => ({ clientAudioId: 'k', sessionTokens, transcript: 'lunch 250 rickshaw 60' });
+  const pending = (tokens: string[]) => ({ text: '', key: 'k', failure: null, voice: { ...recording, live: live(tokens) } });
+
+  it('sends the same live sessions with the same key', () => {
+    expect(getRetryInput(pending(['t1', 't2']), 'k')).toEqual({ text: '', voice: pending(['t1', 't2']).voice, receipt: undefined });
+  });
+
+  it('uploads the audio of a one-part note with a new key', () => {
+    expect(getRetryInput(pending(['t1']), 'new')).toEqual({ text: '', voice: { ...recording, live: null } });
+  });
+
+  it('sends a joined note as text with a new key', () => {
+    expect(getRetryInput(pending(['t1', 't2']), 'new')).toEqual({ text: 'lunch 250 rickshaw 60' });
   });
 });

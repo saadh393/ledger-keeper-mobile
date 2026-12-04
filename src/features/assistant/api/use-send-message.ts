@@ -11,7 +11,7 @@ import { openConversationQuery, openConversationQueryKey } from '@/features/assi
 import { useOpenAssistant } from '@/features/assistant/hooks/use-open-assistant';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { releasePending } from '@/features/assistant/utils/release-pending';
-import { classifySendError, getReplyFailure, getRetryKey, hasServerReply, isOperationInProgress } from '@/features/assistant/utils/send-retry';
+import { classifySendError, getReplyFailure, getRetryInput, getRetryKey, hasServerReply, isOperationInProgress } from '@/features/assistant/utils/send-retry';
 import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { booksKeys } from '@/features/books/utils/query-keys';
 import { creditBalanceQueryKey } from '@/features/credits/api/credit-balance-query-key';
@@ -160,8 +160,10 @@ export function useSendMessage() {
     if (!bookId || !pending?.failure)
       return;
     const key = getRetryKey(pending.failure, pending.key, randomUUID);
-    const voice = pending.voice && (key === pending.key ? pending.voice : { ...pending.voice, live: null });
-    void attempt({ bookId, text: pending.text, voice, receipt: pending.receipt, key });
+    const input = getRetryInput(pending, key);
+    if (pending.voice && !input.voice)
+      deleteRecordingFile(pending.voice.uri);
+    void attempt({ bookId, ...input, key });
   };
 
   return { send, sendRecording, sendReceipt: sendReceiptImage, retry, dismiss: releasePending };

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import { randomUUID } from 'expo-crypto';
@@ -114,7 +115,7 @@ describe('voice upload', () => {
   });
 
   describe('live transcript', () => {
-    const live = { clientAudioId: 'live-1', sessionToken: 'sealed', transcript: 'Spent 250' };
+    const live = { clientAudioId: 'live-1', sessionTokens: ['sealed'], transcript: 'Spent 250' };
     const liveUrl = '/conversations/c1/voice/transcript';
 
     it('sends only the transcript, keyed by the live session audio id', async () => {
@@ -123,7 +124,7 @@ describe('voice upload', () => {
       act(() => void result.current.sendRecording({ ...recording, live }));
       await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
       expect(mock.history.post).toHaveLength(1);
-      expect(JSON.parse(mock.history.post[0].data)).toEqual({ sessionToken: 'sealed', transcript: 'Spent 250' });
+      expect(JSON.parse(mock.history.post[0].data)).toEqual({ sessionTokens: ['sealed'], transcript: 'Spent 250' });
       expect(mockDelete).toHaveBeenCalledWith(recording.uri);
     });
 
@@ -137,6 +138,42 @@ describe('voice upload', () => {
       await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
       expect(mock.history.post.map(request => request.url)).toEqual([liveUrl, url]);
       expect(audioIds()[1]).toBe('key-1');
+    });
+
+    describe('joined note', () => {
+      const joined = { clientAudioId: 'live-1', sessionTokens: ['t1', 't2'], transcript: 'Lunch 250 rickshaw 60' };
+
+      it('sends every session token with the combined text', async () => {
+        mock.onPost(liveUrl).reply(201, reply('transcribed'));
+        const result = setup();
+        act(() => void result.current.sendRecording({ ...recording, live: joined }));
+        await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
+        expect(JSON.parse(mock.history.post[0].data)).toEqual({ sessionTokens: ['t1', 't2'], transcript: 'Lunch 250 rickshaw 60' });
+      });
+
+      it('sends the words as a typed message when a retry needs a new key', async () => {
+        mock.onPost(liveUrl).reply(422, { message: 'This voice session has expired', data: { code: 'voice_session_expired' } });
+        mock.onPost('/conversations/c1/messages').reply(201, { ...reply('transcribed'), userMessage: { id: 'u1', role: 'user', text: joined.transcript, createdAt: '2026-11-11T06:00:00.000Z' } });
+        const result = setup();
+        act(() => void result.current.sendRecording({ ...recording, live: joined }));
+        await waitFor(() => expect(useAssistantStore.getState().pending?.failure?.reason).toBe('failed'));
+        act(() => result.current.retry());
+        await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
+        expect(mock.history.post.map(request => request.url)).toEqual([liveUrl, '/conversations/c1/messages']);
+        expect(JSON.parse(mock.history.post[1].data)).toEqual({ text: joined.transcript });
+        expect(mockDelete).toHaveBeenCalledWith(recording.uri);
+      });
+
+      it('resends the same sessions after a credits refusal', async () => {
+        mock.onPost(liveUrl).replyOnce(402, { message: 'Insufficient credits', data: { code: 'insufficient_credits', required: 5, available: 1 } }).onPost(liveUrl).reply(201, reply('transcribed'));
+        const result = setup();
+        act(() => void result.current.sendRecording({ ...recording, live: joined }));
+        await waitFor(() => expect(useAssistantStore.getState().pending?.failure?.reason).toBe('credits'));
+        expect(mockDelete).not.toHaveBeenCalled();
+        act(() => result.current.retry());
+        await waitFor(() => expect(useAssistantStore.getState().pending).toBeNull());
+        expect(mock.history.post.map(request => JSON.parse(request.data).sessionTokens)).toEqual([['t1', 't2'], ['t1', 't2']]);
+      });
     });
   });
 });

@@ -7,7 +7,7 @@ import { apiClient, parse } from '@/lib/api';
 export async function sendLiveVoice(conversationId: string, live: LiveTranscript): Promise<SendMessageResponse> {
   const response = await apiClient.post(
     `/conversations/${conversationId}/voice/transcript`,
-    { sessionToken: live.sessionToken, transcript: live.transcript },
+    { sessionTokens: live.sessionTokens, transcript: live.transcript },
     { timeout: AI_TIMEOUT_MS },
   );
   return parse(sendMessageResponseSchema, response.data);

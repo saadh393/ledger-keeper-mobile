@@ -11,6 +11,11 @@ const noticeKeys: Record<VoiceRecorderError, string> = {
   'too-short': 'voice.tooShort',
   'no-speech': 'voice.noSpeech',
   'recording-failed': 'voice.recordingFailed',
+  'no-credits': 'voice.noCredits',
+  'note-full': 'voice.noteFull',
+  'nothing-added': 'voice.nothingAdded',
+  'append-failed': 'voice.appendFailed',
+  'append-offline': 'voice.appendOffline',
 };
 
 export function VoiceNotice({ reason }: { reason: VoiceRecorderError }) {

@@ -1,128 +1,146 @@
-import type { LiveVoice } from '@/features/voice/utils/create-live-voice';
-import type { VoiceRecorderError, VoiceRecorderEvent, VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
-import { useAudioRecorder } from '@siteed/expo-audio-studio';
+import type { VoiceRecorderError, VoiceRecorderEvent, VoiceRecorderState, VoiceStopReason } from '@/features/voice/utils/voice-recorder-reducer';
 import * as Haptics from 'expo-haptics';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback } from 'react';
 import { getVoiceLimit, useRateCard } from '@/features/credits';
-import { minVoiceSeconds, voiceRecordingConfig } from '@/features/voice/constants/voice-recording-options';
-import { useLiveText } from '@/features/voice/hooks/use-live-text';
 import { useVoiceAutoStop } from '@/features/voice/hooks/use-voice-auto-stop';
-import { base64ToBytes } from '@/features/voice/utils/base64-to-bytes';
+import { useVoiceMic } from '@/features/voice/hooks/use-voice-mic';
+import { useVoiceNoteState } from '@/features/voice/hooks/use-voice-note-state';
 import { deleteRecordingFile } from '@/features/voice/utils/delete-recording-file';
-import { pcmToLevel } from '@/features/voice/utils/pcm-to-level';
-import { requestMicPermission } from '@/features/voice/utils/request-mic-permission';
-import { toFileUri } from '@/features/voice/utils/to-file-uri';
-import { initialVoiceRecorderState, voiceRecorderReducer } from '@/features/voice/utils/voice-recorder-reducer';
+import { getPartCap, getStart } from '@/features/voice/utils/get-voice-budget';
 
 export type VoiceStartOptions = {
   /** Stop on its own when the user goes quiet. Off for hold-to-talk, where the finger decides. */
   autoStop: boolean;
+  /** Add the new words to the note in Review. Ignored when the note cannot join (no live text). */
+  append: boolean;
 };
 
-export function useVoiceRecorder() {
-  const recorder = useAudioRecorder();
-  const maxSeconds = getVoiceLimit(useRateCard().data);
-  const [state, setState] = useState(initialVoiceRecorderState);
-  const [level, setLevel] = useState(0);
-  const { liveText, liveStatus, open: openLive, isLiveTextOff } = useLiveText();
-  const stateRef = useRef(state);
-  const liveRef = useRef<LiveVoice | null>(null);
+export type VoiceRecorderOptions = {
+  /** Whole-note seconds the balance pays for. Null when not known yet: the server decides. */
+  affordableSeconds: number | null;
+  /** The balance cannot pay for a start, by the phone's check or the server's. */
+  onNoCredits: () => void;
+};
 
-  const send = useCallback((event: VoiceRecorderEvent) => {
-    stateRef.current = voiceRecorderReducer(stateRef.current, event);
-    setState(stateRef.current);
-  }, []);
+const notRecording = { capSeconds: null, capReason: null, secondsLeft: null, isTextFull: false };
 
-  const finish = useCallback(async (hitLimit: boolean): Promise<VoiceRecording | null> => {
+/**
+ * A voice note made of one or more parts (record, review, add more), with its time and credit caps.
+ * `elapsedSeconds` counts the whole note: earlier parts plus the part being recorded.
+ */
+// One state machine: start, stop, drop and the caps share the same refs. Splitting it further reads worse.
+// eslint-disable-next-line max-lines-per-function
+export function useVoiceRecorder({ affordableSeconds, onNoCredits }: VoiceRecorderOptions) {
+  const mic = useVoiceMic();
+  const { stop: stopMic, drop: dropMic, closeLive, open: openMic, isLiveTextOff } = mic;
+  const rateCard = useRateCard().data;
+  const maxSeconds = getVoiceLimit(rateCard);
+  const maxChars = rateCard?.limits.maxMessageChars;
+  const { state, stateRef, send, release, setDraft, restore } = useVoiceNoteState();
+
+  /** Returns the state after the part is saved (or refused), or null when nothing was recording. */
+  const finish = useCallback(async (stopReason: VoiceStopReason | null): Promise<VoiceRecorderState | null> => {
     if (stateRef.current.status !== 'recording')
       return null;
-    send({ type: 'stop', hitLimit });
-    const live = liveRef.current;
-    liveRef.current = null;
+    send({ type: 'stop', stopReason });
+    const stopped = stateRef.current;
+    // The user may discard (or start again) while the part finishes. Then this part is stale.
+    const isCurrent = () => stateRef.current === stopped;
     try {
-      const result = await recorder.stopRecording();
-      const durationSeconds = result.durationMs / 1000;
-      const uri = toFileUri(result.fileUri);
-      if (durationSeconds < minVoiceSeconds) {
-        live?.close();
-        deleteRecordingFile(uri);
-        send({ type: 'fail', reason: 'too-short' });
-        return null;
-      }
-      const recording: VoiceRecording = { uri, durationSeconds, sizeBytes: result.size, mimeType: 'audio/wav', live: await live?.finish() ?? null };
-      send({ type: 'saved', recording });
-      return recording;
+      const part = await stopMic();
+      if (isCurrent())
+        send(part ? { type: 'saved', recording: part } : { type: 'fail', reason: 'too-short' });
+      // An added part lives on only as words: the joined note is sent by transcript, never as audio.
+      if (part && stateRef.current.recording !== part)
+        deleteRecordingFile(part.uri);
     }
     catch {
-      live?.close();
-      send({ type: 'fail', reason: 'recording-failed' });
-      return null;
+      if (isCurrent())
+        send({ type: 'fail', reason: 'recording-failed' });
     }
-  }, [recorder, send]);
+    return stateRef.current;
+  }, [send, stateRef, stopMic]);
 
-  const discard = useCallback(async () => {
+  /** Applies `event`, then stops the mic and deletes the current part's audio, if a part was recording. */
+  const dropPart = useCallback(async (event: VoiceRecorderEvent) => {
     const wasRecording = stateRef.current.status === 'recording';
-    const uri = stateRef.current.recording?.uri ?? null;
-    send({ type: 'reset' });
-    liveRef.current?.close();
-    liveRef.current = null;
+    send(event);
     if (wasRecording)
-      deleteRecordingFile(toFileUri((await recorder.stopRecording()).fileUri));
-    deleteRecordingFile(uri);
-  }, [recorder, send]);
+      await dropMic();
+    else
+      closeLive();
+  }, [closeLive, dropMic, send, stateRef]);
+
+  /** While adding more, drops only the new part. Otherwise drops the whole note. */
+  const discard = useCallback(async () => {
+    const { isAppending, recording } = stateRef.current;
+    await dropPart(isAppending ? { type: 'drop-part' } : { type: 'reset' });
+    if (!isAppending)
+      deleteRecordingFile(recording?.uri ?? null);
+  }, [dropPart, stateRef]);
+
+  /** Nobody spoke, or the server refused the session. Only a part that is starting or recording; an earlier note stays in Review. */
+  const abort = useCallback((reason: 'no-speech' | 'no-credits') => {
+    if (stateRef.current.status !== 'recording' && stateRef.current.status !== 'requesting-permission')
+      return;
+    void dropPart({ type: 'fail', reason });
+    if (reason === 'no-credits')
+      onNoCredits();
+  }, [dropPart, onNoCredits, stateRef]);
+  const cancel = useCallback(() => abort('no-speech'), [abort]);
 
   const isRecording = state.status === 'recording';
-  const cancel = useCallback(() => void discard().then(() => send({ type: 'fail', reason: 'no-speech' })), [discard, send]);
-  const { silenceProgress, resetSilence, onWords, onLevel } = useVoiceAutoStop({ finish, cancel }, { isRecording, maxSeconds, durationMs: recorder.durationMs });
+  const partSeconds = isRecording ? mic.durationMs / 1000 : 0;
+  const cap = getPartCap(state, { maxSeconds, affordableSeconds, maxChars }, { spoken: `${mic.liveText.final}${mic.liveText.interim}`, partSeconds });
+  const { silenceProgress, resetSilence, onWords, onLevel } = useVoiceAutoStop({ finish, cancel }, { cap, durationMs: mic.durationMs });
 
-  const start = useCallback(async ({ autoStop }: VoiceStartOptions): Promise<VoiceRecorderError | null> => {
-    send({ type: 'start', voiceAvailable: maxSeconds !== null });
+  const start = useCallback(async ({ autoStop, append }: VoiceStartOptions): Promise<VoiceRecorderError | null> => {
+    const { joins, block } = getStart(stateRef.current, append, { maxSeconds, affordableSeconds });
+    if (block) {
+      send({ type: 'notice', reason: block });
+      if (block === 'no-credits')
+        onNoCredits();
+      return block;
+    }
+    send({ type: 'start', voiceAvailable: maxSeconds !== null, append: joins });
     if (stateRef.current.status !== 'requesting-permission')
       return stateRef.current.reason;
+    resetSilence();
     try {
-      const denial = await requestMicPermission();
-      if (denial) {
-        send({ type: 'fail', reason: denial });
-        return denial;
-      }
-      resetSilence();
-      const live = openLive(onWords);
-      liveRef.current = live;
-      await recorder.startRecording({ ...voiceRecordingConfig, onAudioStream: async ({ data }) => {
-        const bytes = base64ToBytes(String(data));
-        const level = pcmToLevel(bytes);
-        setLevel(level);
-        live.send(bytes);
-        if (!autoStop || stateRef.current.status !== 'recording')
-          return;
-        onLevel(isLiveTextOff() ? level : null, bytes.byteLength);
+      const outcome = await openMic({ onWords, onNoCredits: () => abort('no-credits'), isWanted: () => stateRef.current.status === 'requesting-permission', onChunk: (level, bytes) => {
+        if (autoStop && stateRef.current.status === 'recording')
+          onLevel(isLiveTextOff() ? level : null, bytes);
       } });
-      send({ type: 'granted' });
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      return null;
+      if (outcome === 'dropped')
+        return stateRef.current.reason;
+      send(outcome ? { type: 'fail', reason: outcome } : { type: 'granted' });
+      if (!outcome)
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      return outcome;
     }
     catch {
-      liveRef.current?.close();
+      closeLive();
       send({ type: 'fail', reason: 'recording-failed' });
       return 'recording-failed';
     }
-  }, [isLiveTextOff, maxSeconds, onLevel, onWords, openLive, recorder, resetSilence, send]);
+  }, [abort, affordableSeconds, closeLive, isLiveTextOff, maxSeconds, onLevel, onNoCredits, onWords, openMic, resetSilence, send, stateRef]);
 
-  const stop = useCallback(() => finish(false), [finish]);
-
-  const release = useCallback(() => send({ type: 'reset' }), [send]);
-
+  const stop = useCallback(() => finish(null), [finish]);
   return {
     ...state,
-    elapsedSeconds: Math.floor(isRecording ? recorder.durationMs / 1000 : state.recording?.durationSeconds ?? 0),
-    level: isRecording ? level : 0,
+    elapsedSeconds: Math.floor((state.recording?.durationSeconds ?? 0) + partSeconds),
+    level: isRecording ? mic.level : 0,
     silenceProgress: isRecording ? silenceProgress : 0,
-    liveText,
-    liveStatus,
+    liveText: mic.liveText,
+    liveStatus: mic.liveStatus,
     maxSeconds,
+    /** capSeconds, capReason, secondsLeft: when this part stops on its own, and why. Null when not recording. */
+    ...(cap ?? notRecording),
     start,
     stop,
     discard,
     release,
+    setDraft,
+    restore,
   };
 }

@@ -1,3 +1,5 @@
+import type { PartCap } from '@/features/voice/utils/get-voice-budget';
+import type { VoiceStopReason } from '@/features/voice/utils/voice-recorder-reducer';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
@@ -8,34 +10,42 @@ import { getSilenceAction, getSilenceProgress, initialSilenceState, markSpeech, 
 const pcmBytesPerMs = 32;
 
 type AutoStopInput = {
-  isRecording: boolean;
-  maxSeconds: number | null;
+  /** Null when not recording. */
+  cap: PartCap | null;
   durationMs: number;
 };
 
 type AutoStopActions = {
-  finish: (hitLimit: boolean) => unknown;
+  finish: (stopReason: VoiceStopReason | null) => unknown;
   /** Nobody spoke: throw the recording away. */
   cancel: () => unknown;
 };
 
 /**
- * Stops the mic on its own: at the time limit, when the app goes to the background,
+ * Stops the mic on its own: at the time or credit cap, at the text limit, when the app goes to the background,
  * and (when silence watching is on) after the user stops talking.
  */
-export function useVoiceAutoStop({ finish, cancel }: AutoStopActions, { isRecording, maxSeconds, durationMs }: AutoStopInput) {
+export function useVoiceAutoStop({ finish, cancel }: AutoStopActions, { cap, durationMs }: AutoStopInput) {
   const [silenceProgress, setSilenceProgress] = useState(0);
   const silenceRef = useRef(initialSilenceState);
 
+  const capSeconds = cap?.capSeconds ?? null;
+  const capReason = cap?.capReason ?? 'time-limit';
+  const isTextFull = cap?.isTextFull ?? false;
+
   useEffect(() => {
-    if (isRecording && maxSeconds !== null && durationMs >= maxSeconds * 1000 - voiceLevelIntervalMs)
-      finish(true);
-  }, [durationMs, finish, isRecording, maxSeconds]);
+    if (capSeconds === null)
+      return;
+    if (isTextFull)
+      finish('text-limit');
+    else if (durationMs >= capSeconds * 1000 - voiceLevelIntervalMs)
+      finish(capReason);
+  }, [capReason, capSeconds, durationMs, finish, isTextFull]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (appState) => {
       if (appState === 'background')
-        finish(false);
+        finish(null);
     });
     return () => subscription.remove();
   }, [finish]);
@@ -55,7 +65,7 @@ export function useVoiceAutoStop({ finish, cancel }: AutoStopActions, { isRecord
     const action = getSilenceAction(silenceRef.current);
     if (action === 'stop') {
       void Haptics.selectionAsync();
-      finish(false);
+      finish(null);
     }
     else if (action === 'cancel') {
       cancel();

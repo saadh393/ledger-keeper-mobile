@@ -10,3 +10,5 @@ export const liveVoiceSessionSchema = z.object({
 });
 
 export type LiveVoiceSession = z.infer<typeof liveVoiceSessionSchema>;
+
+export const endedLiveVoiceSessionSchema = z.object({ sessionToken: z.string().min(1) });

@@ -1,26 +1,24 @@
+import type { VoiceRecorderOptions } from '@/features/voice/hooks/use-voice-recorder';
 import type { VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
 import { useRef, useState } from 'react';
+import { useDiscardUndo } from '@/features/voice/hooks/use-discard-undo';
 import { useVoiceRecorder } from '@/features/voice/hooks/use-voice-recorder';
 import { getHoldRelease } from '@/features/voice/utils/get-hold-release';
+import { canJoin, toSendable } from '@/features/voice/utils/voice-recorder-reducer';
 import { countVoiceUse, shouldShowVoiceHint } from '@/features/voice/utils/voice-uses';
 
-type Review = {
-  recording: VoiceRecording | null;
-  /** Editable transcript. Null when live text was off, so only the audio can go. */
-  draft: string | null;
-};
-
-export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolean) {
-  const recorder = useVoiceRecorder();
+export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolean, options: VoiceRecorderOptions) {
+  const recorder = useVoiceRecorder(options);
   const holdStartedAt = useRef<number | null>(null);
-  const [review, setReview] = useState<Review>({ recording: null, draft: null });
+  const holdAppends = useRef(false);
+  const undo = useDiscardUndo();
   const [focusDraft, setFocusDraft] = useState(false);
   // Read once per recording start, so the hint does not vanish mid-recording.
   const [showHint, setShowHint] = useState(shouldShowVoiceHint);
 
-  // Start a fresh draft each time a new recording is saved.
-  if (review.recording !== recorder.recording)
-    setReview({ recording: recorder.recording, draft: recorder.recording?.live?.transcript ?? null });
+  const isReviewing = recorder.status === 'stopped' && Boolean(recorder.recording) && !recorder.isAppending;
+  const isFinishing = recorder.status === 'stopped' && (!recorder.recording || recorder.isAppending);
+  const canAddMore = isReviewing && canJoin(recorder);
 
   const submit = (recording: VoiceRecording | null) => {
     if (recording && onRecording(recording)) {
@@ -29,27 +27,38 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
     }
   };
 
-  const tap = () => {
+  /** From idle: a new note. In Review: Add more, or Record again when the note has no live text to join. */
+  const begin = async (autoStop: boolean) => {
+    undo.settle(false);
+    if (isReviewing && !canAddMore)
+      await recorder.discard();
     setFocusDraft(false);
     setShowHint(shouldShowVoiceHint());
-    void recorder.start({ autoStop: true });
+    await recorder.start({ autoStop, append: true });
   };
+
+  const tap = () => void begin(true);
 
   const hold = () => {
     holdStartedAt.current = Date.now();
-    setFocusDraft(false);
-    void recorder.start({ autoStop: false });
+    holdAppends.current = canAddMore;
+    void begin(false);
   };
 
+  /** A hold from idle sends on release. A hold in Review adds its words and stays in Review. */
   const release = async () => {
     const startedAt = holdStartedAt.current;
     if (startedAt === null)
       return;
     holdStartedAt.current = null;
-    if (getHoldRelease(Date.now() - startedAt) === 'cancel')
-      await recorder.discard();
-    else
-      submit(await recorder.stop());
+    if (getHoldRelease(Date.now() - startedAt) === 'cancel') {
+      if (recorder.status === 'recording' || recorder.status === 'requesting-permission')
+        await recorder.discard();
+      return;
+    }
+    const state = await recorder.stop();
+    if (state && !holdAppends.current)
+      submit(toSendable(state));
   };
 
   /** Stop listening and open the transcript for editing. */
@@ -58,36 +67,50 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
     void recorder.stop();
   };
 
-  const recordAgain = async () => {
-    await recorder.discard();
-    tap();
+  /** While recording: drops the recording (or only the added part). In Review: drops the whole note, with Undo. */
+  const discard = () => {
+    if (!isReviewing) {
+      void recorder.discard();
+      return;
+    }
+    undo.hold({ recording: recorder.recording!, draft: recorder.draft, usedSeconds: recorder.usedSeconds });
+    recorder.release();
   };
 
-  const setDraft = (draft: string) => setReview(current => ({ ...current, draft }));
+  const undoDiscard = () => {
+    const note = undo.settle(true);
+    if (note)
+      recorder.restore(note);
+  };
 
   const send = async () => {
-    const recording = recorder.recording ?? await recorder.stop();
-    const live = recording?.live;
-    const isReviewed = recording === review.recording && review.draft !== null;
-    submit(recording && live && isReviewed ? { ...recording, live: { ...live, transcript: review.draft!.trim() } } : recording);
+    const wasRecording = recorder.status === 'recording';
+    const state = wasRecording ? await recorder.stop() : recorder;
+    // The part being added just failed: stay in Review so the user sees why and decides. A second Send sends.
+    if (!state || (wasRecording && (state.reason === 'append-offline' || state.reason === 'append-failed')))
+      return;
+    // The balance fell since recording (spent elsewhere). Keep the note and ask for credits.
+    if (state.recording && options.affordableSeconds !== null && state.usedSeconds > options.affordableSeconds) {
+      options.onNoCredits();
+      return;
+    }
+    submit(toSendable(state));
   };
-
-  const isReviewing = recorder.status === 'stopped' && Boolean(recorder.recording);
-  const isFinishing = recorder.status === 'stopped' && !recorder.recording;
 
   return {
     ...recorder,
-    draft: review.draft,
-    setDraft,
     focusDraft,
     showHint,
     isReviewing,
     isFinishing,
+    canAddMore,
+    canUndoDiscard: undo.canUndo,
     tap,
     hold,
     release,
     edit,
-    recordAgain,
+    discard,
+    undoDiscard,
     send,
   };
 }

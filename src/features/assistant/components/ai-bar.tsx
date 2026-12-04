@@ -105,7 +105,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
                         : mode === 'typing'
                           ? <AiDockInput value={bar.text} editable={!bar.isChatOff} onChangeText={bar.setText} onHeightChange={bar.setInputHeight} onBlur={() => !bar.trimmed && bar.setIsTyping(false)} />
                           : voice.isReviewing
-                            ? <AiDockIcon testID="voice-record-again" icon={Mic} label={t('voice.recordAgain')} color={themeColors['ink-900']} onPress={voice.recordAgain} />
+                            ? <AiDockIcon testID="voice-record-again" icon={Mic} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} onLongPress={bar.voiceHold} onPressOut={voice.release} />
                             : isRecording
                               ? (
                                   <>

@@ -44,7 +44,7 @@ export function VoicePanel({ voice, barHeight, phase, credits }: VoicePanelProps
         {voice.isReviewing
           ? <VoiceReview draft={voice.draft} onChangeDraft={voice.setDraft} autoFocus={voice.focusDraft} />
           : <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} showHint={voice.showHint} onEdit={voice.edit} />}
-        <VoiceRecordingBar hitLimit={voice.hitLimit} credits={credits} phase={phase} />
+        <VoiceRecordingBar hitLimit={voice.stopReason === 'time-limit'} credits={credits} phase={phase} />
       </Animated.View>
     </>
   );

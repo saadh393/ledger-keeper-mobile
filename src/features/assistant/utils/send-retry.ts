@@ -1,4 +1,5 @@
 import type { ChatMessage, SendMessageResponse } from '@/features/assistant/schemas/conversation-schema';
+import type { PendingSend } from '@/features/assistant/store/use-assistant-store';
 import type { ApiError } from '@/lib/api';
 import { getVoiceArtifact } from '@/features/voice/utils/get-voice-artifact';
 
@@ -25,8 +26,9 @@ export function classifySendError(error: ApiError, isReceipt = false): SendFailu
     return { reason: 'too_large', retryKey: null };
   if (uncertainKinds.has(error.kind) || isOperationInProgress(error))
     return { reason: 'uncertain', retryKey: 'same' };
+  // Nothing was reserved, so after buying credits the same key (and the same voice sessions) can go again.
   if (error.kind === 'insufficient_credits')
-    return { reason: 'credits', retryKey: null, required: error.required, available: error.available };
+    return { reason: 'credits', retryKey: 'same', required: error.required, available: error.available };
   if (error.code === 'limit_exceeded')
     return { reason: 'too_long', retryKey: null, limit: error.limit };
   if (error.code === 'operation_disabled')
@@ -38,6 +40,18 @@ export function classifySendError(error: ApiError, isReceipt = false): SendFailu
 
 export function getRetryKey(failure: SendFailure, key: string, createKey: () => string) {
   return failure.retryKey === 'same' ? key : createKey();
+}
+
+/**
+ * What a retry sends. Live sessions go again only with the same key (the server keys them by the first part).
+ * With a new key, a one-part note uploads its audio; a joined note has no single file, so its words go as text.
+ */
+export function getRetryInput({ text, key, voice, receipt }: PendingSend, retryKey: string): Pick<PendingSend, 'text' | 'voice' | 'receipt'> {
+  if (!voice || retryKey === key)
+    return { text, voice, receipt };
+  if (voice.live && voice.live.sessionTokens.length > 1)
+    return { text: voice.live.transcript };
+  return { text, voice: { ...voice, live: null } };
 }
 
 export function isProviderFailure(aiMessage: ChatMessage, charged: number) {

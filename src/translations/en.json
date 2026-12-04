@@ -985,6 +985,9 @@
     "version": "Version {{version}} ({{build}})"
   },
   "voice": {
+    "addMore": "Add more",
+    "appendFailed": "Couldn't add more. Try again.",
+    "appendOffline": "Live text is off, so this part wasn't added.",
     "credits": "≈{{credits}} credits",
     "discard": "Discard recording",
     "editHint": "Stops listening so you can fix the words",
@@ -994,8 +997,11 @@
     "limitReached": "Time limit reached",
     "listening": "Listening…",
     "live": "Live",
+    "noCredits": "Not enough credits for voice",
     "noSpeech": "No speech detected",
     "note": "Voice note · {{duration}}",
+    "noteFull": "This note is at its time limit. Send it or start over.",
+    "nothingAdded": "Nothing new heard. Your text is kept.",
     "offlineHint": "Live text is off. Your words appear when you send.",
     "openSettings": "Open settings",
     "permission": "Microphone access is needed to record",

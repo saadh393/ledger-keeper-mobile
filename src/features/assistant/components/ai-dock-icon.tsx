@@ -7,11 +7,13 @@ export type AiDockIconProps = {
   label: string;
   color: string;
   onPress: () => void;
+  onLongPress?: () => void;
+  onPressOut?: () => void;
   disabled?: boolean;
   testID?: string;
 };
 
-export function AiDockIcon({ icon: Icon, label, color, onPress, disabled = false, testID }: AiDockIconProps) {
+export function AiDockIcon({ icon: Icon, label, color, onPress, onLongPress, onPressOut, disabled = false, testID }: AiDockIconProps) {
   return (
     <Pressable
       testID={testID}
@@ -20,6 +22,8 @@ export function AiDockIcon({ icon: Icon, label, color, onPress, disabled = false
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      onLongPress={onLongPress}
+      onPressOut={onPressOut}
       className={`size-full items-center justify-center active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
     >
       <Icon size={20} strokeWidth={1.75} color={color} />

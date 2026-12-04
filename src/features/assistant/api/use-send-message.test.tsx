@@ -104,6 +104,6 @@ describe('useSendMessage', () => {
     mock.onPost('/conversations/c1/messages').reply(402, { code: 'insufficient_credits', required: 3, available: 1 });
     const { result } = setup();
     act(() => result.current.send('Spent 250 on lunch'));
-    await waitFor(() => expect(useAssistantStore.getState().pending?.failure).toEqual({ reason: 'credits', retryKey: null, required: 3, available: 1 }));
+    await waitFor(() => expect(useAssistantStore.getState().pending?.failure).toEqual({ reason: 'credits', retryKey: 'same', required: 3, available: 1 }));
   });
 });
