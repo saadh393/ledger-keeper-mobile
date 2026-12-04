@@ -31,4 +31,10 @@ describe('voiceLiveTranscript', () => {
     fireEvent.press(screen.getByTestId('voice-live-edit'));
     expect(onEdit).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the earlier text in place and adds the new words after it', () => {
+    render(<VoiceLiveTranscript text={{ final: 'rickshaw', interim: ' 60' }} status="live" showHint onEdit={jest.fn()} earlier="lunch 250" />);
+    expect(screen.getByTestId('voice-live-text')).toHaveProp('accessibilityLabel', 'lunch 250 rickshaw 60');
+    expect(screen.queryByTestId('voice-live-hint')).toBeNull();
+  });
 });

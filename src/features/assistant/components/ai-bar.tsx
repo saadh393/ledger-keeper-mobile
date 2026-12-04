@@ -22,6 +22,7 @@ import { ReceiptSourceSheet } from '@/features/receipts/components/receipt-sourc
 import { VoiceLiquid } from '@/features/voice/components/voice-liquid';
 import { VoiceOrbHalo } from '@/features/voice/components/voice-orb-halo';
 import { VoicePanel } from '@/features/voice/components/voice-panel';
+import { VoiceUndoSnackbar } from '@/features/voice/components/voice-undo-snackbar';
 import { VoiceWaveform } from '@/features/voice/components/voice-waveform';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
@@ -61,6 +62,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
   return (
     <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }}>
       <View testID="ai-bar" onLayout={event => setBarHeight(event.nativeEvent.layout.height)} className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + (isRecording ? recordingGap : 8) }}>
+        {voice.canUndoDiscard && !isRecording ? <VoiceUndoSnackbar barHeight={barHeight} onUndo={voice.undoDiscard} /> : null}
         {isRecording
           ? (
               <VoicePanel
@@ -68,6 +70,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
                 barHeight={barHeight}
                 phase={voicePhase}
                 credits={bar.rateCard ? getVoiceCredits(bar.rateCard, voice.elapsedSeconds) : null}
+                onGetCredits={bar.openUpsell}
               />
             )
           : null}
@@ -79,7 +82,7 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
                   <AiDockSlot frame={layout.left} color={isRecording ? glassTone.fill : surface} borderColor={isRecording ? glassTone.edge : transparent}>
                     <AiDockSwap key={isRecording || mode === 'typing' ? mode : 'camera'}>
                       {isRecording
-                        ? <AiDockIcon testID="voice-discard" icon={X} label={t('voice.discard')} color={themeColors['ink-900']} onPress={voice.discard} />
+                        ? <AiDockIcon testID="voice-discard" icon={X} label={t(voice.isAppending ? 'voice.stopAdding' : 'voice.discard')} color={themeColors['ink-900']} onPress={voice.discard} />
                         : mode === 'typing'
                           ? <AiDockIcon testID="ai-bar-close-keyboard" icon={ChevronDown} label={t('assistant.bar.closeKeyboard')} color={ink} onPress={bar.closeKeyboard} />
                           : (
@@ -99,13 +102,13 @@ export function AiBar({ onSend, onReceipt, onRecording }: AiBarProps) {
                     color={mode === 'idle' ? themeColors.accent : isRecording ? glassTone.fill : surface}
                     borderColor={mode === 'typing' ? themeColors['border-strong'] : isRecording ? glassTone.edge : transparent}
                   >
-                    <AiDockSwap key={voice.isReviewing ? 'record-again' : mode}>
+                    <AiDockSwap key={voice.isReviewing ? (voice.canAddMore ? 'add-more' : 'record-again') : mode}>
                       {mode === 'idle'
                         ? <AiSpeakContent label={t(bar.isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')} disabled={bar.isMicOff} onPress={bar.voiceTap} onLongPress={bar.voiceHold} onPressOut={voice.release} />
                         : mode === 'typing'
                           ? <AiDockInput value={bar.text} editable={!bar.isChatOff} onChangeText={bar.setText} onHeightChange={bar.setInputHeight} onBlur={() => !bar.trimmed && bar.setIsTyping(false)} />
                           : voice.isReviewing
-                            ? <AiDockIcon testID="voice-record-again" icon={Mic} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} onLongPress={bar.voiceHold} onPressOut={voice.release} />
+                            ? <AiDockIcon testID="voice-record-again" icon={Mic} plusMark={voice.canAddMore} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} onLongPress={bar.voiceHold} onPressOut={voice.release} />
                             : isRecording
                               ? (
                                   <>

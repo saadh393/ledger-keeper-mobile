@@ -32,23 +32,33 @@ function splitWords(text: string) {
   return trimmed ? trimmed.split(/\s+/) : [];
 }
 
+function wordTone(index: number, earlierCount: number, finalCount: number) {
+  if (index < earlierCount)
+    return 'text-ink-700';
+  return index < finalCount ? 'text-ink-900' : 'text-ink-500';
+}
+
 export type VoiceLiveTranscriptProps = {
   text: LiveText;
   status: LiveStatus;
   /** Example phrases for new users. Returning users get a clean, quiet panel. */
   showHint: boolean;
   onEdit: () => void;
+  /** While adding more: the note so far. It stays in place, quieter, and the new words follow it. */
+  earlier?: string | null;
 };
 
-export function VoiceLiveTranscript({ text, status, showHint, onEdit }: VoiceLiveTranscriptProps) {
+export function VoiceLiveTranscript({ text, status, showHint, onEdit, earlier = null }: VoiceLiveTranscriptProps) {
   const { t } = useTranslation();
   const themeColors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const [contentHeight, setContentHeight] = React.useState(0);
   // Grows with the words up to a share of the screen, so it fits any phone and font size. Older lines then slide under the fade.
   const maxHeight = Math.round(useWindowDimensions().height * voiceTextScreenShare);
-  const words = splitWords(`${text.final}${text.interim}`);
-  const finalCount = splitWords(text.final).length;
+  const earlierWords = splitWords(earlier ?? '');
+  const words = [...earlierWords, ...splitWords(`${text.final}${text.interim}`)];
+  const earlierCount = earlierWords.length;
+  const finalCount = earlierCount + splitWords(text.final).length;
   const isEmpty = words.length === 0;
 
   return (
@@ -83,10 +93,11 @@ export function VoiceLiveTranscript({ text, status, showHint, onEdit }: VoiceLiv
                       // Index keys: a word refines in place while Soniox firms it up, it does not re-enter.
                       // eslint-disable-next-line react/no-array-index-key
                       key={index}
-                      entering={reducedMotion ? undefined : wordEntering}
+                      // Earlier words were already on screen in Review: only the new ones rise in.
+                      entering={reducedMotion || index < earlierCount ? undefined : wordEntering}
                       layout={reducedMotion ? undefined : wordLayout}
                     >
-                      <Text className={`text-body-l ${index < finalCount ? 'text-ink-900' : 'text-ink-500'}`}>{word}</Text>
+                      <Text className={`text-body-l ${wordTone(index, earlierCount, finalCount)}`}>{word}</Text>
                     </Animated.View>
                   ))}
                 </View>

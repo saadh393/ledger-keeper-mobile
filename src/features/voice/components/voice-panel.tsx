@@ -25,13 +25,15 @@ export type VoicePanelProps = {
   barHeight: number;
   phase: VoicePhase;
   credits: number | null;
+  /** Opens the paywall from the credit-limit line in Review. */
+  onGetCredits: () => void;
 };
 
 /**
  * Transcript, review and status, floating over the screen above the dock.
  * Rendered inside the AI bar, which turns transparent, so the glow fades into whatever is behind.
  */
-export function VoicePanel({ voice, barHeight, phase, credits }: VoicePanelProps) {
+export function VoicePanel({ voice, barHeight, phase, credits, onGetCredits }: VoicePanelProps) {
   const [panelHeight, setPanelHeight] = React.useState(0);
   const layout = useReducedMotion() ? undefined : grow;
 
@@ -43,8 +45,14 @@ export function VoicePanel({ voice, barHeight, phase, credits }: VoicePanelProps
       <Animated.View layout={layout} testID="voice-panel" className="absolute inset-x-3" style={{ bottom: barHeight }} onLayout={event => setPanelHeight(event.nativeEvent.layout.height)}>
         {voice.isReviewing
           ? <VoiceReview draft={voice.draft} onChangeDraft={voice.setDraft} autoFocus={voice.focusDraft} />
-          : <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} showHint={voice.showHint} onEdit={voice.edit} />}
-        <VoiceRecordingBar hitLimit={voice.stopReason === 'time-limit'} credits={credits} phase={phase} />
+          : <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} showHint={voice.showHint} onEdit={voice.edit} earlier={voice.isAppending ? voice.draft : null} />}
+        <VoiceRecordingBar
+          stopReason={voice.isReviewing ? voice.stopReason : null}
+          credits={credits}
+          creditSecondsLeft={voice.capReason === 'credit-limit' ? voice.secondsLeft : null}
+          phase={phase}
+          onGetCredits={onGetCredits}
+        />
       </Animated.View>
     </>
   );

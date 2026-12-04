@@ -69,6 +69,7 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
     rateCard: rateCard.data,
     voiceTap: voice.tap,
     voiceHold: voice.hold,
+    openUpsell: () => setIsUpsellOpen(true),
     upsell: (isUpsellOpen || isCreditRefused) && voiceCost !== null ? { balance: balance ?? 0, voiceCost, close: closeUpsell } : null,
     text,
     trimmed,

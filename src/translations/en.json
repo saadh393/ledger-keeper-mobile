@@ -988,8 +988,11 @@
     "addMore": "Add more",
     "appendFailed": "Couldn't add more. Try again.",
     "appendOffline": "Live text is off, so this part wasn't added.",
+    "creditLimit": "Your credits covered this much. You can still send it.",
+    "creditSecondsLeft": "{{seconds}} s left on your credits",
     "credits": "≈{{credits}} credits",
     "discard": "Discard recording",
+    "discarded": "Note discarded",
     "editHint": "Stops listening so you can fix the words",
     "failed": "Couldn't transcribe this note",
     "finishing": "Finishing…",
@@ -1013,9 +1016,12 @@
     "reviewOffline": "Voice note is ready. Your words appear after you send.",
     "reviewPlaceholder": "Type what you said",
     "send": "Send recording",
+    "stopAdding": "Stop adding",
     "tapToEdit": "Tap to edit",
+    "textLimit": "Text limit reached",
     "timer": "{{elapsed}} / {{max}}",
     "tooShort": "Recording is too short",
-    "unavailable": "Voice notes are unavailable right now"
+    "unavailable": "Voice notes are unavailable right now",
+    "undo": "Undo"
   }
 }

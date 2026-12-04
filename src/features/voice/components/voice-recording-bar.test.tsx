@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { VoiceRecordingBar } from '@/features/voice/components/voice-recording-bar';
-import { render, screen } from '@/lib/test-utils';
+import { fireEvent, render, screen } from '@/lib/test-utils';
 
-const base = { hitLimit: false, credits: 3, phase: 'connecting' as const };
+const base = { stopReason: null, credits: 3, creditSecondsLeft: null, phase: 'connecting' as const, onGetCredits: jest.fn() };
 
 describe('voiceRecordingBar', () => {
   it('shows the status and the credit estimate, with no clock', () => {
@@ -13,8 +13,28 @@ describe('voiceRecordingBar', () => {
   });
 
   it('shows the time limit message when the limit is hit', () => {
-    render(<VoiceRecordingBar {...base} hitLimit />);
+    render(<VoiceRecordingBar {...base} stopReason="time-limit" />);
     expect(screen.getByTestId('voice-limit')).toHaveTextContent('Time limit reached');
+    expect(screen.queryByTestId('voice-get-credits')).toBeNull();
+  });
+
+  it('reassures after a credit stop and offers credits', () => {
+    const onGetCredits = jest.fn();
+    render(<VoiceRecordingBar {...base} stopReason="credit-limit" onGetCredits={onGetCredits} />);
+    expect(screen.getByTestId('voice-limit')).toHaveTextContent(/Your credits covered this much. You can still send it./);
+    fireEvent.press(screen.getByTestId('voice-get-credits'));
+    expect(onGetCredits).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the text limit message', () => {
+    render(<VoiceRecordingBar {...base} stopReason="text-limit" />);
+    expect(screen.getByTestId('voice-limit')).toHaveTextContent('Text limit reached');
+  });
+
+  it('counts down the last seconds the credits pay for, in place of the estimate', () => {
+    render(<VoiceRecordingBar {...base} phase="live" creditSecondsLeft={7} />);
+    expect(screen.getByTestId('voice-credit-countdown')).toHaveTextContent('7 s left on your credits');
+    expect(screen.queryByTestId('voice-credits')).toBeNull();
   });
 
   it('shows the review status once the mic stops', () => {
