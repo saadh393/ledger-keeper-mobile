@@ -78,3 +78,4 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | 2026-12-05 | debt-draft repayment | Approved C (sentence + before → after). Added "Record as settled" for no open loans (needs backend, see spec). Spec in `debt-draft-repayment.md`. |
 | 2026-12-05 | clarification | Approved A (one blank in the sentence) for all control types. Spec in `clarification.md`. |
 | 2026-12-05 | all sentence cards | Filled slot fill changed from `paper-200` to `paper-100`: in light mode `paper-200` equals the card colour. |
+| 2026-12-05 | transaction-draft | First round: current + A (sentence), B (sentence + live ledger-row preview that stays as the saved row), C (sentence + month impact before → after, needs backend month totals). Awaiting a pick. |
