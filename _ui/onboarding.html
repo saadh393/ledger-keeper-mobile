@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Onboarding · illustrated pages</title>
+<title>Onboarding · approved</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Shared tokens and components copied from debt-draft-missing-fields.html (approved). Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -275,20 +275,27 @@ textarea.input { resize: none; display: block; }
 .car.last .car-legal { opacity: 1; transition-delay: calc(200ms * var(--slow)); }
 .car .spin { border-color: currentColor; border-top-color: transparent; }
 
-/* Paper skin (B and C): the app's own surfaces, accent for action */
-.car.paper { --bg: var(--paper-100); --fg: var(--ink-900); --fg2: var(--ink-700); --fab-bg: var(--accent); --fab-fg: var(--on-accent); --g-bg: var(--paper-100); --g-fg: var(--ink-900); --g-line: var(--border-strong); }
-
-/* Tone skin (A): the page takes the colour that means what the page says.
-   Blue = action (you speak), wheat = draft (you check), forest = done and safe. Light: tone-500 page. Dark: deep tone page. */
-.car.tone { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; --slab: #ffffff; --slab-ink: #1f1f1f; --slab-ink2: #575b5f; }
-.car.tone[data-tone="blue"] { --bg: #1a73e8; --fg: #ffffff; --fg2: rgba(255,255,255,.84); --fab-bg: #ffffff; --fab-fg: #1a73e8; --ext: #0b4fb3; --tint: #1a73e8; }
-.car.tone[data-tone="wheat"] { --bg: #f9ab00; --fg: #1f1f1f; --fg2: rgba(31,31,31,.76); --fab-bg: #1f1f1f; --fab-fg: #f9ab00; --ext: #b06000; --tint: #b06000; }
-.car.tone[data-tone="forest"] { --bg: #188038; --fg: #ffffff; --fg2: rgba(255,255,255,.84); --fab-bg: #ffffff; --fab-fg: #188038; --ext: #0d5a26; --tint: #188038; }
-:root[data-theme="dark"] .car.tone { --g-bg: #131314; --g-fg: #e3e3e3; --g-line: #444746; --slab: #282a2c; --slab-ink: #e3e3e3; --slab-ink2: #a8abaf; --fg: #e3e3e3; }
-:root[data-theme="dark"] .car.tone[data-tone="blue"] { --bg: #1f3760; --fg2: rgba(211,227,253,.78); --fab-bg: #8ab4f8; --fab-fg: #062e6f; --ext: #10213f; --tint: #8ab4f8; }
-:root[data-theme="dark"] .car.tone[data-tone="wheat"] { --bg: #3a2f0b; --fg2: rgba(253,214,99,.78); --fab-bg: #fdd663; --fab-fg: #3a2f0b; --ext: #1f1904; --tint: #fdd663; }
-:root[data-theme="dark"] .car.tone[data-tone="forest"] { --bg: #0f2e1a; --fg2: rgba(129,201,149,.82); --fab-bg: #81c995; --fab-fg: #0f2e1a; --ext: #06180c; --tint: #81c995; }
+/* Page colour: the page takes the colour that means what the page says.
+   Blue = you act, wheat = draft, forest = done and safe.
+   Light: tone-500 page. Dark: deep tone page, except wheat, which keeps the light look (the deep wheat read as mud). */
+.car.tone { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; }
+.car.tone[data-tone="blue"] { --bg: #1a73e8; --fg: #ffffff; --fg2: rgba(255,255,255,.86); --fab-bg: #ffffff; --fab-fg: #1a73e8; }
+.car.tone[data-tone="wheat"] { --bg: #f9ab00; --fg: #1f1f1f; --fg2: rgba(31,31,31,.78); --fab-bg: #1f1f1f; --fab-fg: #f9ab00; }
+.car.tone[data-tone="forest"] { --bg: #188038; --fg: #ffffff; --fg2: rgba(255,255,255,.86); --fab-bg: #ffffff; --fab-fg: #188038; }
+:root[data-theme="dark"] .car.tone { --g-bg: #131314; --g-fg: #e3e3e3; --g-line: #444746; }
+:root[data-theme="dark"] .car.tone[data-tone="blue"] { --bg: #1f3760; --fg: #e3e3e3; --fg2: rgba(211,227,253,.8); --fab-bg: #8ab4f8; --fab-fg: #062e6f; }
+:root[data-theme="dark"] .car.tone[data-tone="forest"] { --bg: #0f2e1a; --fg: #e3e3e3; --fg2: rgba(129,201,149,.84); --fab-bg: #81c995; --fab-fg: #0f2e1a; }
+:root[data-theme="dark"] .car.tone[data-tone="wheat"] { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; }
 .car.tone .dots i { background: var(--fg); }
+
+/* Picture colours belong to each page, so a page keeps its look while it slides away. */
+.car-slide { --slab: #ffffff; --slab-ink: #1f1f1f; --slab-ink2: #575b5f; --slot-on: #f0f4f9; }
+.car-slide[data-tone="blue"] { --ext: #0b4fb3; --tint: #1a73e8; --mic-bg: #ffffff; --mic-fg: #1a73e8; --line: #ffffff; }
+.car-slide[data-tone="wheat"] { --ext: #b06000; --tint: #b06000; }
+.car-slide[data-tone="forest"] { --ext: #0d5a26; --tint: #188038; }
+:root[data-theme="dark"] .car-slide:not([data-tone="wheat"]) { --slab: #282a2c; --slab-ink: #e3e3e3; --slab-ink2: #a8abaf; --slot-on: #131314; }
+:root[data-theme="dark"] .car-slide[data-tone="blue"] { --ext: #10213f; --tint: #8ab4f8; --mic-bg: #8ab4f8; --mic-fg: #062e6f; --line: #d3e3fd; }
+:root[data-theme="dark"] .car-slide[data-tone="forest"] { --ext: #06180c; --tint: #81c995; }
 
 /* A: app pieces as solid 3D slabs */
 .art { position: absolute; inset: 0; perspective: 1100px; }
@@ -300,13 +307,12 @@ textarea.input { resize: none; display: block; }
 .ground { position: absolute; inset: 18px; border-radius: 48px; background: rgba(0,0,0,.28); filter: blur(22px); }
 .slab { background: var(--slab); color: var(--slab-ink); border-radius: 18px; transition: background-color calc(520ms * var(--slow)) var(--ease-color); }
 .slab::before, .slab::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ext); transform: translateZ(-5px); transition: background-color calc(520ms * var(--slow)) var(--ease-color); }
-.slab::after { transform: translateZ(-10px); }
+.slab::before { z-index: -1; }
+.slab::after { transform: translateZ(-10px); z-index: -2; }
 .slab > * { transform: translateZ(.5px); }
 .slab.tint { background: var(--tint); color: var(--bg); }
-.slab.ok { background: #188038; color: #fff; }
-:root[data-theme="dark"] .slab.ok { background: #81c995; color: #0f2e1a; }
+.slab.ok { background: #188038; color: #ffffff; --ext: #0d5a26; }
 .slab.go { background: #1a73e8; color: #fff; }
-:root[data-theme="dark"] .slab.go { background: #8ab4f8; color: #062e6f; }
 .p-row { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
 .p-row .ttile { width: 44px; height: 44px; }
 .p-row b { display: block; font-size: 17px; line-height: 22px; }
@@ -318,94 +324,54 @@ textarea.input { resize: none; display: block; }
 .p-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; font-size: 12px; font-weight: 600; color: var(--slab-ink2); }
 .p-head .tile { width: 24px; height: 24px; border-radius: 8px; }
 .p-slot { display: inline-block; padding: 0 8px; border-radius: 9px; line-height: 26px; border: 1.5px dashed #f9ab00; color: var(--slab-ink2); transition: background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
-.p-slot.on { border: 1.5px solid transparent; background: #f0f4f9; color: var(--slab-ink); }
-:root[data-theme="dark"] .p-slot.on { background: #131314; }
+.p-slot.on { border: 1.5px solid transparent; background: var(--slot-on); color: var(--slab-ink); }
 .p-chip { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 40px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .p-chip svg { color: var(--tint); }
 
-/* B: one scene that changes shape */
-.scene { position: absolute; inset: 0; }
-.obj { position: absolute; overflow: hidden; background: var(--surface-container); }
-.obj > .face { position: absolute; inset: 0; }
-.s-bub { display: flex; align-items: center; padding: 0 18px; font-size: 16px; line-height: 22px; }
-.s-wave { position: absolute; right: 24px; display: flex; align-items: center; gap: 4px; height: 40px; }
-.s-wave i { width: 4px; height: 100%; border-radius: 4px; background: var(--accent); transform-origin: center; }
-.s-mic { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
-.s-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
-.s-card { padding: 14px 16px; }
-.s-card .p-head { padding: 0 0 6px; }
-.s-card .p-sent { padding: 4px 0 0; font-size: 18px; line-height: 32px; color: var(--ink-700); }
-.s-card .p-slot { color: var(--ink-500); }
-.s-card .p-slot.on { background: var(--paper-100); color: var(--ink-900); }
-.s-save { position: absolute; right: 16px; bottom: 14px; }
-.s-list { position: absolute; left: 24px; right: 24px; border-radius: 24px; background: var(--surface-container); padding: 0 16px; }
-.s-list .lrow + .lrow { border-top: 1px solid var(--border); }
-.s-lock { position: absolute; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--forest-100); color: var(--forest-500); box-shadow: 0 0 0 4px var(--paper-100); }
-.s-facts { position: absolute; left: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
-.s-facts .chip { min-height: 36px; font-size: 13px; font-weight: 600; background: var(--paper-100); }
-.s-facts .chip svg { color: var(--forest-500); }
+/* Page 3: your rows stay on the phone. Bank, ads and data buyers bounce off the ring and get struck out. */
+.s3-ring { position: absolute; left: -14px; top: -10px; width: 248px; height: 248px; border-radius: 50%; border: 2.5px dashed rgba(255,255,255,.75); transform: translateZ(1px); }
+:root[data-theme="dark"] .s3-ring { border-color: rgba(129,201,149,.7); }
+.s3-screen { display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; height: 100%; box-sizing: border-box; }
+.s3-top { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--tint); }
+.s3-row { display: flex; align-items: center; gap: 8px; }
+.s3-row i { width: 22px; height: 22px; border-radius: 7px; flex: none; background: var(--wheat-200); }
+.s3-row i.in { background: var(--forest-100); }
+.s3-row b { flex: 1; height: 7px; border-radius: 4px; background: var(--slab-ink2); opacity: .3; }
+.s3-row em { width: 26px; height: 7px; border-radius: 4px; background: var(--slab-ink); opacity: .55; }
+.s3-tok { border-radius: 50%; display: grid; place-items: center; color: var(--slab-ink); }
+.s3-tok { transform-style: preserve-3d; }
+/* The icon stands up and faces the viewer (undoes the floor tilt), like a sign on its coin. */
+.s3-tok > .face { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%; background: var(--slab); box-shadow: 0 6px 14px -6px rgba(0,0,0,.45); transform-origin: 50% 100%; transform: translateZ(2px) rotateZ(28deg) rotateX(-46deg) translateY(-14px); }
+.s3-tok .x { position: absolute; left: 9px; right: 9px; top: calc(50% - 2px); height: 4px; border-radius: 4px; background: #d93025; box-shadow: 0 0 0 2px var(--slab); transform: rotate(-45deg) scaleX(0); transition: transform var(--t-indicator) var(--spring-indicator); }
+:root[data-theme="dark"] .s3-tok .x { background: #f28b82; }
+.s3-tok.out .x { transform: rotate(-45deg); }
 
-/* C: stickers you can move */
-.car.big .car-top { order: -2; }
-.car.big .car-text { order: -1; min-height: 168px; padding-top: 8px; }
-.car.big .car-h { font-size: 36px; line-height: 42px; letter-spacing: -.025em; }
-.stk { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 22px; border: 4px solid var(--stk-edge); box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 18px -6px rgba(0,0,0,.28); touch-action: none; cursor: grab; font-weight: 700; white-space: nowrap; transition: box-shadow var(--t-color) var(--ease-color); }
-:root { --stk-edge: #ffffff; }
-:root[data-theme="dark"] { --stk-edge: #e3e3e3; }
-.stk.lift { cursor: grabbing; box-shadow: 0 2px 4px rgba(0,0,0,.18), 0 22px 34px -10px rgba(0,0,0,.4); z-index: 5; }
-.stk.round { border-radius: 50%; }
-.stk.blue { background: var(--accent); color: var(--on-accent); }
-.stk.clay { background: var(--clay-500); color: var(--paper-100); }
-.stk.wheat { background: var(--wheat-500); color: #1f1f1f; }
-.stk.forest { background: var(--forest-500); color: var(--paper-100); }
-.stk.plain { background: var(--paper-100); color: var(--ink-900); }
-.stk.plain svg { color: var(--ink-700); }
-.stk.dash { background: var(--paper-100); color: var(--ink-500); outline: 2px dashed var(--wheat-500); outline-offset: -10px; }
+/* Page 1: the story picture (your words, the mic, the voice wave) */
+.s1-bub { position: absolute; right: 24px; top: 92px; width: 236px; height: 52px; display: flex; align-items: center; padding: 0 18px; border-radius: 22px 22px 6px 22px; background: var(--slab); color: var(--slab-ink); font-size: 16px; line-height: 22px; font-weight: 500; box-shadow: 0 12px 28px -10px rgba(0,0,0,.4); }
+.s1-mic { position: absolute; left: calc(50% - 32px); top: 190px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--mic-bg); color: var(--mic-fg); box-shadow: 0 12px 28px -10px rgba(0,0,0,.45); }
+.s1-mic .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--line); opacity: 0; }
+.s1-wave { position: absolute; left: calc(50% - 64px); top: 282px; display: flex; align-items: center; gap: 4px; height: 40px; }
+.s1-wave i { width: 4px; height: 100%; border-radius: 4px; background: var(--line); opacity: .9; }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Onboarding · round 3 · illustrated pages</h1>
-    <p>Three swipe pages, big pictures, few words: say it, nothing saves without your tap, your money stays yours. The arrow button grows into "Continue with Google" on the last page. Swipe, tap the dots, or tap Skip. Every claim matches the app's data-safety sheet.</p>
+    <h1>Onboarding · approved (story + colour pages)</h1>
+    <p>Phone 1 is live: swipe, tap the dots, Skip, or the arrow. The arrow grows into "Continue with Google" on page 3. Phones 2–7 freeze each state. Page 1 is the story picture on blue, page 2 the draft in 3D on wheat (same in both themes), page 3 the phone that keeps your rows, on green.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
     <div class="ctl">Motion <div class="tog" id="slow"><button data-v="1" aria-pressed="true">Normal</button><button data-v="4" aria-pressed="false">Slow ×4</button></div></div>
-    <button class="chrome-btn" id="resetAll">Reset all</button>
+    <button class="chrome-btn" id="resetAll">Replay</button>
   </div>
 </header>
 
-<main class="strip">
+<main class="strip" id="strip">
   <section class="col">
-    <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
+    <div class="col-head"><h2><span class="tag new">Live</span> Whole flow</h2><button class="replay" data-replay="0">Replay</button></div>
     <ul class="why">
-      <li>Opens on a sign-in form. No picture, no reason to trust it yet.</li>
-      <li>Nothing says what happens to money data.</li>
-    </ul>
-    <div class="phone"><div class="mount"></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">A</span> Colour pages</h2><button class="replay" data-replay="1">Replay</button></div>
-    <ul class="why">
-      <li>Each page is one meaning colour: blue = you act, yellow = draft, green = done and safe.</li>
-      <li>The pictures are real app pieces (a row, a draft, the book) as solid 3D blocks that rise and click.</li>
-    </ul>
-    <div class="phone"><div class="mount"></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">B</span> One story</h2><button class="replay" data-replay="2">Replay</button></div>
-    <ul class="why">
-      <li>One object changes shape across the pages: your words become a draft, the draft becomes a row in your books.</li>
-      <li>Calm, the app's own colours. The lock lands on the books at the end.</li>
-    </ul>
-    <div class="phone"><div class="mount"></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">C</span> Stickers</h2><button class="replay" data-replay="3">Replay</button></div>
-    <ul class="why">
-      <li>Big words on top, a pile of stickers below. Drag them around: it is a toy before it is a form.</li>
-      <li>Sticker colours keep their meaning (red expense, yellow draft, green done).</li>
+      <li>Blue: your words and the voice wave. Wheat: a draft fills, Save, the tick drops. Green: your rows stay on the phone; bank, ads and data buyers bounce off.</li>
     </ul>
     <div class="phone"><div class="mount"></div></div>
   </section>
@@ -619,7 +585,7 @@ function Flow(root, pages) {
     root.querySelectorAll('.page [data-st]').forEach((n, i) => enter(n, { dy: 10, delay: i * 50 }));
   }
   start();
-  return { reset: start };
+  return { reset: start, go: k => api.go(k) };
 }
 
 /* Shared end screen: the home with an optional greeting, shortcuts and rows. */
@@ -715,6 +681,8 @@ Object.assign(ICONS, {
   server: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
   bell: '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
   card: '<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',
+  megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  tag: '<path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.41l8.83 8.83a2 2 0 0 0 2.82 0l7.17-7.17a2 2 0 0 0 0-2.82z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   bank: '<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 8 5H4z"/>',
   trash: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/>',
@@ -776,7 +744,8 @@ const SLIDES = [
   { tone: 'wheat', h: 'Nothing saves without your tap.', s: 'The AI writes a draft. You check it, then you save it. Or you do not.' },
   { tone: 'forest', h: 'Your money stays yours.', s: 'No bank login. No ads. We never sell your data.' },
 ];
-const FACTS = [['bank', 'No bank login'], ['ban', 'No ads'], ['shield', 'Never sold']];
+/* Page 3 tokens: icon, x, y in the plane, then the lean toward the phone (dx, dy). */
+const S3_TOKENS = [['bank', -44, 92, 14, 0], ['megaphone', 168, -38, -10, 10], ['tag', 172, 178, -10, -10]];
 
 async function typeInto(el, text, live, speed = 34) {
   el.innerHTML = '<span></span><span class="caret"></span>';
@@ -791,7 +760,7 @@ async function typeInto(el, text, live, speed = 34) {
 }
 
 /* skin: 'tone' | 'paper' | 'paper big'. Either arts (one picture per slide, slides move) or scene (one picture that changes). */
-function Carousel(el, api, { skin, arts, scene }) {
+function Carousel(el, api, { skin, arts, scene, start = 0 }) {
   const n = SLIDES.length;
   let i = -1;
   let playTok = 0;
@@ -799,7 +768,7 @@ function Carousel(el, api, { skin, arts, scene }) {
   el.classList.add('carpage');
   el.innerHTML = `<div class="car ${skin}" data-tone="${SLIDES[0].tone}">
     <div class="car-top"><span class="car-brand">${LOGO(24)}<span>Ledger Keeper</span></span><button class="car-skip" data-r="skip">Skip</button></div>
-    <div class="car-view" data-r="view">${scene ? `<div class="scene" data-r="scene">${scene.html}</div>` : `<div class="car-track" data-r="track">${arts.map(a => `<div class="car-slide"><div class="art">${a.html}</div></div>`).join('')}</div>`}</div>
+    <div class="car-view" data-r="view">${scene ? `<div class="scene" data-r="scene">${scene.html}</div>` : `<div class="car-track" data-r="track">${arts.map((a, k) => `<div class="car-slide" data-tone="${SLIDES[k].tone}"><div class="art">${a.html}</div></div>`).join('')}</div>`}</div>
     <div class="car-text"><h2 class="car-h" data-r="h"></h2><p class="car-sub" data-r="s"></p></div>
     <div class="car-foot"><div class="dots" data-r="dots">${SLIDES.map((_, k) => `<button aria-label="Page ${k + 1}" data-k="${k}"><i></i></button>`).join('')}</div>
       <button class="fab" data-r="fab" aria-label="Next"><span class="fab-arrow">${ic('next', 22, 2.2)}</span><span class="fab-g">${GOOGLE}<span>Continue with Google</span></span></button></div>
@@ -880,18 +849,20 @@ function Carousel(el, api, { skin, arts, scene }) {
     await api.sleep(600);
     if (api.alive(g0)) api.next();
   };
-  if (track && dur(1)) track.style.transition = 'none';
-  goTo(0, true);
+  if (track) track.style.transition = 'none';
+  goTo(start, true);
   if (track) { track.getBoundingClientRect(); track.style.transition = ''; }
   [...car.querySelectorAll('.car-top, .car-text > *, .car-foot')].forEach((x, k) => enter(x, { dy: 10, delay: 80 + k * 45 }));
 }
 
-/* Rise a 3D slab to its height (z) on the pop spring. */
+/* Move a 3D slab to its height (z) on the pop spring. Transform only: opacity or filter on a 3D block flattens it,
+   and its back layers then paint over its face. */
 function rise(pc, { from = 0, delay = 0 } = {}) {
   const z = Number(pc.dataset.z || 0);
   pc.style.transform = `translateZ(${z}px)`;
+  pc.style.visibility = '';
   if (!dur(1)) return;
-  pc.animate([{ transform: `translateZ(${from}px)`, opacity: 0 }, { transform: `translateZ(${z}px)`, opacity: 1 }], { duration: dur(600), delay: dur(delay), easing: SPR.pop, fill: 'backwards' });
+  pc.animate([{ transform: `translateZ(${from}px) scale(.94)` }, { transform: `translateZ(${z}px)` }], { duration: dur(600), delay: dur(delay), easing: SPR.pop, fill: 'backwards' });
 }
 function sinkPress(pc) {
   const z = Number(pc.dataset.z || 0);
@@ -901,24 +872,26 @@ function sinkPress(pc) {
 const at = (x, y, w, h, z, extra = '') => `style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}" data-z="${z}"`;
 
 /* ── A: tone pages with app pieces in 3D ─── */
-const A_ARTS = [
+const WAVE = Array.from({ length: 30 }, (_, j) => 0.3 + Math.abs(Math.sin(j * 1.7)) * 0.7);
+const ARTS = [
   {
-    html: `<div class="float"><div class="iso"><div class="ground"></div>
-      <div class="pc slab" data-p="mic" ${at(-6, 120, 96, 96, 18, 'border-radius:50%;display:grid;place-items:center')}><span style="color:var(--tint);display:grid">${ic('mic', 40, 2)}</span></div>
-      <div class="pc slab p-bub" data-p="bub" ${at(60, 92, 190, 52, 64, 'border-radius:20px 20px 6px 20px')}><span data-r="t"></span></div>
-      <div class="pc slab p-row" data-p="row" ${at(-14, -4, 246, 76, 118)}><span class="ttile expense">${ic('utensils', 22, 1.8)}</span><span><b>Lunch</b><small>Food · Today</small></span><span class="amt num">−৳320</span></div>
-    </div></div>`,
+    html: `<div class="s1-bub" data-p="bub"><span data-r="t"></span></div>
+      <div class="s1-mic" data-p="mic"><span class="ring"></span><span class="ring"></span>${ic('mic', 26, 2)}</div>
+      <div class="s1-wave" data-p="wave">${WAVE.slice(0, 22).map(() => '<i></i>').join('')}</div>`,
     async play(host, { live, wait }) {
       const p = k => host.querySelector(`[data-p="${k}"]`);
-      p('row').style.opacity = 0;
-      p('bub').querySelector('[data-r="t"]').textContent = '';
-      rise(p('mic'), { from: 80 });
-      rise(p('bub'), { from: 20, delay: 120 });
+      const t = p('bub').querySelector('[data-r="t"]');
+      t.textContent = '';
+      enter(p('mic'), { dy: 12, delay: 60, scale: 0.94 });
+      enter(p('bub'), { dy: 10, delay: 140 });
+      p('mic').querySelectorAll('.ring').forEach((r, j) => dur(1) && r.animate([{ opacity: 0.7, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.8)' }], { duration: dur(1200), delay: dur(200 + j * 400), iterations: 2, easing: 'ease-out' }));
+      p('wave').querySelectorAll('i').forEach((b, j) => {
+        b.getAnimations().forEach(x => x.cancel());
+        b.style.transform = `scaleY(${dur(1) ? 0.2 : WAVE[j]})`;
+        if (dur(1)) b.animate([{ transform: 'scaleY(.2)' }, { transform: `scaleY(${WAVE[j]})` }, { transform: 'scaleY(.2)' }], { duration: 700 * SLOW, delay: j * 40 * SLOW, iterations: Infinity, easing: 'ease-in-out' });
+      });
       if (!await wait(380)) return;
-      if (!await typeInto(p('bub').querySelector('[data-r="t"]'), 'spent 320 on lunch', live)) return;
-      if (!await wait(220)) return;
-      p('row').style.opacity = '';
-      rise(p('row'), { from: 64 });
+      await typeInto(t, 'spent 320 on lunch', live);
     },
   },
   {
@@ -928,14 +901,14 @@ const A_ARTS = [
         <p class="p-sent" style="margin:0"><span class="p-slot" data-s="0">spent</span> <span class="p-slot num" data-s="1">৳ how much</span> on <span class="p-slot" data-s="2">what?</span></p>
       </div>
       <div class="pc slab go" data-p="save" ${at(110, 160, 118, 50, 58, 'border-radius:999px;display:grid;place-items:center;font-size:16px;font-weight:700')}><span>Save</span></div>
-      <div class="pc slab ok" data-p="ok" ${at(176, -30, 74, 74, 112, 'border-radius:50%;display:grid;place-items:center')}><span style="display:grid">${ic('check', 36, 3)}</span></div>
+      <div class="pc slab ok" data-p="ok" ${at(168, 0, 66, 66, 60, 'border-radius:50%;display:grid;place-items:center')}><span style="display:grid">${ic('check', 36, 3)}</span></div>
     </div></div>`,
     async play(host, { wait }) {
       const p = k => host.querySelector(`[data-p="${k}"]`);
       const vals = ['Spent', '৳320', 'Lunch'];
       const empty = ['spent', '৳ how much', 'what?'];
       host.querySelectorAll('.p-slot').forEach((s, k) => { s.classList.remove('on'); s.textContent = empty[k]; });
-      p('ok').style.opacity = 0;
+      p('ok').style.visibility = 'hidden';
       rise(p('card'), { from: 70 });
       rise(p('save'), { from: 10, delay: 140 });
       if (!await wait(560)) return;
@@ -948,222 +921,73 @@ const A_ARTS = [
       if (!await wait(200)) return;
       sinkPress(p('save'));
       if (!await wait(220)) return;
-      p('ok').style.opacity = '';
-      rise(p('ok'), { from: 40 });
+      rise(p('ok'), { from: 220 });
     },
   },
   {
     html: `<div class="float"><div class="iso"><div class="ground"></div>
-      <div class="pc slab" data-p="book" ${at(30, 30, 160, 160, 14, 'border-radius:36px;display:grid;place-items:center')}><span style="display:grid">${LOGO(104)}</span></div>
-      <div class="pc slab" data-p="lock" ${at(84, 70, 62, 54, 118, 'border-radius:14px;display:grid;place-items:center')}><span style="display:grid;color:var(--tint)">${ic('lock', 30, 2.4)}</span></div>
-      ${FACTS.map(([icon, label], k) => `<div class="pc slab p-chip" data-p="f${k}" ${at([-46, 120, 128][k], [182, -40, 168][k], [150, 98, 118][k], 40, [44, 76, 34][k], 'height:40px;border-radius:999px')}>${ic(icon, 16, 2)}${label}</div>`).join('')}
+      <div class="pc s3-ring" data-p="ring"></div>
+      <div class="pc slab" data-p="phone" ${at(62, 22, 100, 176, 20, 'border-radius:22px')}>
+        <div class="s3-screen">
+          <div class="s3-top">${ic('shield', 13, 2.4)}On this phone</div>
+          ${['', 'in', '', ''].map(c => `<div class="s3-row"><i class="${c}"></i><b></b><em></em></div>`).join('')}
+        </div>
+      </div>
+      ${S3_TOKENS.map(([icon, x, y], k) => `<div class="pc slab s3-tok" data-p="t${k}" ${at(x, y, 58, 58, 26)}><span class="face">${ic(icon, 26, 2.2)}<span class="x"></span></span></div>`).join('')}
     </div></div>`,
     async play(host, { wait }) {
       const p = k => host.querySelector(`[data-p="${k}"]`);
-      rise(p('book'), { from: 60 });
-      FACTS.forEach((_, k) => rise(p(`f${k}`), { from: 0, delay: 260 + k * 50 }));
-      rise(p('lock'), { from: 240, delay: 120 });
-      if (!await wait(700)) return;
-      sinkPress(p('lock'));
-    },
-  },
-];
-function VariantA(root) {
-  return Flow(root, [
-    (el, api) => Carousel(el, api, { skin: 'tone', arts: A_ARTS }),
-    currencyPage,
-    (el, api) => homePage(el, api, { code: api.data.code }),
-  ]);
-}
-
-/* ── B: one scene that changes shape ──────── */
-const B_OLD = [
-  { kind: 'expense', title: 'Rickshaw', cat: 'Transport', amount: 60, icon: 'bus' },
-  { kind: 'income', title: 'Logo job', cat: 'Freelance', amount: 12000, icon: 'brief' },
-];
-/* Where the one object sits on each page (inside the 344 px wide view). */
-const B_BOX = [
-  { left: 84, top: 96, width: 236, height: 52, radius: 22 },
-  { left: 24, top: 58, width: 296, height: 196, radius: 24 },
-  { left: 40, top: 66, width: 264, height: 60, radius: 14 },
-];
-function bFace(k) {
-  if (k === 0) return '<div class="face s-bub"><span data-r="t"></span></div>';
-  if (k === 1) return `<div class="face s-card"><div class="p-head"><span class="tile">${ic('pen', 13, 2)}</span><span>New expense</span></div>
-    <p class="p-sent"><span class="p-slot" data-s="0">spent</span> <span class="p-slot num" data-s="1">৳ how much</span> on <span class="nw"><span class="p-slot" data-s="2">what?</span>, under</span> <span class="p-slot" data-s="3">category?</span></p>
-    <button class="btn primary s-save" tabindex="-1">Save</button></div>`;
-  return `<div class="face">${row({ kind: 'expense', title: 'Lunch', cat: 'Food', amount: 320, icon: 'utensils' })}</div>`;
-}
-const B_SCENE = {
-  html: '<div class="obj" data-r="obj"></div><div data-r="sat"></div>',
-  async step(host, k, prev, { live, wait }) {
-    const obj = host.querySelector('[data-r="obj"]');
-    const sat = host.querySelector('[data-r="sat"]');
-    const box = B_BOX[k];
-    const from = prev < 0 ? null : obj.getBoundingClientRect();
-    const hostR = host.getBoundingClientRect();
-    /* Satellites leave fast; the object morphs; the new face fades in on top. */
-    [...sat.children].forEach((s) => {
-      if (!dur(1)) { s.remove(); return; }
-      s.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.98)' }], { duration: dur(130), easing: 'ease-in', fill: 'forwards' }).finished.then(() => s.remove());
-    });
-    const oldFace = obj.firstElementChild;
-    if (oldFace && dur(1)) {
-      oldFace.style.zIndex = 1;
-      oldFace.animate([{ opacity: 1 }, { opacity: 0, filter: 'blur(2px)' }], { duration: dur(140), easing: 'ease-in', fill: 'forwards' }).finished.then(() => oldFace.remove());
-    } else oldFace?.remove();
-    obj.insertAdjacentHTML('beforeend', bFace(k));
-    const face = obj.lastElementChild;
-    Object.assign(obj.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: `${box.radius}px`, background: k === 0 ? 'var(--paper-200)' : 'var(--surface-container)' });
-    if (from && dur(1)) {
-      obj.animate([
-        { left: `${from.left - hostR.left}px`, top: `${from.top - hostR.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: getComputedStyle(obj).borderRadius },
-        { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: `${box.radius}px` },
-      ], { duration: dur(600), easing: SPR.morph });
-      face.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: dur(220), delay: dur(110), easing: 'ease-out', fill: 'backwards' });
-    } else if (dur(1)) enter(obj, { dy: 10, delay: 120 });
-
-    if (k === 0) {
-      sat.innerHTML = `<div class="s-mic" style="left:${344 / 2 - 28}px;top:196px"><span class="s-ring"></span><span class="s-ring"></span>${ic('mic', 24, 2)}</div>
-        <div class="s-wave" style="left:${344 / 2 - 58}px;top:276px">${Array.from({ length: 22 }, () => '<i></i>').join('')}</div>`;
-      enter(sat.firstElementChild, { dy: 12, delay: 60, scale: 0.94 });
-      const bars = [...sat.querySelectorAll('.s-wave i')];
-      bars.forEach((b, j) => {
-        b.style.transform = 'scaleY(.2)';
-        if (dur(1)) b.animate([{ transform: 'scaleY(.2)' }, { transform: `scaleY(${0.3 + Math.abs(Math.sin(j * 1.7)) * 0.7})` }, { transform: 'scaleY(.2)' }], { duration: 700 * SLOW, delay: j * 40 * SLOW, iterations: Infinity, easing: 'ease-in-out' });
-      });
-      sat.querySelectorAll('.s-ring').forEach((r, j) => dur(1) && r.animate([{ opacity: 0.6, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.7)' }], { duration: dur(1200), delay: dur(j * 400), iterations: 2, easing: 'ease-out' }));
-      if (!await wait(300)) return;
-      await typeInto(face.querySelector('[data-r="t"]'), 'spent 320 on lunch', live);
-      return;
-    }
-    if (k === 1) {
-      const vals = ['Spent', '৳320', 'Lunch', 'Food'];
-      if (!await wait(420)) return;
-      for (const s of face.querySelectorAll('.p-slot')) {
-        s.classList.add('on');
-        textSwap(s, vals[Number(s.dataset.s)]);
-        pop(s);
-        if (!await wait(240)) return;
+      const toks = S3_TOKENS.map((_, k) => p(`t${k}`));
+      toks.forEach(t => t.classList.remove('out'));
+      rise(p('phone'), { from: 70 });
+      if (dur(1)) p('ring').animate([{ transform: 'translateZ(1px) scale(.7)' }, { transform: 'translateZ(1px)' }], { duration: dur(700), delay: dur(120), easing: SPR.pop, fill: 'backwards' });
+      toks.forEach((t, k) => rise(t, { from: 0, delay: 260 + k * 70 }));
+      if (!await wait(820)) return;
+      // Each one leans in toward the phone, meets the ring, springs back, and is struck out.
+      for (const [k, t] of toks.entries()) {
+        const [, , , dx, dy] = S3_TOKENS[k];
+        const z = Number(t.dataset.z);
+        if (dur(1)) t.animate([{ transform: `translateZ(${z}px)` }, { transform: `translate3d(${dx}px, ${dy}px, ${z}px)`, offset: 0.35 }, { transform: `translateZ(${z}px)` }], { duration: dur(520), easing: 'cubic-bezier(.2,0,0,1)' });
+        if (!await wait(180)) return;
+        t.classList.add('out');
+        if (!await wait(140)) return;
       }
-      const save = face.querySelector('.s-save');
-      pop(save);
-      if (!await wait(320)) return;
-      if (dur(1)) save.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: dur(420), easing: 'cubic-bezier(.2,0,0,1)' });
-      save.innerHTML = `${ic('check', 16, 2.4)}Saved`;
-      save.style.background = 'var(--forest-500)';
-      return;
-    }
-    /* k === 2: the row lands on top of the books, then the lock and the facts. */
-    sat.innerHTML = `<div class="s-list" style="top:58px;padding-top:76px;padding-bottom:4px">${B_OLD.map(r => row(r, 'BDT', 'Yesterday')).join('')}</div>
-      <div class="s-lock" style="right:12px;top:34px">${ic('lock', 22, 2.2)}</div>
-      <div class="s-facts" style="top:276px">${FACTS.map(([icon, label]) => `<span class="chip">${ic(icon, 15, 2)}${label}</span>`).join('')}</div>`;
-    host.appendChild(obj);
-    host.insertBefore(sat, obj);
-    const [list, lock, facts] = sat.children;
-    enter(list, { dy: 18, delay: 80, scale: 0.98 });
-    lock.style.opacity = 0;
-    [...facts.children].forEach((c, j) => enter(c, { dy: 10, delay: 520 + j * 50 }));
-    if (dur(1)) face.animate([{ backgroundColor: 'var(--selected)' }, { backgroundColor: 'transparent' }], { duration: dur(900), delay: dur(500), easing: 'ease-out', fill: 'backwards' });
-    if (!await wait(380)) return;
-    lock.style.opacity = '';
-    if (dur(1)) lock.animate([{ transform: 'translateY(-24px) scale(.94) rotate(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: dur(500), easing: SPR.pop });
-  },
-};
-function VariantB(root) {
-  return Flow(root, [
-    (el, api) => Carousel(el, api, { skin: 'paper', scene: B_SCENE }),
-    currencyPage,
-    (el, api) => homePage(el, api, { code: api.data.code }),
-  ]);
-}
-
-/* ── C: stickers you can move ─────────────── */
-const C_STICKERS = [
-  [
-    { cls: 'blue round', x: 36, y: 34, w: 104, h: 104, r: -8, html: ic('mic', 44, 2) },
-    { cls: 'clay', x: 168, y: 20, w: 140, h: 70, r: 7, html: '<span class="num" style="font-size:30px">−৳320</span>' },
-    { cls: 'plain', x: 150, y: 120, w: 160, h: 64, r: -4, html: `${ic('utensils', 22, 2)}<span style="font-size:20px">Lunch</span>` },
-    { cls: 'plain', x: 40, y: 168, w: 214, h: 56, r: 3, html: '<span style="font-size:15px;font-weight:600;color:var(--ink-700)">“spent 320 on lunch”</span>' },
-  ],
-  [
-    { cls: 'wheat', x: 30, y: 30, w: 150, h: 64, r: -6, html: `${ic('pen', 20, 2.2)}<span style="font-size:22px">Draft</span>` },
-    { cls: 'dash', x: 160, y: 98, w: 156, h: 60, r: 5, html: '<span class="num" style="font-size:17px;font-weight:600">৳ how much</span>' },
-    { cls: 'forest round', x: 40, y: 120, w: 112, h: 112, r: 0, html: ic('check', 56, 3) },
-    { cls: 'blue', x: 180, y: 182, w: 120, h: 58, r: -5, html: '<span style="font-size:20px">Save</span>' },
-  ],
-  [
-    { cls: 'forest', x: 116, y: 60, w: 112, h: 112, r: 4, html: ic('lock', 52, 2.2) },
-    { cls: 'plain', x: 20, y: 18, w: 172, h: 54, r: -7, html: `${ic('bank', 18, 2)}<span style="font-size:16px">No bank login</span>` },
-    { cls: 'plain', x: 216, y: 10, w: 108, h: 54, r: 8, html: `${ic('ban', 18, 2)}<span style="font-size:16px">No ads</span>` },
-    { cls: 'plain', x: 196, y: 192, w: 136, h: 54, r: -5, html: `${ic('shield', 18, 2)}<span style="font-size:16px">Never sold</span>` },
-    { cls: 'plain round', x: 22, y: 164, w: 92, h: 92, r: -10, html: LOGO(52) },
-  ],
-];
-function placeSticker(s) { s.style.transform = `translate(${s._x}px, ${s._y}px) rotate(${s._r}deg)`; }
-function stickerArt(list) {
-  return {
-    html: list.map(s => `<div class="stk ${s.cls}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px" data-r0="${s.r}">${s.html}</div>`).join(''),
-    async play(host) {
-      host.querySelectorAll('.stk').forEach((s, k) => {
-        s._x = 0; s._y = 0; s._r = Number(s.dataset.r0);
-        placeSticker(s);
-        if (!s._wired) wireSticker(s, host);
-        if (!dur(1)) return;
-        const rest = s.style.transform;
-        s.animate([{ transform: `translate(0, -56px) rotate(${s._r + (k % 2 ? 16 : -16)}deg) scale(1.18)`, opacity: 0 }, { transform: rest, opacity: 1 }], { duration: dur(560), delay: dur(80 + k * 50), easing: SPR.pop, fill: 'backwards' });
-      });
     },
-  };
-}
-/* Pick up: lift and straighten a little. Drop: settle where it was let go, on the pop spring. */
-function wireSticker(s, host) {
-  s._wired = true;
-  s.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    try { s.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-    const x0 = e.clientX - s._x;
-    const y0 = e.clientY - s._y;
-    const box = host.getBoundingClientRect();
-    s.parentNode.appendChild(s);
-    s.classList.add('lift');
-    s.getAnimations().forEach(a => a.cancel());
-    const lift = () => `translate(${s._x}px, ${s._y}px) rotate(${s._r * 0.4}deg) scale(1.08)`;
-    if (dur(1)) s.animate([{ transform: s.style.transform }, { transform: lift() }], { duration: dur(260), easing: SPR.press });
-    s.style.transform = lift();
-    const move = (ev) => {
-      const r = s.getBoundingClientRect();
-      const left = s.offsetLeft;
-      const top = s.offsetTop;
-      s._x = Math.max(-left - 20, Math.min(box.width - left - r.width + 20, ev.clientX - x0));
-      s._y = Math.max(-top - 20, Math.min(box.height - top - r.height + 20, ev.clientY - y0));
-      s.style.transform = lift();
-    };
-    const up = () => {
-      s.removeEventListener('pointermove', move);
-      s.removeEventListener('pointerup', up);
-      s.removeEventListener('pointercancel', up);
-      s.classList.remove('lift');
-      const from = s.style.transform;
-      placeSticker(s);
-      if (dur(1)) s.animate([{ transform: from }, { transform: s.style.transform }], { duration: dur(500), easing: SPR.pop });
-    };
-    s.addEventListener('pointermove', move);
-    s.addEventListener('pointerup', up);
-    s.addEventListener('pointercancel', up);
-  });
-}
-function VariantC(root) {
+  },
+];
+/* The approved flow: three pages (story on blue, draft on wheat, safe on forest) → currency → home. */
+function Onboarding(root, { start = 0 } = {}) {
   return Flow(root, [
-    (el, api) => Carousel(el, api, { skin: 'paper big', arts: C_STICKERS.map(stickerArt) }),
+    (el, api) => Carousel(el, api, { skin: 'tone', arts: ARTS, start }),
     currencyPage,
     (el, api) => homePage(el, api, { code: api.data.code }),
   ]);
 }
 
-/* ── Page wiring ─────────────────────────── */
+/* ── Page wiring: frozen states first (instant), then the live phone ── */
+const STATES = [
+  { title: 'Page 1 · Say it', why: 'Typed words in the bubble, the wave at rest.', start: 0 },
+  { title: 'Page 2 · Draft saved', why: 'All slots filled, Save pressed, the tick on top.', start: 1 },
+  { title: 'Page 3 · Sign in', why: 'The arrow is now "Continue with Google". Skip and the dots are gone.', start: 2 },
+  { title: 'Signing in', why: 'Spinner in the button; the button does not take a second tap.', start: 2, signing: true },
+  { title: 'Currency', why: 'Unchanged step after sign-in.', page: 1 },
+  { title: 'Home', why: 'First home, empty.', page: 2 },
+];
+const strip = document.getElementById('strip');
+STATES.forEach((st, i) => strip.insertAdjacentHTML('beforeend', `<section class="col"><div class="col-head"><h2><span class="tag">${i + 2}</span> ${st.title}</h2></div><ul class="why"><li>${st.why}</li></ul><div class="phone"><div class="mount"></div></div></section>`));
 const mounts = [...document.querySelectorAll('.mount')];
-const variants = [Current(mounts[0]), VariantA(mounts[1]), VariantB(mounts[2]), VariantC(mounts[3])];
+INSTANT = true;
+STATES.forEach((st, i) => {
+  const flow = Onboarding(mounts[i + 1], { start: st.start || 0 });
+  if (st.page) flow.go(st.page);
+  if (st.signing) {
+    const fab = mounts[i + 1].querySelector('[data-r="fab"]');
+    fab.disabled = true;
+    fab.querySelector('.fab-g').innerHTML = '<span class="spin"></span><span>Signing in…</span>';
+  }
+});
+let live = null;
+setTimeout(() => { INSTANT = false; live = Onboarding(mounts[0]); }, 500);
 function toggle(id, apply) {
   const box = document.getElementById(id);
   box.onclick = (e) => {
@@ -1175,8 +999,8 @@ function toggle(id, apply) {
 }
 toggle('theme', v => { document.documentElement.dataset.theme = v; });
 toggle('slow', (v) => { SLOW = Number(v); document.documentElement.style.setProperty('--slow', REDUCED ? 0 : v); });
-document.getElementById('resetAll').onclick = () => variants.forEach(x => x.reset());
-document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => variants[Number(b.dataset.replay)].reset());
+document.getElementById('resetAll').onclick = () => live?.reset();
+document.querySelector('[data-replay]').onclick = () => live?.reset();
 </script>
 </body>
 </html>
