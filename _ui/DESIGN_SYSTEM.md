@@ -81,3 +81,4 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | 2026-12-05 | clarification | Approved A (one blank in the sentence) for all control types. Spec in `clarification.md`. |
 | 2026-12-05 | all sentence cards | Filled slot fill changed from `paper-200` to `paper-100`: in light mode `paper-200` equals the card colour. |
 | 2026-12-05 | transaction-draft | Approved B (sentence + live ledger-row preview that stays as the saved row). A and C removed. Spec in `transaction-draft.md`. |
+| 2026-12-06 | onboarding | First round: current (sign-in → forced currency sheet) + A (live demo welcome → currency as one blank → first real entry), B (three swipe pages with live pictures), C (logo builds → setup as one sentence with a live home preview). Awaiting a pick. Rule found: a sentence or tray placed on the screen background (not in a card) uses `paper-200` filled slots and a `surface-container` tray. |
