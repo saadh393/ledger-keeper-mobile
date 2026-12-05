@@ -51,7 +51,7 @@ ArtifactCard (testID debt-draft, tone warning, icon HandCoins)
 
 | State | Background | Border 1.5 dp | Text |
 | --- | --- | --- | --- |
-| filled | `paper-200` | transparent | `ink-900`, 20 sp, weight 600 |
+| filled | `paper-100` (not `paper-200`: in light mode that equals the card colour) | transparent | `ink-900`, 20 sp, weight 600 |
 | empty (missing) | `wheat-200` | dashed, `wheat-700` at 55 % | `wheat-700`, weight 500 |
 | active (editor open) | `selected` | solid `accent` | `on-selected` |
 

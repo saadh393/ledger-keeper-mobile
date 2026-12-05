@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clarification · amount</title>
+<title>Clarification · approved</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Shared tokens and components copied from debt-draft-missing-fields.html (approved). Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -126,7 +126,7 @@ textarea.input { resize: none; display: block; }
 .count.ready { background: var(--forest-100); color: var(--forest-500); }
 .count span { display: inline-block; }
 .sentence { margin: 4px 0 14px; font-size: 20px; line-height: 40px; font-weight: 500; color: var(--ink-700); }
-.slot { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; margin: 0 1px; border-radius: 12px; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--ink-900); vertical-align: baseline; border: 1.5px solid transparent; background: var(--paper-200); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color), transform var(--t-press) var(--spring-press); }
+.slot { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; margin: 0 1px; border-radius: 12px; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--ink-900); vertical-align: baseline; border: 1.5px solid transparent; background: var(--paper-100); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color), transform var(--t-press) var(--spring-press); }
 .slot:active { transform: scale(.97); }
 .slot.empty { color: var(--wheat-700); background: var(--wheat-200); border-style: dashed; border-color: color-mix(in srgb, var(--wheat-700) 55%, transparent); font-weight: 500; }
 .slot.active { border-style: solid; border-color: var(--accent); background: var(--selected); color: var(--on-selected); }
@@ -154,115 +154,39 @@ textarea.input { resize: none; display: block; }
 .ed-row .input { flex: 1; }
 .tray .chips { margin-top: 10px; }
 .details { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
-/* ── Clarification ── */
-.why { min-height: 76px; }
-.q-text { margin: 0; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink-900); }
-.q-sum { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.off-msg { margin: 0; font-size: 12px; line-height: 16px; color: var(--clay-500); }
-.send { width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); transition: transform var(--t-press) var(--spring-press), opacity var(--t-color) var(--ease-color), background-color var(--t-color) var(--ease-color); }
-.send:active:not(:disabled) { transform: scale(.94); }
-.send:disabled { opacity: .38; cursor: default; }
-.send > * { grid-area: 1 / 1; }
-.in-wrap { position: relative; }
-.in-wrap .input { padding-right: 52px; }
-.in-wrap .send { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
-.in-wrap .send:active:not(:disabled) { transform: translateY(-50%) scale(.94); }
-.stack { display: flex; flex-direction: column; gap: 12px; padding: 8px 0 12px; }
-.answered { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 24px; background: var(--surface-container); }
-.answered .tile { width: 32px; height: 32px; border-radius: 10px; }
-.answered p { margin: 0; flex: 1; min-width: 0; color: var(--ink-500); }
-.answered b { color: var(--ink-900); font-weight: 500; }
-.is-off { opacity: .5; pointer-events: none; }
-
-/* A: sentence */
+/* ── Clarification (approved A: one blank in the sentence) ── */
+.why { min-height: 56px; }
 .sentence .ctx { color: var(--ink-700); }
 .slot.locked { pointer-events: none; }
 .tray .chips { margin-top: 10px; }
 .send-tonal { min-width: 64px; }
-
-/* B: quick picks */
-.q-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
-.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.pick { position: relative; min-height: 52px; border-radius: 14px; background: var(--paper-100); font-size: 15px; font-weight: 600; display: grid; place-items: center; border: 1.5px solid transparent; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color), opacity calc(200ms * var(--slow)) ease-out; }
-.pick:active { transform: scale(.97); }
-.pick.on { background: var(--selected); border-color: var(--accent); color: var(--on-selected); }
-.picks.chosen .pick:not(.on) { opacity: .35; }
-.pick .pk { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
-.other { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-radius: 14px; background: var(--paper-100); color: var(--ink-700); font-weight: 500; text-align: left; transition: transform var(--t-press) var(--spring-press); }
-.other:active { transform: scale(.98); }
-.other svg { color: var(--ink-500); }
-.other .chev { margin-left: auto; transition: transform var(--t-indicator) var(--spring-indicator); }
-.other[aria-expanded="true"] .chev { transform: rotate(180deg); }
-.acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-morph) var(--spring-morph); }
-.acc-wrap.open { grid-template-rows: 1fr; }
-.acc-wrap > div { overflow: hidden; }
-.acc-in { padding-top: 8px; opacity: 0; transition: opacity calc(150ms * var(--slow)) ease-out; }
-.acc-wrap.open .acc-in { opacity: 1; transition-delay: calc(60ms * var(--slow)); }
-
-/* C: composer */
-.ai-q { display: flex; gap: 10px; align-items: flex-start; }
-.ai-q .spark { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--paper-100); color: var(--accent); margin-top: -2px; }
-.ctx-tag { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--paper-100); font-size: 12px; font-weight: 500; color: var(--ink-700); }
-.replies { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
-.replies .chip { flex: none; }
-.composer { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 4px 4px 4px 16px; border-radius: 26px; background: var(--paper-100); border: 1px solid var(--border); transition: border-color var(--t-color) var(--ease-color); }
-.composer:focus-within { border-color: var(--accent); }
-.composer .cur { font-size: 16px; font-weight: 600; color: var(--ink-500); }
-.composer input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 16px; line-height: 24px; color: var(--ink-900); }
-.composer input::placeholder { color: var(--ink-500); }
-.composer .send { width: 44px; height: 44px; }
-.reply-bubble { align-self: flex-end; padding: 8px 14px; border-radius: 18px 18px 6px 18px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.off-msg { margin: 8px 0 0; font-size: 12px; line-height: 16px; color: var(--clay-500); }
+.is-off { opacity: .5; pointer-events: none; }
+.opt.solo { flex-direction: row; align-items: center; justify-content: center; min-height: 48px; }
+.list { display: flex; flex-direction: column; gap: 6px; max-height: 236px; overflow-y: auto; scrollbar-width: thin; }
+.list-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 14px; background: var(--paper-200); text-align: left; font-size: 15px; font-weight: 500; border: 1.5px solid transparent; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
+.list-row:active { transform: scale(.98); }
+.list-row span { flex: 1; }
+.list-row .radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; transition: border-color var(--t-color) var(--ease-color); }
+.list-row .radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform var(--t-indicator) var(--spring-indicator); }
+.list-row[aria-checked="true"] { background: var(--selected); border-color: var(--accent); color: var(--on-selected); }
+.list-row[aria-checked="true"] .radio { border-color: var(--accent); }
+.list-row[aria-checked="true"] .radio::after { transform: scale(1); }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Clarification · amount</h1>
-    <p>The AI needs one value before it can save. Column 1 is the app today. A, B and C use the approved design language. The one you pick also sets Text, Toggle, Select and Answered.</p>
+    <h1>Clarification <span class="tag new">Approved · A</span></h1>
+    <p>One blank in the sentence, for every control type. The first four phones are live. The others freeze the shared states. Spec: <code>_ui/clarification.md</code>.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
-    <div class="ctl">AI replies <div class="tog" id="chat"><button data-v="on" aria-pressed="true">On</button><button data-v="off" aria-pressed="false">Off (no credits)</button></div></div>
     <div class="ctl">Motion <div class="tog" id="slow"><button data-v="1" aria-pressed="true">Normal</button><button data-v="4" aria-pressed="false">Slow ×4</button></div></div>
     <button class="chrome-btn" id="resetAll">Reset all</button>
   </div>
 </header>
-
-<main class="strip">
-  <section class="col">
-    <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
-    <ul class="why">
-      <li>Question, context, a text box and chips, all the same weight.</li>
-      <li>Answering swaps to a plain row. Does not look like the draft cards.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Lunch at Star Kabab</div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">A</span> One blank in the sentence</h2><button class="replay" data-replay="1">Replay</button></div>
-    <ul class="why">
-      <li>Same as the loan card: "Lunch at Star Kabab [৳ how much]".</li>
-      <li>The tray asks the question. Tap a chip or type, the blank fills and sends.</li>
-      <li>Answered = the same card, closed, with a green check.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Lunch at Star Kabab</div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">B</span> Quick picks first</h2><button class="replay" data-replay="2">Replay</button></div>
-    <ul class="why">
-      <li>The question is the title. Suggestions are big buttons: one tap answers.</li>
-      <li>"Other amount" folds out a field only when needed.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Lunch at Star Kabab</div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">C</span> Reply in place</h2><button class="replay" data-replay="3">Replay</button></div>
-    <ul class="why">
-      <li>Reads like a chat turn: the AI asks, quick replies, a mini composer.</li>
-      <li>Your answer lands as a reply bubble inside the card.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Lunch at Star Kabab</div><div class="mount"></div></div></div>
-  </section>
-</main>
+<main class="strip" id="strip"></main>
 
 <script>
 /* ── Shared ─────────────────────────────── */
@@ -382,129 +306,141 @@ function shell({ label, meta = '' }) {
   </div>`;
 }
 ICONS.sparkles = '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>';
-ICONS.up = '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>';
-/* Fixture: f-clarify-amount from artifact-fixtures.ts */
-const DATA = { question: 'How much did you spend?', summary: 'Lunch at Star Kabab', control: { type: 'amount', suggestions: [250, 400, 600] } };
-let CHAT_OFF = false;
+
+/* Fixtures from artifact-fixtures.ts (f-clarify-*). Text and Toggle get a summary here to show the sentence; without one, the question becomes the sentence (see "No summary"). */
+const FIX = {
+  amount: { question: 'How much did you spend?', summary: 'Lunch at Star Kabab', control: { type: 'amount', suggestions: [250, 400, 600] } },
+  text: { question: 'What was it for?', summary: '৳450 at Star Kabab', control: { type: 'text', suggestions: [{ label: 'Lunch', value: 'lunch' }, { label: 'Dinner', value: 'dinner' }] } },
+  toggle: { question: 'Was this income or expense?', summary: '৳2,000 from Karim', control: { type: 'toggle', options: [{ label: 'Income', value: 'income' }, { label: 'Expense', value: 'expense' }] } },
+  select: { question: 'Which category?', summary: '৳450 · Lunch at Star Kabab', control: { type: 'select', options: [{ label: 'Food', value: 'food' }, { label: 'Transport', value: 'transport' }, { label: 'Bills', value: 'bills' }] } },
+  bare: { question: 'What was it for?', summary: '', control: { type: 'text', suggestions: [{ label: 'Lunch', value: 'lunch' }, { label: 'Dinner', value: 'dinner' }] } },
+};
 const OFF_TEXT = 'AI replies are temporarily unavailable';
+const PLACEHOLDER = { amount: '৳ how much', text: 'your answer', toggle: null, select: 'choose one' };
 
-function cshell(label, meta = '') {
-  return `<div class="card"><div class="card-head"><span class="tile">${ic('sparkles', 15, 2)}</span><span class="label">${label}</span>${meta}</div><div class="main"></div></div>`;
+/* Mirrors formatClarificationAnswer: amount → currency, else the option label, else the raw text. */
+function formatAnswer(control, value) {
+  if (control.type === 'amount') return amountOk(value) ? money(value) : value;
+  const options = control.type === 'text' ? control.suggestions : control.options;
+  return options.find(o => o.value === value)?.label ?? value;
 }
-/* Sending = the app posts the answer as a chat message, then the card turns answered. */
-const sendDelay = () => Math.max(dur(650), 300);
-function spinIn(btn) {
-  const old = btn.firstElementChild;
-  btn.disabled = true;
-  btn.insertAdjacentHTML('beforeend', '<span class="spin"></span>');
-  if (dur(1)) old.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { duration: dur(150), fill: 'forwards' });
-  else old.remove();
-}
+const slotPlaceholder = c => PLACEHOLDER[c.type] ?? c.options.map(o => o.label.toLowerCase()).join(' / ');
 
-/* ── Current ──────────────────────────── */
-function Current(root) {
+/* preset: { answered, sending, off } — frozen states for the gallery */
+function Clarify(root, data, preset = {}) {
   function build() {
-    const off = CHAT_OFF;
-    root.innerHTML = cshell('Needs one more detail');
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    main.innerHTML = `<div class="card-body" style="padding-top:4px"><div class="stack" style="padding-top:8px">
-      <div><p class="q-text">${DATA.question}</p><p class="q-sum">${DATA.summary}</p></div>
-      <div class="in-wrap ${off ? 'is-off' : ''}"><input class="input num" inputmode="decimal" placeholder="Enter amount…"><button class="send" disabled aria-label="Send answer">${ic('up', 18, 2.2)}</button></div>
-      <div class="chips ${off ? 'is-off' : ''}">${DATA.control.suggestions.map(v => `<button class="chip num" data-v="${v}">${money(v)}</button>`).join('')}</div>
-      ${off ? `<p class="off-msg">${OFF_TEXT}</p>` : ''}
-    </div></div>`;
-    const input = main.querySelector('input');
-    const btn = main.querySelector('.send');
-    input.oninput = () => { input.value = cleanAmount(input.value); btn.disabled = !amountOk(input.value); };
-    const answer = (v) => {
-      root.innerHTML = `<div class="answered"><span class="tile done">${ic('check', 16, 2.2)}</span><p>${DATA.question} <b class="num">${money(v)}</b></p></div>`;
-      if (dur(1)) root.firstElementChild.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: dur(200), easing: 'cubic-bezier(0.2,0,0,1)' });
-    };
-    btn.onclick = () => answer(input.value);
-    input.onkeydown = (e) => { if (e.key === 'Enter' && amountOk(input.value)) answer(input.value); };
-    main.querySelector('.chips').onclick = (e) => { const c = e.target.closest('[data-v]'); if (c) answer(c.dataset.v); };
-    if (dur(1)) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-  }
-  build();
-  return { reset: build };
-}
-
-/* ── A: one blank in the sentence ────── */
-function VariantA(root) {
-  function build() {
-    const off = CHAT_OFF;
-    let value = '';
+    const c = data.control;
+    const off = Boolean(preset.off);
+    let value = preset.answered ?? '';
     let sent = false;
-    root.innerHTML = cshell('Needs one more detail', '<span class="count" data-r="count"><span>1 left</span></span>');
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    main.innerHTML = `<div class="card-body">
-        <p class="sentence"><span class="ctx">${DATA.summary}</span> <button class="slot num empty" data-r="slot"><span>৳ how much</span></button></p>
-        <div class="tray-wrap" data-r="trayWrap"><div class="tray" data-r="tray"></div></div>
-      </div>`;
-    const r = n => card.querySelector(`[data-r="${n}"]`);
     let isOpen = false;
-    const trayHtml = () => `<div class="tray-page ${off ? 'is-off' : ''}"><p class="tray-q">${DATA.question.toUpperCase()}</p>
-      <div class="amount-row"><span class="cur">৳</span><input class="big-in num" inputmode="decimal" placeholder="0" aria-label="${DATA.question}"><button class="btn tonal sm send-tonal" data-send disabled><span class="btn-label">Send</span></button></div>
-      <div class="chips">${DATA.control.suggestions.map(v => `<button class="chip num" data-v="${v}">${money(v)}</button>`).join('')}</div></div>
-      ${off ? `<p class="off-msg" style="margin:8px 0 0">${OFF_TEXT}</p>` : ''}`;
+    const context = data.summary || data.question;
+    root.innerHTML = `<div class="card"><div class="card-head"><span class="tile">${ic('sparkles', 15, 2)}</span><span class="label">Needs one more detail</span><span class="count" data-r="count"><span>1 left</span></span></div>
+      <div class="main"><div class="card-body">
+        <p class="sentence"><span class="ctx">${esc(context)}</span> <button class="slot empty ${c.type === 'amount' ? 'num' : ''}" data-r="slot"><span>${esc(slotPlaceholder(c))}</span></button></p>
+        <div class="tray-wrap" data-r="trayWrap"><div class="tray" data-r="tray"></div></div>
+      </div></div></div>`;
+    const card = root.firstElementChild;
+    const r = n => card.querySelector(`[data-r="${n}"]`);
+    const caption = data.summary ? `<p class="tray-q">${esc(data.question.toUpperCase())}</p>` : '';
+
+    function editorHtml() {
+      if (c.type === 'amount' || c.type === 'text') {
+        const chips = c.type === 'amount'
+          ? c.suggestions.map(v => `<button class="chip num" data-v="${v}">${money(v)}</button>`).join('')
+          : c.suggestions.map(o => `<button class="chip" data-v="${esc(o.value)}">${esc(o.label)}</button>`).join('');
+        const field = c.type === 'amount'
+          ? `<div class="amount-row"><span class="cur">৳</span><input class="big-in num" inputmode="decimal" placeholder="${c.placeholder || '0'}" aria-label="${esc(data.question)}"><button class="btn tonal sm send-tonal" data-send disabled><span class="btn-label">Send</span></button></div>`
+          : `<div class="ed-row"><input class="input" placeholder="${esc(c.placeholder || 'Type your answer…')}" maxlength="200" aria-label="${esc(data.question)}"><button class="btn tonal sm send-tonal" data-send disabled><span class="btn-label">Send</span></button></div>`;
+        return `${caption}${field}${chips ? `<div class="chips">${chips}</div>` : ''}`;
+      }
+      if (c.type === 'toggle') {
+        return `${caption}<div class="opts">${c.options.map(o => `<button class="opt solo" data-v="${esc(o.value)}" aria-pressed="false"><b>${esc(o.label)}</b></button>`).join('')}</div>`;
+      }
+      return `${caption}<div class="list" role="radiogroup">${c.options.map(o => `<button class="list-row" role="radio" aria-checked="false" data-v="${esc(o.value)}"><span>${esc(o.label)}</span><span class="radio"></span></button>`).join('')}</div>`;
+    }
+    function fill(v, live) {
+      value = v;
+      const ok = c.type === 'amount' ? amountOk(v) : Boolean(v.trim());
+      const slot = r('slot');
+      slot.classList.toggle('empty', !ok);
+      const text = ok ? formatAnswer(c, v) : slotPlaceholder(c);
+      live ? setText(slot.firstElementChild, text) : textSwap(slot.firstElementChild, text);
+      const count = r('count');
+      count.classList.toggle('ready', ok);
+      textSwap(count.firstElementChild, ok ? 'Ready' : '1 left');
+      const btn = r('tray').querySelector('[data-send]');
+      if (btn) btn.disabled = !ok;
+      return ok;
+    }
     function setOpen(open) {
-      if (open === isOpen) return;
+      if (open === isOpen || sent) return;
       isOpen = open;
       r('slot').classList.toggle('active', open);
-      morphHeight(r('trayWrap'), () => { r('tray').innerHTML = open ? trayHtml() : ''; });
+      morphHeight(r('trayWrap'), () => {
+        r('tray').innerHTML = open ? `<div class="tray-page ${off ? 'is-off' : ''}">${editorHtml()}</div>${off ? `<p class="off-msg">${OFF_TEXT}</p>` : ''}` : '';
+      });
       if (!open) return;
-      enter(r('tray').firstElementChild, { dy: -6 });
-      const input = r('tray').querySelector('input');
-      const btn = r('tray').querySelector('[data-send]');
-      if (!off) setTimeout(() => input.focus({ preventScroll: true }), dur(120));
-      input.value = value;
-      input.oninput = () => {
-        input.value = cleanAmount(input.value);
-        value = input.value;
-        btn.disabled = !amountOk(value);
-        const slot = r('slot');
-        slot.classList.toggle('empty', !amountOk(value));
-        setText(slot.firstElementChild, amountOk(value) ? money(value) : '৳ how much');
-        const count = r('count');
-        count.classList.toggle('ready', amountOk(value));
-        textSwap(count.firstElementChild, amountOk(value) ? 'Ready' : '1 left');
-      };
-      const send = () => { if (amountOk(value)) answer(value, btn); else shake(r('tray').firstElementChild); };
-      btn.onclick = send;
-      input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
-      r('tray').querySelector('.chips').onclick = (e) => {
-        const c = e.target.closest('[data-v]');
-        if (!c) return;
-        value = c.dataset.v; input.value = value;
-        const slot = r('slot');
-        slot.classList.remove('empty');
-        textSwap(slot.firstElementChild, money(value));
-        btn.disabled = false;
-        setTimeout(() => answer(value, btn), dur(260));
-      };
+      const page = r('tray').firstElementChild;
+      enter(page, { dy: -6 });
+      const input = page.querySelector('input');
+      if (input) {
+        input.value = value;
+        if (!off && !INSTANT) setTimeout(() => input.focus({ preventScroll: true }), dur(120));
+        input.oninput = () => {
+          if (c.type === 'amount') input.value = cleanAmount(input.value);
+          fill(input.value, true);
+        };
+        const send = () => { if (fill(input.value, true)) answer(); else shake(page); };
+        page.querySelector('[data-send]').onclick = send;
+        input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } };
+      }
+      /* Chips, options and rows all answer in one tap: fill the blank, hold 260 ms so the choice is seen, then send. */
+      page.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+        if (sent) return;
+        page.querySelectorAll('[aria-pressed], [aria-checked]').forEach(o => o.setAttribute(o.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-checked', String(o === b)));
+        if (input) input.value = b.dataset.v;
+        fill(b.dataset.v);
+        setTimeout(answer, dur(260));
+      });
     }
-    function answer(v, btn) {
-      if (sent) return;
+    function lockSending() {
       sent = true;
       const count = r('count');
       count.classList.add('ready');
       textSwap(count.firstElementChild, 'Sending');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spin"></span>';
-      setTimeout(() => {
-        const slot = r('slot');
-        slot.classList.remove('active', 'empty');
-        slot.classList.add('locked');
-        textSwap(slot.firstElementChild, money(v));
-        isOpen = false;
-        morphHeight(card, () => { r('tray').innerHTML = ''; count.remove(); });
-        swapIcon(card.querySelector('.tile'), 'check', 'done');
-        textSwap(card.querySelector('.label'), 'Answered');
-      }, sendDelay());
+      const btn = r('tray').querySelector('[data-send]');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>'; }
+      r('tray').querySelector('.tray-page')?.classList.add('is-off');
+    }
+    function showAnswered() {
+      const slot = r('slot');
+      slot.classList.remove('active', 'empty');
+      slot.classList.add('locked');
+      textSwap(slot.firstElementChild, formatAnswer(c, value));
+      isOpen = false;
+      morphHeight(card, () => { r('tray').innerHTML = ''; r('count')?.remove(); });
+      swapIcon(card.querySelector('.tile'), 'check', 'done');
+      textSwap(card.querySelector('.label'), 'Answered');
+    }
+    /* The app sends the answer as a chat message; the card turns answered when the reply arrives. */
+    function answer() {
+      if (sent) return;
+      lockSending();
+      setTimeout(showAnswered, Math.max(dur(650), 300));
     }
     r('slot').onclick = () => setOpen(!isOpen);
+
+    if (preset.answered || preset.sending || preset.off) {
+      INSTANT = true;
+      if (preset.answered) { fill(value); sent = false; showAnswered(); sent = true; }
+      else {
+        setOpen(true);
+        if (preset.sending) { const v = preset.sending; const input = r('tray').querySelector('input'); if (input) input.value = v; fill(v); lockSending(); }
+      }
+      INSTANT = false;
+      return;
+    }
     enter(card, { dy: 12 });
     setTimeout(() => { if (root.contains(card)) setOpen(true); }, dur(450));
   }
@@ -512,110 +448,23 @@ function VariantA(root) {
   return { reset: build };
 }
 
-/* ── B: quick picks first ─────────────── */
-function VariantB(root) {
-  function build() {
-    const off = CHAT_OFF;
-    let sent = false;
-    root.innerHTML = cshell('Needs one more detail');
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    main.innerHTML = `<div class="card-body"><div class="stack" style="padding-top:4px">
-        <div><p class="q-title">${DATA.question}</p><p class="q-sum">${DATA.summary}</p></div>
-        <div class="picks ${off ? 'is-off' : ''}" data-r="picks">${DATA.control.suggestions.map(v => `<button class="pick num" data-v="${v}">${money(v)}</button>`).join('')}</div>
-        <div class="${off ? 'is-off' : ''}"><button class="other" data-r="other" aria-expanded="false">${ic('pen', 16)}<span>Other amount</span>${ic('down', 16).replace('<svg', '<svg class="chev"')}</button>
-        <div class="acc-wrap" data-r="acc"><div><div class="acc-in"><div class="in-wrap"><input class="input num" inputmode="decimal" placeholder="Enter amount" aria-label="Other amount"><button class="send" disabled aria-label="Send answer">${ic('up', 18, 2.2)}</button></div></div></div></div></div>
-        ${off ? `<p class="off-msg">${OFF_TEXT}</p>` : ''}
-      </div></div>`;
-    const r = n => card.querySelector(`[data-r="${n}"]`);
-    const input = main.querySelector('input');
-    const btn = main.querySelector('.send');
-    r('other').onclick = () => {
-      const open = r('other').getAttribute('aria-expanded') !== 'true';
-      r('other').setAttribute('aria-expanded', String(open));
-      r('acc').classList.toggle('open', open);
-      if (open) setTimeout(() => input.focus({ preventScroll: true }), dur(150));
-    };
-    input.oninput = () => { input.value = cleanAmount(input.value); btn.disabled = !amountOk(input.value); };
-    const finish = (v) => {
-      setTimeout(() => {
-        morphHeight(root, () => {
-          root.innerHTML = `<div class="answered"><span class="tile done">${ic('check', 16, 2.2)}</span><p>${DATA.question} <b class="num">${money(v)}</b></p></div>`;
-        });
-        const row = root.firstElementChild;
-        enter(row, { dy: 6 });
-        const t = row.querySelector('.tile');
-        if (dur(1)) t.animate([{ transform: 'scale(.6) rotate(-20deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: dur(500), easing: SPR.pop, delay: dur(80), fill: 'backwards' });
-      }, sendDelay());
-    };
-    r('picks').onclick = (e) => {
-      const p = e.target.closest('[data-v]');
-      if (!p || sent) return;
-      sent = true;
-      p.classList.add('on');
-      r('picks').classList.add('chosen');
-      p.insertAdjacentHTML('beforeend', `<span class="pk">${ic('check', 10, 3)}</span>`);
-      pop(p.lastElementChild);
-      finish(p.dataset.v);
-    };
-    const send = () => { if (sent || !amountOk(input.value)) return; sent = true; spinIn(btn); finish(input.value); };
-    btn.onclick = send;
-    input.onkeydown = (e) => { if (e.key === 'Enter') send(); };
-    enter(card, { dy: 12 });
-    main.querySelectorAll('.pick').forEach((p, i) => enter(p, { dy: 6, delay: 120 + i * 50, scale: 0.94 }));
-  }
-  build();
-  return { reset: build };
-}
-
-/* ── C: reply in place ────────────────── */
-function VariantC(root) {
-  function build() {
-    const off = CHAT_OFF;
-    let sent = false;
-    root.innerHTML = cshell('Needs one more detail');
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    main.innerHTML = `<div class="card-body"><div class="stack" data-r="stack" style="padding-top:4px">
-        <div class="ai-q"><span class="spark">${ic('sparkles', 13, 2)}</span><div><p class="q-text">${DATA.question}</p><span class="ctx-tag">${ic('pen', 12)}${DATA.summary}</span></div></div>
-        <div data-r="answerBox">
-          <div class="replies ${off ? 'is-off' : ''}">${DATA.control.suggestions.map(v => `<button class="chip num" data-v="${v}">${money(v)}</button>`).join('')}</div>
-          <div class="composer ${off ? 'is-off' : ''}" style="margin-top:10px"><span class="cur">৳</span><input inputmode="decimal" placeholder="Type an amount" aria-label="${DATA.question}"><button class="send" disabled aria-label="Send answer">${ic('up', 20, 2.2)}</button></div>
-          ${off ? `<p class="off-msg" style="margin-top:8px">${OFF_TEXT}</p>` : ''}
-        </div>
-      </div></div>`;
-    const r = n => card.querySelector(`[data-r="${n}"]`);
-    const input = main.querySelector('.composer input');
-    const btn = main.querySelector('.send');
-    input.oninput = () => { input.value = cleanAmount(input.value); btn.disabled = !amountOk(input.value); };
-    const answer = (v) => {
-      if (sent) return;
-      sent = true;
-      spinIn(btn);
-      setTimeout(() => {
-        morphHeight(card, () => { r('answerBox').outerHTML = `<div class="reply-bubble num">${money(v)}</div>`; });
-        const b = r('stack').lastElementChild;
-        if (dur(1)) {
-          b.animate([{ transform: 'translateY(14px) scale(.94)' }, { transform: 'none' }], { duration: dur(600), easing: SPR.morph });
-          b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-          b.style.transformOrigin = 'right bottom';
-        }
-        swapIcon(card.querySelector('.tile'), 'check', 'done');
-        textSwap(card.querySelector('.label'), 'Answered');
-      }, sendDelay());
-    };
-    btn.onclick = () => answer(input.value);
-    input.onkeydown = (e) => { if (e.key === 'Enter' && amountOk(input.value)) answer(input.value); };
-    main.querySelector('.replies').onclick = (e) => { const c = e.target.closest('[data-v]'); if (c) { input.value = c.dataset.v; btn.disabled = false; answer(c.dataset.v); } };
-    enter(card, { dy: 12 });
-  }
-  build();
-  return { reset: build };
-}
-
-/* ── Page wiring ─────────────────────────── */
+/* ── Page ─────────────────────────────── */
+const COLS = [
+  { tag: 'Amount', title: 'Type or tap', why: 'Amount field with Send, plus suggested amounts. A chip answers in one tap.', data: FIX.amount, bubble: 'Lunch at Star Kabab' },
+  { tag: 'Text', title: 'Type or tap', why: 'Same tray with a text field. Suggestions are chips.', data: FIX.text, bubble: 'Spent 450 at Star Kabab' },
+  { tag: 'Toggle', title: 'Two options', why: 'Blank shows both choices ("income / expense"). Two big buttons, one tap answers.', data: FIX.toggle, bubble: 'Karim 2000' },
+  { tag: 'Select', title: 'Pick from a list', why: 'Radio rows, one tap answers. Long lists scroll inside the tray.', data: FIX.select, bubble: 'Lunch 450' },
+  { tag: 'State', title: 'No summary', why: 'No summary from the AI: the question becomes the sentence and the tray drops its caption.', data: FIX.bare, bubble: 'Spent 450' },
+  { tag: 'State', title: 'Sending', why: 'Counter "Sending", spinner in Send, tray locked until the reply arrives.', data: FIX.amount, preset: { sending: '350' }, bubble: 'Lunch at Star Kabab' },
+  { tag: 'State', title: 'Answered', why: 'Tray closes, tile turns to a green check, label "Answered". The filled blank stays.', data: FIX.select, preset: { answered: 'food' }, bubble: 'Lunch 450' },
+  { tag: 'State', title: 'AI replies off', why: 'No chat credits: tray dimmed and locked, red line says why.', data: FIX.amount, preset: { off: true }, bubble: 'Lunch at Star Kabab' },
+];
+const strip = document.getElementById('strip');
+COLS.forEach((col, i) => {
+  strip.insertAdjacentHTML('beforeend', `<section class="col"><div class="col-head"><h2><span class="tag ${i < 4 ? 'new' : ''}">${col.tag}</span> ${col.title}</h2><button class="replay" data-replay="${i}">Replay</button></div><ul class="why"><li>${col.why}</li></ul><div class="phone"><div class="screen"><div class="bubble">${col.bubble}</div><div class="mount"></div></div></div></section>`);
+});
 const mounts = [...document.querySelectorAll('.mount')];
-const variants = [Current, VariantA, VariantB, VariantC].map((V, i) => V(mounts[i]));
+const variants = COLS.map((col, i) => Clarify(mounts[i], col.data, col.preset));
 function toggle(id, apply) {
   const box = document.getElementById(id);
   box.onclick = (e) => {
@@ -627,7 +476,6 @@ function toggle(id, apply) {
 }
 toggle('theme', v => { document.documentElement.dataset.theme = v; });
 toggle('slow', (v) => { SLOW = Number(v); document.documentElement.style.setProperty('--slow', REDUCED ? 0 : v); });
-toggle('chat', (v) => { CHAT_OFF = v === 'off'; variants.forEach(x => x.reset()); });
 document.getElementById('resetAll').onclick = () => variants.forEach(x => x.reset());
 document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => variants[Number(b.dataset.replay)].reset());
 </script>
