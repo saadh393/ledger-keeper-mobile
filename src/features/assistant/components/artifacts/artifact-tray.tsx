@@ -1,11 +1,11 @@
 import type { LucideIcon } from 'lucide-react-native';
-import type { TextInput, TextInputProps, ViewStyle } from 'react-native';
+import type { TextInput, TextInputProps } from 'react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Button, Input, Text } from '@/components/ui';
-import { enterFrom, pageExit, sentenceMotion, useShake } from '@/features/assistant/components/artifacts/artifact-motion';
+import { colorTransition, enterFrom, pageExit, sentenceMotion, useShake } from '@/features/assistant/components/artifacts/artifact-motion';
 import { MorphHeight } from '@/features/assistant/components/artifacts/morph-height';
 import { fontFamily } from '@/lib/theme/font-family';
 import { motion } from '@/lib/theme/motion';
@@ -25,12 +25,6 @@ export type ArtifactTrayProps<K extends string> = {
   children: React.ReactNode;
   testID: string;
 };
-
-const colorTransition = {
-  transitionProperty: ['backgroundColor', 'borderColor'],
-  transitionDuration: `${sentenceMotion.colorMs}ms`,
-  transitionTimingFunction: 'cubic-bezier(0.2, 0, 0, 1)',
-} as ViewStyle;
 
 /**
  * One editor at a time under the sentence. The height springs on

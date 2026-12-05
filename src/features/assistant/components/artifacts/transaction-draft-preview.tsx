@@ -1,4 +1,3 @@
-import type { ViewStyle } from 'react-native';
 import type { DraftValues } from '@/features/assistant/utils/draft-confirm-input';
 import type { TransactionRow } from '@/features/ledger/schemas/book-table-schema';
 import type { Language } from '@/lib/i18n/resources';
@@ -7,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import Animated, { useReducedMotion, withSpring, withTiming } from 'react-native-reanimated';
 import { Text } from '@/components/ui';
-import { sentenceMotion } from '@/features/assistant/components/artifacts/artifact-motion';
+import { colorTransition } from '@/features/assistant/components/artifacts/artifact-motion';
 import { SwapText } from '@/features/assistant/components/artifacts/swap-text';
 import { parseAmount } from '@/features/ledger/schemas/transaction-form-schema';
 import { formatRowAmount } from '@/features/ledger/utils/format-row-amount';
@@ -26,12 +25,6 @@ export type TransactionPreviewRowProps = {
   /** Which value the user is typing: set it without motion. */
   typing: 'amount' | 'title' | null;
 };
-
-const colorTransition = {
-  transitionProperty: 'backgroundColor',
-  transitionDuration: `${sentenceMotion.colorMs}ms`,
-  transitionTimingFunction: 'cubic-bezier(0.2, 0, 0, 1)',
-} as ViewStyle;
 
 function iconExit() {
   'worklet';

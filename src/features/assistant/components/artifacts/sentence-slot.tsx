@@ -1,9 +1,8 @@
-import type { ViewStyle } from 'react-native';
 import * as React from 'react';
 import { Pressable } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Text } from '@/components/ui';
-import { sentenceMotion, useShake } from '@/features/assistant/components/artifacts/artifact-motion';
+import { colorTransition, useShake } from '@/features/assistant/components/artifacts/artifact-motion';
 import { SwapText } from '@/features/assistant/components/artifacts/swap-text';
 import { motion } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -33,11 +32,6 @@ export type SentenceSlotProps = {
 };
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-const colorTransition: ViewStyle = {
-  transitionProperty: ['backgroundColor', 'borderColor'],
-  transitionDuration: `${sentenceMotion.colorMs}ms`,
-  transitionTimingFunction: 'cubic-bezier(0.2, 0, 0, 1)',
-} as ViewStyle;
 // 34 dp slot + 5 dp above and below = 44 dp touch target.
 const hitSlop = { top: 5, bottom: 5, left: 2, right: 2 };
 

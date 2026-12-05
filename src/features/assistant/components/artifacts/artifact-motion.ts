@@ -1,5 +1,7 @@
+import type { ViewStyle } from 'react-native';
+import type { CSSTransitionProperties } from 'react-native-reanimated';
 import * as React from 'react';
-import { FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { cubicBezier, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { messageMs, motion, springs, standardEasing } from '@/lib/theme/motion';
 
 /**
@@ -86,6 +88,17 @@ export const sentenceMotion = {
   /** Opacity part of an enter. */
   fadeInMs: 240,
 } as const;
+
+/**
+ * Color change of a slot, tile or pill. Runs on the UI thread as a CSS
+ * transition. The curve must be `cubicBezier()`: Reanimated rejects a
+ * "cubic-bezier(...)" string at runtime.
+ */
+export const colorTransition = {
+  transitionProperty: ['backgroundColor', 'borderColor'],
+  transitionDuration: `${sentenceMotion.colorMs}ms`,
+  transitionTimingFunction: cubicBezier(0.2, 0, 0, 1),
+} satisfies Partial<CSSTransitionProperties> as unknown as ViewStyle; // ViewStyle types the curve as a string only.
 
 /** Exit: fast, no travel (open/close asymmetry). */
 export const pageExit = FadeOut.duration(artifactMotion.stateMs).easing(standardEasing);
