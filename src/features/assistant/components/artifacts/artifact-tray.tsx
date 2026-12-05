@@ -6,7 +6,6 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Button, Input, Text } from '@/components/ui';
 import { colorTransition, enterFrom, pageExit, sentenceMotion, useShake } from '@/features/assistant/components/artifacts/artifact-motion';
-import { MorphHeight } from '@/features/assistant/components/artifacts/morph-height';
 import { fontFamily } from '@/lib/theme/font-family';
 import { motion } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -27,9 +26,11 @@ export type ArtifactTrayProps<K extends string> = {
 };
 
 /**
- * One editor at a time under the sentence. The height springs on
- * `motion.morph`; a new page slides 24 dp in the slot direction (or drops 6 dp
- * when the tray opens) while the old page fades out in 120 ms.
+ * One editor at a time under the sentence. A new page slides 24 dp in the slot
+ * direction (or drops 6 dp when the tray opens) while the old page fades out
+ * in 120 ms. The tray has no height animation of its own: it always sits in a
+ * `morph` card, whose layout transition springs the height. A nested
+ * height animation made the card re-measure on every frame.
  */
 export function ArtifactTray<K extends string>({ active, order, shake = 0, locked = false, below, children, testID }: ArtifactTrayProps<K>) {
   const reducedMotion = useReducedMotion();
@@ -46,7 +47,7 @@ export function ArtifactTray<K extends string>({ active, order, shake = 0, locke
   );
 
   return (
-    <MorphHeight>
+    <View>
       {active
         ? (
             <Animated.View key={active} entering={entering} exiting={reducedMotion ? undefined : pageExit} className="pb-3">
@@ -62,7 +63,7 @@ export function ArtifactTray<K extends string>({ active, order, shake = 0, locke
             </Animated.View>
           )
         : null}
-    </MorphHeight>
+    </View>
   );
 }
 

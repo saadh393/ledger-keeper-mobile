@@ -5,6 +5,7 @@ import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Text } from '@/components/ui';
 import { artifactFixtures } from '@/features/artifact-gallery/utils/artifact-fixtures';
+import { morphLayout } from '@/features/assistant/components/artifacts/artifact-motion';
 import { ArtifactRenderer } from '@/features/assistant/components/artifacts/artifact-renderer';
 import { ArtifactScrollContext, useArtifactScrollValue } from '@/features/assistant/hooks/use-artifact-scroll';
 
@@ -19,7 +20,7 @@ function GalleryItem({ fixture }: { fixture: ArtifactFixture }) {
   const shown = states[index];
 
   return (
-    <View testID={`artifact-gallery-${fixture.id}`} className="gap-2">
+    <Animated.View testID={`artifact-gallery-${fixture.id}`} layout={morphLayout} className="gap-2">
       <View className="min-h-11 flex-row items-center gap-2">
         <Text className="min-w-0 flex-1 text-label text-ink-700">{`${fixture.type} · ${shown.variant}`}</Text>
         {states.length > 1
@@ -27,7 +28,7 @@ function GalleryItem({ fixture }: { fixture: ArtifactFixture }) {
           : null}
       </View>
       <ArtifactRenderer artifact={{ id: fixture.id, type: fixture.type, data: shown.data }} currency="BDT" />
-    </View>
+    </Animated.View>
   );
 }
 

@@ -170,5 +170,10 @@
   },
   "osMetadata": {
     "initVersion": "9.0.0"
+  },
+  "reanimated": {
+    "staticFeatureFlags": {
+      "ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS": true
+    }
   }
 }

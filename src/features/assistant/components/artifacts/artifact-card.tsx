@@ -4,8 +4,7 @@ import * as React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useReducedMotion, withTiming } from 'react-native-reanimated';
 import { ToneTile } from '@/components/ui';
-import { successPop, useLiveSwap } from '@/features/assistant/components/artifacts/artifact-motion';
-import { MorphHeight } from '@/features/assistant/components/artifacts/morph-height';
+import { morphLayout, successPop, useLiveSwap } from '@/features/assistant/components/artifacts/artifact-motion';
 import { SwapText } from '@/features/assistant/components/artifacts/swap-text';
 import { standardEasing } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -52,7 +51,7 @@ export function ArtifactCard({ label, icon, meta, tone = 'info', summary, footer
   const footerRow = footer ? <View className="flex-row flex-wrap items-center justify-end gap-x-2 px-2 pb-2">{footer}</View> : null;
 
   return (
-    <View testID={testID} className="rounded-3xl bg-surface-container">
+    <Animated.View testID={testID} layout={morph && !reducedMotion ? morphLayout : undefined} className={`rounded-3xl bg-surface-container ${morph ? 'overflow-hidden' : ''}`}>
       <View accessible={Boolean(summary)} accessibilityLabel={summary}>
         {label
           ? (
@@ -75,15 +74,9 @@ export function ArtifactCard({ label, icon, meta, tone = 'info', summary, footer
           : null}
         {morph ? null : body}
       </View>
-      {morph
-        ? (
-            <MorphHeight>
-              {body}
-              {footerRow}
-            </MorphHeight>
-          )
-        : footerRow}
-    </View>
+      {morph ? body : null}
+      {footerRow}
+    </Animated.View>
   );
 }
 

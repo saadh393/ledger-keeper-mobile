@@ -4,6 +4,7 @@ import type { ThreadItem } from '@/features/assistant/utils/group-messages-by-da
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
+import { morphLayout } from '@/features/assistant/components/artifacts/artifact-motion';
 import { AssistantDayDivider } from '@/features/assistant/components/assistant-day-divider';
 import { AssistantLoadEarlier } from '@/features/assistant/components/assistant-load-earlier';
 import { AssistantMessage } from '@/features/assistant/components/assistant-message';
@@ -44,6 +45,8 @@ export function AssistantThread({ conversation }: { conversation: Conversation |
       <Animated.FlatList
         ref={listRef}
         inverted
+        // Cells follow a sentence card's height spring instead of jumping.
+        itemLayoutAnimation={morphLayout}
         testID="assistant-thread"
         data={items}
         renderItem={renderItem}

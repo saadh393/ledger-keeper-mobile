@@ -37,6 +37,10 @@ jest.mock('react-native-reanimated', () => {
     animation.duration = jest.fn(() => animation);
     animation.delay = jest.fn(() => animation);
     animation.easing = jest.fn(() => animation);
+    animation.springify = jest.fn(() => animation);
+    animation.stiffness = jest.fn(() => animation);
+    animation.damping = jest.fn(() => animation);
+    animation.mass = jest.fn(() => animation);
     return animation;
   };
 

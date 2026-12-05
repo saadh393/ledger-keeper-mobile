@@ -1,7 +1,7 @@
 import type { ViewStyle } from 'react-native';
 import type { CSSTransitionProperties } from 'react-native-reanimated';
 import * as React from 'react';
-import { cubicBezier, FadeOut, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { cubicBezier, FadeOut, LinearTransition, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { messageMs, motion, springs, standardEasing } from '@/lib/theme/motion';
 
 /**
@@ -99,6 +99,19 @@ export const colorTransition = {
   transitionDuration: `${sentenceMotion.colorMs}ms`,
   transitionTimingFunction: cubicBezier(0.2, 0, 0, 1),
 } satisfies Partial<CSSTransitionProperties> as unknown as ViewStyle; // ViewStyle types the curve as a string only.
+
+/**
+ * Card height morph (tray open / close, editor swap, saved swap) on
+ * `motion.morph`. A layout transition: React Native lays out the final size
+ * once and Reanimated springs the native frame, so no frame runs a layout
+ * pass. Animating `height` per frame re-laid out the whole list and dropped
+ * the frame rate to ~20 fps on a Snapdragon 855. Use it on the card and on
+ * the list cells around it, so the cells move with the card edge.
+ */
+export const morphLayout = LinearTransition.springify()
+  .stiffness(motion.morph.stiffness)
+  .damping(motion.morph.damping)
+  .mass(motion.morph.mass);
 
 /** Exit: fast, no travel (open/close asymmetry). */
 export const pageExit = FadeOut.duration(artifactMotion.stateMs).easing(standardEasing);
