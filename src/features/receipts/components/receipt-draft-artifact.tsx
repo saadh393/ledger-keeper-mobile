@@ -18,7 +18,7 @@ export function ReceiptDraftArtifact({ data, currency, artifactId }: ArtifactCom
   return (
     <ArtifactStatusFade status={data.status}>
       {data.status === 'saved'
-        ? <ReceiptSavedCard data={data} currency={currency} />
+        ? <ReceiptSavedCard data={data} currency={currency} artifactId={artifactId} />
         : data.status === 'dismissed'
           ? <DraftDiscardedCard title={values.merchant.trim() || t('receipts.image.label')} action={action} />
           : <ReceiptDraftEditor data={data} values={values} onChange={setValues} currency={currency} action={action} />}

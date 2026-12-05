@@ -136,12 +136,52 @@ const receiptDraftBase = {
   total: 1250,
   adjustment: 0,
   items: [
-    { title: 'Rice 5kg', category: 'Food', amount: 650, quantity: 1, note: null },
-    { title: 'Cooking oil', category: 'Food', amount: 420, quantity: 1, note: null },
-    { title: 'Shopping bag', category: null, amount: 180, quantity: 1, note: null },
+    { title: 'Miniket rice', category: 'Food', amount: 650, quantity: 5, unit: 'kg', note: null },
+    { title: 'Cooking oil', category: 'Food', amount: 420, quantity: 2, unit: 'L', note: null },
+    { title: 'Shopping bag', category: null, amount: 180, quantity: 1, unit: null, note: null },
   ],
   categories: ['Food', 'Shopping', 'Bills'],
   status: 'draft',
+};
+
+// 18 items with units, two without a category and one without an amount:
+// more than the 6 draft rows and 5 saved rows, so "Show all" and the sticky "Show fewer" appear.
+const longReceiptItems: Array<[string, string | null, number, string, number | null]> = [
+  ['Miniket rice', 'Food', 5, 'kg', 420],
+  ['Rupchanda soybean oil', 'Food', 2, 'L', 350],
+  ['Red lentils (masur dal)', 'Food', 2, 'kg', 270],
+  ['Farm eggs', 'Food', 12, 'pcs', 165],
+  ['Onion', 'Food', 2, 'kg', 160],
+  ['Broiler chicken', 'Food', 1.2, 'kg', 252],
+  ['Pran milk powder', 'Food', 500, 'g', 430],
+  ['Ispahani tea', 'Food', 400, 'g', 260],
+  ['Bombay potato crackers', 'Shopping', 3, 'pack', 60],
+  ['Wheel washing powder', null, 1, 'kg', 125],
+  ['Lux soap', 'Shopping', 3, 'pcs', 165],
+  ['Pepsodent toothpaste', 'Shopping', 200, 'g', 145],
+  ['Harpic toilet cleaner', 'Bills', 500, 'ml', 145],
+  ['Tissue roll', null, 4, 'pcs', 120],
+  ['Mustard oil', 'Food', 500, 'ml', 160],
+  ['Bananas', 'Food', 1, 'dozen', 120],
+  ['A very long product name from the scan that does not fit on one line', 'Food', 1, 'pcs', 99.5],
+  ['Chanachur', 'Food', 350, 'g', null],
+];
+const receiptDraftLong = {
+  ...receiptDraftBase,
+  draftId: 'receipt-draft-long',
+  merchant: 'Shwapno, Dhanmondi 27',
+  total: 3483,
+  adjustment: 37.5,
+  items: longReceiptItems.map(([title, category, quantity, unit, amount]) => ({ title, category, amount, quantity, unit, note: null })),
+};
+const receiptSavedLong = {
+  ...receiptDraftLong,
+  draftId: 'receipt-draft-long-saved',
+  status: 'saved',
+  savedId: 'tx-receipt-long',
+  savedAs: 'expense',
+  total: 3483,
+  items: receiptDraftLong.items.map(item => ({ ...item, category: item.category ?? 'Miscellaneous', amount: item.amount ?? 50 })),
 };
 
 // 14 rows: more than the collapsed limit (10), so "Show all" appears.
@@ -192,5 +232,7 @@ export const artifactFixtures: ArtifactFixture[] = [
   { id: 'f-receipt', type: 'receipt', variant: 'Image (no preview)', data: { byteSize: 245760, image: null } },
   { id: 'f-receipt-draft', type: 'receipt-draft', variant: 'Draft', data: receiptDraftBase },
   { id: 'f-receipt-draft-duplicate', type: 'receipt-draft', variant: 'Possible duplicate', data: { ...receiptDraftBase, draftId: 'receipt-draft-2', duplicate: { title: 'Shwapno', dateIso: NOW, amount: 1250 } } },
+  { id: 'f-receipt-draft-long', type: 'receipt-draft', variant: 'Long draft (18 items, units)', data: receiptDraftLong },
+  { id: 'f-receipt-draft-long-saved', type: 'receipt-draft', variant: 'Saved long (summary)', data: receiptSavedLong },
   { id: 'f-receipt-draft-saved', type: 'receipt-draft', variant: 'Saved', data: { ...receiptDraftBase, draftId: 'receipt-draft-3', status: 'saved', savedId: 'tx-1', savedAs: 'expense' } },
 ];

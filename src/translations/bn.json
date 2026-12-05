@@ -887,19 +887,44 @@
   "receipts": {
     "draft": {
       "add": "আইটেম যোগ করুন",
+      "addAmount": "পরিমাণ দিন",
+      "addCategory": "যোগ করুন",
+      "addName": "নাম দিন",
+      "adding": "যোগ হচ্ছে…",
       "adjustment": "ট্যাক্স ও সমন্বয়",
+      "aiPicks": "AI বেছে নেবে",
+      "aiPicksHelp": "নিশ্চিত না? AI বেছে নেবে রাখুন। সেভ করার সময় এটি একটি ক্যাটাগরি, বা বিবিধ, বেছে নেয়।",
+      "aiPicksNote_one": "{{number}}টি আইটেমের ক্যাটাগরি নেই। সেভ করার সময় AI একটি বেছে নেবে।",
+      "aiPicksNote_other": "{{number}}টি আইটেমের ক্যাটাগরি নেই। সেভ করার সময় AI একটি বেছে নেবে।",
       "badge": "খসড়া",
+      "category": "ক্যাটাগরি",
+      "changeCategory": "ক্যাটাগরি বদলান",
+      "changeDate": "তারিখ বাছাই খোলে",
       "count": "কিস্তির সংখ্যা",
       "createPlan": "পরিকল্পনা তৈরি করুন",
+      "doneItem": "আইটেম {{number}} শেষ",
       "duplicate": "মনে হচ্ছে এই রসিদটি আগেই সেভ করেছেন: {{title}}, {{date}}, {{amount}}",
+      "editHint": "আইটেমটি সম্পাদনা করতে খোলে",
+      "editName": "নাম বদলান",
       "emi": "কিস্তিতে পরিশোধ (EMI)",
       "item": "আইটেম",
+      "itemCount_one": "{{number}}টি আইটেম",
+      "itemCount_other": "{{number}}টি আইটেম",
       "itemLabel": "আইটেম {{number}}",
       "label": "এখনও সেভ হয়নি",
+      "lineAmount": "এই লাইনের দাম, {{currency}}",
+      "lineTotal": "মোট",
       "merchant": "দোকান",
       "merchantPlaceholder": "কোথা থেকে কিনেছেন?",
-      "needsItems": "প্রতিটি আইটেমের নাম, ক্যাটাগরি ও টাকার পরিমাণ লাগবে।",
+      "needsEmi": "কিস্তির সংখ্যা ও প্রতি কিস্তির পরিমাণ লিখুন।",
+      "needsNameAmount_one": "{{number}}টি আইটেমের নাম ও পরিমাণ লাগবে।",
+      "needsNameAmount_other": "{{number}}টি আইটেমের নাম ও পরিমাণ লাগবে।",
       "needsPlan": "একটি পরিকল্পনা বেছে নিন এবং পরিশোধিত পরিমাণ লিখুন।",
+      "needsTotal": "মোট পরিমাণ শূন্যের বেশি হতে হবে।",
+      "newCategory": "নতুন ক্যাটাগরি",
+      "newCategoryFailed": "ক্যাটাগরি যোগ করা যায়নি। আবার চেষ্টা করুন।",
+      "newCategoryName": "নতুন ক্যাটাগরির নাম",
+      "noUnit": "নেই",
       "paid": "পরিশোধিত পরিমাণ",
       "payInstallment": "কিস্তি পরিশোধ করুন",
       "paymentSaved": "কিস্তির পেমেন্ট সেভ হয়েছে",
@@ -909,9 +934,12 @@
       "planCreatedBody": "প্রতিটি কিস্তি পরিশোধের সময় খরচ হিসেবে লেখা হবে।",
       "quantity": "পরিমাণ",
       "remove": "আইটেম {{number}} সরান",
+      "removeShort": "সরান",
       "save": "রসিদ সেভ করুন",
       "subtotal": "সাবটোটাল",
-      "total": "মোট"
+      "total": "মোট",
+      "unit": "একক",
+      "unitPrice": "= প্রতি {{unit}} {{price}}"
     },
     "editor": {
       "cancel": "বাতিল",
@@ -928,8 +956,29 @@
       "open": "রসিদ দেখুন",
       "unavailable": "প্রিভিউ পাওয়া যাচ্ছে না"
     },
+    "list": {
+      "showAll": "সব {{number}}টি আইটেম দেখুন",
+      "showFewer": "কম দেখুন"
+    },
     "openSettings": "সেটিংস খুলুন",
+    "perUnit": {
+      "L": "লিটার",
+      "dozen": "ডজন",
+      "kg": "কেজি",
+      "pack": "প্যাকেট",
+      "pcs": "পিস"
+    },
     "permission": "রসিদ স্ক্যান করতে ক্যামেরার অনুমতি লাগবে",
+    "saved": {
+      "clearFilter": "আবার সব আইটেম দেখায়",
+      "filterHint": "শুধু এই ক্যাটাগরির আইটেম দেখায়",
+      "filtered_one": "{{name}}-এ {{number}}টি আইটেম",
+      "filtered_other": "{{name}}-এ {{number}}টি আইটেম",
+      "items": "আইটেম",
+      "moreActions": "আরও অপশন",
+      "showAllItems": "সব দেখুন",
+      "uncategorized": "বিবিধ"
+    },
     "scanning": "রসিদ স্ক্যান হচ্ছে…",
     "source": {
       "camera": "ছবি তুলুন",
@@ -937,7 +986,16 @@
       "title": "রসিদ স্ক্যান করুন"
     },
     "tooLarge": "ছবিটি খুব বড়। আরও কাছ থেকে ক্রপ করুন।",
-    "unavailable": "রসিদ স্ক্যান এখন পাওয়া যাচ্ছে না"
+    "unavailable": "রসিদ স্ক্যান এখন পাওয়া যাচ্ছে না",
+    "units": {
+      "L": "লিটার",
+      "dozen": "ডজন",
+      "g": "গ্রাম",
+      "kg": "কেজি",
+      "ml": "মিলি",
+      "pack": "প্যাকেট",
+      "pcs": "পিস"
+    }
   },
   "settings": {
     "cancel": "বাতিল",

@@ -2,6 +2,7 @@ import type { ReceiptDraftArtifactData } from '@/features/receipts/schemas/recei
 import { parseAmount } from '@/features/ledger/schemas/transaction-form-schema';
 
 export const MAX_RECEIPT_ITEMS = 100;
+export const RECEIPT_UNITS = ['pcs', 'kg', 'g', 'L', 'ml', 'pack', 'dozen'] as const;
 const MAX_INSTALLMENTS = 600;
 
 export type ReceiptItemValues = {
@@ -10,6 +11,8 @@ export type ReceiptItemValues = {
   category: string;
   amount: string;
   quantity: string;
+  /** One of RECEIPT_UNITS, or '' when the receipt gave no unit. */
+  unit: string;
 };
 
 export type ReceiptDraftValues = {
@@ -27,7 +30,8 @@ export type ReceiptConfirmInput = {
   merchant: string | null;
   dateIso: string;
   total: number;
-  items: Array<{ title: string; category: string; amount: number; quantity: number | null }>;
+  /** `category: null` lets the server pick one (a past item with the same name, else "Miscellaneous"). */
+  items: Array<{ title: string; category: string | null; amount: number; quantity: number | null; unit: string | null }>;
   installments: { count: number; amount: number } | null;
 };
 
@@ -44,7 +48,7 @@ function toText(value: number | null) {
 }
 
 export function createReceiptItem(key: string): ReceiptItemValues {
-  return { key, title: '', category: '', amount: '', quantity: '' };
+  return { key, title: '', category: '', amount: '', quantity: '1', unit: 'pcs' };
 }
 
 export function toReceiptDraftValues(data: ReceiptDraftArtifactData): ReceiptDraftValues {
@@ -57,6 +61,7 @@ export function toReceiptDraftValues(data: ReceiptDraftArtifactData): ReceiptDra
       category: item.category ?? '',
       amount: toText(item.amount),
       quantity: toText(item.quantity),
+      unit: item.unit ?? '',
     })),
     emi: Boolean(data.paidInInstallments),
     count: '',
@@ -71,8 +76,9 @@ export function getReceiptTotals(items: ReceiptItemValues[], adjustment: number)
   return { subtotal: subtotal / 100, total: (subtotal + toCents(adjustment)) / 100 };
 }
 
+/** Name and amount are required. Category is optional: the server picks one on save. */
 export function isReceiptItemValid(item: ReceiptItemValues) {
-  return Boolean(item.title.trim() && item.category.trim() && parseAmount(item.amount) > 0);
+  return Boolean(item.title.trim() && parseAmount(item.amount) > 0);
 }
 
 function toInstallments(values: ReceiptDraftValues) {
@@ -93,9 +99,10 @@ export function toReceiptConfirmInput(values: ReceiptDraftValues, adjustment: nu
     total,
     items: items.map(item => ({
       title: item.title.trim(),
-      category: item.category.trim(),
+      category: item.category.trim() || null,
       amount: parseAmount(item.amount),
       quantity: parseAmount(item.quantity) > 0 ? parseAmount(item.quantity) : null,
+      unit: item.unit || null,
     })),
     installments,
   };
@@ -106,4 +113,21 @@ export function toPayInstallmentInput(values: ReceiptDraftValues): PayInstallmen
   if (!values.plan || !(amount > 0))
     return null;
   return { plan: values.plan, amount, dateIso: new Date(values.dateIso).toISOString() };
+}
+
+/**
+ * Price of one unit, for the "= ৳ 84 per kg" hint. Grams and millilitres are
+ * shown per kg and per L. Null when there is nothing useful to show
+ * (no quantity, no amount, or a single piece).
+ */
+export function getUnitPrice(item: Pick<ReceiptItemValues, 'amount' | 'quantity' | 'unit'>) {
+  const quantity = parseAmount(item.quantity);
+  const amount = parseAmount(item.amount);
+  if (!(quantity > 0 && amount > 0))
+    return null;
+  if (item.unit === 'g' || item.unit === 'ml')
+    return { price: (amount / quantity) * 1000, unit: item.unit === 'g' ? 'kg' : 'L' };
+  if (quantity === 1 && (item.unit === 'pcs' || !item.unit))
+    return null;
+  return { price: amount / quantity, unit: item.unit || 'pcs' };
 }

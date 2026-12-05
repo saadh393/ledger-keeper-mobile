@@ -17,6 +17,7 @@ export const receiptDraftItemSchema = z.object({
   category: z.string().nullable(),
   amount: z.number().nullable(),
   quantity: z.number().nullable().default(null),
+  unit: z.string().nullable().default(null),
   note: z.string().nullable().default(null),
 });
 

@@ -100,6 +100,17 @@ jest.mock('react-native-reanimated', () => {
     SlideInRight: { duration: jest.fn(() => ({})) },
     Layout: {},
     LinearTransition: layoutAnimation(),
+    LayoutAnimationConfig: ({ children }: { children: React.ReactNode }) => children,
+    useAnimatedRef: jest.fn(() => {
+      const ref = () => -1;
+      ref.current = null;
+      return ref;
+    }),
+    useScrollOffset: jest.fn(() => ({ value: 0, get: () => 0, set: jest.fn() })),
+    useFrameCallback: jest.fn(),
+    measure: jest.fn(() => null),
+    scrollTo: jest.fn(),
+    runOnUI: jest.fn((fn: any) => fn),
     Keyframe: jest.fn(),
   };
 });

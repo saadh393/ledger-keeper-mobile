@@ -1,10 +1,12 @@
 import type { ArtifactFixture } from '@/features/artifact-gallery/utils/artifact-fixtures';
 import * as React from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Text } from '@/components/ui';
 import { artifactFixtures } from '@/features/artifact-gallery/utils/artifact-fixtures';
 import { ArtifactRenderer } from '@/features/assistant/components/artifacts/artifact-renderer';
+import { ArtifactScrollContext, useArtifactScrollValue } from '@/features/assistant/hooks/use-artifact-scroll';
 
 // Fixtures of the same type, so "Next state" can swap data on a mounted artifact.
 const fixturesByType = new Map<string, ArtifactFixture[]>();
@@ -39,13 +41,19 @@ function GalleryItem({ fixture }: { fixture: ArtifactFixture }) {
 export function ArtifactGalleryScreen() {
   const insets = useSafeAreaInsets();
   const [run, setRun] = React.useState(0);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scroll = useArtifactScrollValue(scrollRef, false);
 
   return (
-    <ScrollView testID="artifact-gallery" className="flex-1 bg-paper-100" contentContainerClassName="gap-5 px-4 pt-4" contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}>
-      <View className="flex-row justify-end">
-        <Button testID="artifact-gallery-replay" variant="secondary" size="sm" fullWidth={false} label="Replay animations" onPress={() => setRun(value => value + 1)} />
-      </View>
-      {artifactFixtures.map(fixture => <GalleryItem key={`${fixture.id}-${run}`} fixture={fixture} />)}
-    </ScrollView>
+    <View className="flex-1 bg-paper-100">
+      <ArtifactScrollContext value={scroll}>
+        <Animated.ScrollView ref={scrollRef} testID="artifact-gallery" style={{ flex: 1 }} contentContainerStyle={{ gap: 20, paddingHorizontal: 16, paddingTop: 16, paddingBottom: insets.bottom + 16 }}>
+          <View className="flex-row justify-end">
+            <Button testID="artifact-gallery-replay" variant="secondary" size="sm" fullWidth={false} label="Replay animations" onPress={() => setRun(value => value + 1)} />
+          </View>
+          {artifactFixtures.map(fixture => <GalleryItem key={`${fixture.id}-${run}`} fixture={fixture} />)}
+        </Animated.ScrollView>
+      </ArtifactScrollContext>
+    </View>
   );
 }

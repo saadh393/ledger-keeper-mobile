@@ -20,7 +20,7 @@ export function ReceiptDraftTotals({ subtotal, adjustment, total, original, curr
   const locale = resolveLanguage(i18n.language);
 
   return (
-    <View testID="receipt-totals" className="mb-4 gap-1 border-t border-dashed border-border pt-3">
+    <View testID="receipt-totals" className="mt-2.5 mb-3 gap-0.5 border-t border-dashed border-border pt-2.5">
       <View className="flex-row justify-between">
         <Text className="text-meta text-ink-500">{t('receipts.draft.subtotal')}</Text>
         <Text className="text-meta text-ink-700 tabular-nums">{formatCurrency(subtotal, locale, currency)}</Text>
@@ -34,7 +34,7 @@ export function ReceiptDraftTotals({ subtotal, adjustment, total, original, curr
           )
         : null}
       <View className="flex-row items-baseline justify-between pt-1">
-        <Text className="text-row-title text-ink-900">{t('receipts.draft.total')}</Text>
+        <Text className="text-body font-semibold text-ink-900">{t('receipts.draft.total')}</Text>
         <Text testID="receipt-total" className="text-title font-semibold text-ink-900 tabular-nums">{formatCurrency(total, locale, currency)}</Text>
       </View>
       {original

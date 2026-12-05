@@ -3,11 +3,12 @@ import type { Conversation } from '@/features/assistant/schemas/conversation-sch
 import type { ThreadItem } from '@/features/assistant/utils/group-messages-by-day';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList } from 'react-native';
+import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { AssistantDayDivider } from '@/features/assistant/components/assistant-day-divider';
 import { AssistantLoadEarlier } from '@/features/assistant/components/assistant-load-earlier';
 import { AssistantMessage } from '@/features/assistant/components/assistant-message';
 import { AssistantPendingMessage } from '@/features/assistant/components/assistant-pending-message';
+import { ArtifactScrollContext, useArtifactScrollValue } from '@/features/assistant/hooks/use-artifact-scroll';
 import { groupMessagesByDay } from '@/features/assistant/utils/group-messages-by-day';
 import { formatDayHeader } from '@/lib/format/day-header';
 import { toDayKey } from '@/lib/format/day-key';
@@ -21,6 +22,8 @@ export function AssistantThread({ conversation }: { conversation: Conversation |
   const today = toDayKey(new Date());
   const currency = conversation?.currency;
   const [seenIds] = React.useState(() => new Set(conversation?.messages.map(message => message.id)));
+  const listRef = useAnimatedRef<Animated.FlatList<ThreadItem>>();
+  const scroll = useArtifactScrollValue(listRef, true);
   const items = React.useMemo(() => groupMessagesByDay(conversation?.messages ?? []).reverse(), [conversation?.messages]);
 
   const renderItem = React.useCallback<ListRenderItem<ThreadItem>>(
@@ -37,20 +40,23 @@ export function AssistantThread({ conversation }: { conversation: Conversation |
   );
 
   return (
-    <FlatList
-      inverted
-      testID="assistant-thread"
-      data={items}
-      renderItem={renderItem}
-      keyExtractor={item => item.key}
-      ListHeaderComponent={AssistantPendingMessage}
-      ListFooterComponent={conversation?.hasMore ? <AssistantLoadEarlier conversation={conversation} /> : null}
-      contentContainerStyle={{ paddingTop: 8, paddingBottom: 8 }}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="interactive"
-      removeClippedSubviews={false}
-      initialNumToRender={12}
-      windowSize={11}
-    />
+    <ArtifactScrollContext value={scroll}>
+      <Animated.FlatList
+        ref={listRef}
+        inverted
+        testID="assistant-thread"
+        data={items}
+        renderItem={renderItem}
+        keyExtractor={item => item.key}
+        ListHeaderComponent={AssistantPendingMessage}
+        ListFooterComponent={conversation?.hasMore ? <AssistantLoadEarlier conversation={conversation} /> : null}
+        contentContainerStyle={{ paddingTop: 8, paddingBottom: 8 }}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        removeClippedSubviews={false}
+        initialNumToRender={12}
+        windowSize={11}
+      />
+    </ArtifactScrollContext>
   );
 }

@@ -887,19 +887,44 @@
   "receipts": {
     "draft": {
       "add": "Add item",
+      "addAmount": "Add amount",
+      "addCategory": "Add",
+      "addName": "Add a name",
+      "adding": "Adding…",
       "adjustment": "Tax & adjustments",
+      "aiPicks": "AI picks",
+      "aiPicksHelp": "Not sure? Leave it on AI picks. It chooses a category, or Miscellaneous, when you save.",
+      "aiPicksNote_one": "{{number}} item has no category. AI picks one when you save.",
+      "aiPicksNote_other": "{{number}} items have no category. AI picks one when you save.",
       "badge": "Draft",
+      "category": "Category",
+      "changeCategory": "Change category",
+      "changeDate": "Opens the date picker",
       "count": "Number of installments",
       "createPlan": "Create plan",
+      "doneItem": "Done with item {{number}}",
       "duplicate": "Looks like a receipt you already saved: {{title}}, {{date}}, {{amount}}",
+      "editHint": "Opens the item to edit it",
+      "editName": "Edit name",
       "emi": "Paid in installments (EMI)",
       "item": "Item",
+      "itemCount_one": "{{number}} item",
+      "itemCount_other": "{{number}} items",
       "itemLabel": "Item {{number}}",
       "label": "Not saved yet",
+      "lineAmount": "Price for this line, in {{currency}}",
+      "lineTotal": "total",
       "merchant": "Shop",
       "merchantPlaceholder": "Where did you buy?",
-      "needsItems": "Every item needs a name, category, and amount.",
+      "needsEmi": "Enter the number of installments and the amount of each.",
+      "needsNameAmount_one": "{{number}} item needs a name and amount.",
+      "needsNameAmount_other": "{{number}} items need a name and amount.",
       "needsPlan": "Choose a plan and enter the amount paid.",
+      "needsTotal": "The total must be more than zero.",
+      "newCategory": "New category",
+      "newCategoryFailed": "Couldn't add this category. Try again.",
+      "newCategoryName": "New category name",
+      "noUnit": "none",
       "paid": "Amount paid",
       "payInstallment": "Pay installment",
       "paymentSaved": "Installment payment saved",
@@ -909,9 +934,12 @@
       "planCreatedBody": "Each payment is recorded as an expense when you pay it.",
       "quantity": "Qty",
       "remove": "Remove item {{number}}",
+      "removeShort": "Remove",
       "save": "Save receipt",
       "subtotal": "Subtotal",
-      "total": "Total"
+      "total": "Total",
+      "unit": "Unit",
+      "unitPrice": "= {{price}} per {{unit}}"
     },
     "editor": {
       "cancel": "Cancel",
@@ -928,8 +956,29 @@
       "open": "View receipt",
       "unavailable": "Preview unavailable"
     },
+    "list": {
+      "showAll": "Show all {{number}} items",
+      "showFewer": "Show fewer"
+    },
     "openSettings": "Open settings",
+    "perUnit": {
+      "L": "L",
+      "dozen": "dozen",
+      "kg": "kg",
+      "pack": "pack",
+      "pcs": "piece"
+    },
     "permission": "Camera access is needed to scan receipts",
+    "saved": {
+      "clearFilter": "Shows every item again",
+      "filterHint": "Shows only items in this category",
+      "filtered_one": "{{number}} item in {{name}}",
+      "filtered_other": "{{number}} items in {{name}}",
+      "items": "Items",
+      "moreActions": "More actions",
+      "showAllItems": "Show all",
+      "uncategorized": "Miscellaneous"
+    },
     "scanning": "Scanning receipt…",
     "source": {
       "camera": "Take photo",
@@ -937,7 +986,16 @@
       "title": "Scan a receipt"
     },
     "tooLarge": "This image is too large. Try cropping closer.",
-    "unavailable": "Receipt scanning is unavailable right now"
+    "unavailable": "Receipt scanning is unavailable right now",
+    "units": {
+      "L": "L",
+      "dozen": "dozen",
+      "g": "g",
+      "kg": "kg",
+      "ml": "ml",
+      "pack": "pack",
+      "pcs": "pcs"
+    }
   },
   "settings": {
     "cancel": "Cancel",
