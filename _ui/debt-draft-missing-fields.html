@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debt draft · missing fields</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+/* Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
+:root {
+  --paper-100: #ffffff; --paper-200: #f0f4f9; --surface-container: #f0f4f9;
+  --border: #e3e6ea; --border-strong: #c4c7c5;
+  --ink-900: #1f1f1f; --ink-700: #444746; --ink-500: #575b5f;
+  --accent: #1a73e8; --on-accent: #ffffff; --selected: #d3e3fd; --on-selected: #041e49;
+  --forest-500: #188038; --forest-100: #ceead6;
+  --clay-500: #d93025; --clay-100: #fce8e6;
+  --wheat-500: #f9ab00; --wheat-200: #fef7e0; --wheat-700: #b06000;
+  --page: #e9edf2; --frame: #c9ced6; --shadow: rgba(0,0,0,.14);
+  --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --slow: 1;
+  --spring-morph: linear(0, 0.031, 0.108, 0.2112, 0.3258, 0.4415, 0.551, 0.6502, 0.7366, 0.8095, 0.8692, 0.9166, 0.9531, 0.9801, 0.9993, 1.0121, 1.02, 1.0241, 1.0254, 1.0248, 1.0229, 1.0204, 1.0175, 1.0145, 1.0117, 1.0092, 1.0069, 1.0051, 1.0035, 1.0023, 1);
+  --spring-indicator: linear(0, 0.0325, 0.1139, 0.2237, 0.3462, 0.4699, 0.5868, 0.692, 0.7827, 0.8579, 0.9181, 0.9641, 0.9978, 1.021, 1.0355, 1.0433, 1.0459, 1.0449, 1.0415, 1.0366, 1.0311, 1.0254, 1.0199, 1.015, 1.0107, 1.0071, 1.0042, 1.002, 1.0003, 0.9992, 1);
+  --spring-press: linear(0, 0.0296, 0.1037, 0.2038, 0.3158, 0.4298, 0.5387, 0.6381, 0.7255, 0.8, 0.8616, 0.911, 0.9494, 0.9782, 0.9989, 1.013, 1.0218, 1.0266, 1.0283, 1.0279, 1.0261, 1.0234, 1.0203, 1.017, 1.0139, 1.011, 1.0084, 1.0062, 1.0044, 1.0029, 1);
+  --ease-color: cubic-bezier(0.2, 0, 0, 1);
+  --t-color: calc(160ms * var(--slow));
+  --t-press: calc(260ms * var(--slow));
+  --t-indicator: calc(380ms * var(--slow));
+  --t-morph: calc(600ms * var(--slow));
+}
+:root[data-theme="dark"] {
+  --paper-100: #131314; --paper-200: #282a2c; --surface-container: #1e1f20;
+  --border: #333537; --border-strong: #444746;
+  --ink-900: #e3e3e3; --ink-700: #c4c7c5; --ink-500: #a8abaf;
+  --accent: #8ab4f8; --on-accent: #062e6f; --selected: #1f3760; --on-selected: #d3e3fd;
+  --forest-500: #81c995; --forest-100: #0f2e1a;
+  --clay-500: #f28b82; --clay-100: #3c1714;
+  --wheat-500: #fdd663; --wheat-200: #3a2f0b; --wheat-700: #fdd663;
+  --page: #0b0b0c; --frame: #2a2c2f; --shadow: rgba(0,0,0,.6);
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) { :root { --slow: 0; } }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--ink-900); font-family: var(--font); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; transition: background-color var(--t-color) var(--ease-color); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* Page chrome */
+.top { padding: 24px 24px 8px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: end; justify-content: space-between; }
+.top h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; }
+.top p { margin: 4px 0 0; color: var(--ink-500); max-width: 70ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.ctl { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-700); }
+.tog { display: inline-flex; background: var(--paper-200); border-radius: 999px; padding: 3px; }
+.tog button { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink-700); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
+.tog button[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); }
+.chrome-btn { padding: 7px 14px; border-radius: 999px; background: var(--paper-200); font-size: 13px; font-weight: 600; color: var(--ink-900); }
+
+.strip { overflow-x: auto; padding: 16px 24px 40px; display: flex; gap: 20px; scroll-snap-type: x proximity; }
+.col { flex: 0 0 360px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px; }
+.col-head { display: flex; gap: 8px; align-items: center; }
+.col-head h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; flex: 1; display: flex; gap: 8px; align-items: center; }
+.tag { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--paper-200); color: var(--ink-500); }
+.tag.new { background: var(--selected); color: var(--on-selected); }
+.replay { font-size: 12px; font-weight: 600; color: var(--accent); padding: 4px 8px; border-radius: 999px; }
+.why { margin: 0; padding-left: 18px; color: var(--ink-700); font-size: 13px; line-height: 18px; min-height: 92px; }
+.why li + li { margin-top: 2px; }
+
+.phone { position: relative; width: 360px; height: 720px; border-radius: 40px; border: 8px solid var(--frame); background: var(--paper-100); overflow: hidden; transition: background-color var(--t-color) var(--ease-color); }
+.screen { position: absolute; inset: 0; overflow-y: auto; padding: 16px 12px 24px; scrollbar-width: none; }
+.bubble { margin: 4px 0 14px auto; width: fit-content; max-width: 80%; padding: 10px 14px; border-radius: 20px; background: var(--paper-200); }
+
+/* Shared artifact card */
+.card { background: var(--surface-container); border-radius: 24px; transition: background-color var(--t-color) var(--ease-color); }
+.card-head { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 12px 16px 0; }
+.tile { position: relative; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--wheat-200); color: var(--wheat-700); flex: none; transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
+.tile.done { background: var(--forest-100); color: var(--forest-500); }
+.tile.muted { background: var(--paper-200); color: var(--ink-500); }
+.tile > svg { grid-area: 1 / 1; }
+.label { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-700); display: inline-block; }
+.card-body { padding: 12px 16px 4px; }
+.card-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 4px 8px 8px; }
+.outcome { padding: 8px 16px 16px; }
+
+.btn { position: relative; min-height: 36px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), opacity var(--t-color) var(--ease-color); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:disabled { opacity: .38; cursor: default; }
+.btn.primary.soft-off { background: color-mix(in srgb, var(--ink-900) 9%, transparent); color: var(--ink-500); }
+.btn.ghost { color: var(--accent); }
+.btn.ghost:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.btn.tonal { background: var(--selected); color: var(--on-selected); }
+.btn.sm { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.btn-label { display: inline-block; }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin calc(700ms * max(var(--slow), .01)) linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.flabel { display: block; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-900); }
+.field { display: block; margin-bottom: 16px; }
+.input { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--paper-100); padding: 11px 16px; font-size: 16px; line-height: 24px; color: var(--ink-900); outline: none; transition: border-color var(--t-color) var(--ease-color), background-color var(--t-color) var(--ease-color); }
+.input:focus { border-color: var(--accent); }
+.input::placeholder { color: var(--ink-500); }
+textarea.input { resize: none; display: block; }
+.input-wrap { position: relative; display: block; }
+.input-wrap .input { padding-right: 56px; }
+.acc { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-weight: 500; color: var(--ink-500); }
+.date-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; border-color: transparent; }
+.date-btn .ph { color: var(--ink-500); }
+.date-btn svg { color: var(--ink-500); flex: none; }
+.row { display: flex; gap: 8px; align-items: center; }
+.icon-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink-500); }
+.icon-btn:hover { background: var(--paper-200); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--paper-100); border: 1px solid var(--border); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-900); transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
+.chip:active { transform: scale(.97); }
+.chip small { color: var(--ink-500); font-size: 12px; font-weight: 400; }
+.chip svg { color: var(--ink-700); }
+.chip.set { background: var(--selected); border-color: transparent; color: var(--on-selected); }
+.chip.set svg { color: inherit; }
+.chip .x { margin-right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.chip .x:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+
+/* Segmented direction control (same as DraftChoiceChips) */
+.seg { position: relative; display: flex; padding: 4px; border-radius: 999px; background: var(--paper-200); }
+.seg button { position: relative; z-index: 1; flex: 1; min-height: 44px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink-700); transition: color var(--t-color) var(--ease-color); }
+.seg button[aria-checked="true"] { color: var(--on-selected); }
+.seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--selected); opacity: 0; transform: translateX(0); transition: transform var(--t-indicator) var(--spring-indicator), opacity var(--t-color) var(--ease-color); }
+.seg[data-v] .seg-pill { opacity: 1; }
+.seg[data-v="borrowed"] .seg-pill { transform: translateX(100%); }
+
+/* Outcome */
+.saved-line { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-900); }
+.saved-line b { font-weight: 600; }
+.saved-meta { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-500); }
+.discarded { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-500); }
+.link { color: var(--accent); font-weight: 600; padding: 8px; margin: -8px; border-radius: 8px; }
+
+/* ── Current ─────────────────────────────── */
+[data-variant="current"] .input.need { border-color: var(--wheat-700); }
+[data-variant="current"] .hint { margin: 6px 0 16px; font-size: 12px; line-height: 16px; color: var(--wheat-700); }
+[data-variant="current"] .seg { margin-bottom: 16px; }
+[data-variant="current"] .hint + .field { margin-top: 0; }
+[data-variant="current"] .seg + .hint { margin-top: -10px; }
+
+/* ── A: sentence ─────────────────────────── */
+.count { flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--wheat-200); color: var(--wheat-700); font-size: 12px; font-weight: 600; transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
+.count.ready { background: var(--forest-100); color: var(--forest-500); }
+.count span { display: inline-block; }
+.sentence { margin: 4px 0 14px; font-size: 20px; line-height: 40px; font-weight: 500; color: var(--ink-700); }
+.slot { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; margin: 0 1px; border-radius: 12px; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--ink-900); vertical-align: baseline; border: 1.5px solid transparent; background: var(--paper-200); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color), transform var(--t-press) var(--spring-press); }
+.slot:active { transform: scale(.97); }
+.slot.empty { color: var(--wheat-700); background: var(--wheat-200); border-style: dashed; border-color: color-mix(in srgb, var(--wheat-700) 55%, transparent); font-weight: 500; }
+.slot.active { border-style: solid; border-color: var(--accent); background: var(--selected); color: var(--on-selected); }
+.slot span { display: inline-block; }
+.prep { display: inline-block; }
+.prep.muted { color: var(--ink-500); font-size: 16px; }
+.tray-wrap { overflow: hidden; }
+.tray { padding-bottom: 12px; }
+.tray:empty { padding: 0; }
+.tray-page { background: var(--paper-100); border-radius: 16px; padding: 12px; }
+.tray-q { margin: 0 0 10px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-500); letter-spacing: .02em; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opt { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 14px; background: var(--paper-200); text-align: left; border: 1.5px solid transparent; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
+.opt:active { transform: scale(.97); }
+.opt b { font-size: 15px; line-height: 20px; font-weight: 600; }
+.opt small { font-size: 12px; line-height: 16px; color: var(--ink-500); }
+.opt .oi { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-100); color: var(--ink-700); }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); }
+.opt[aria-pressed="true"] .oi { background: var(--accent); color: var(--on-accent); }
+.amount-row { display: flex; align-items: center; gap: 8px; }
+.amount-row .cur { font-size: 24px; line-height: 32px; font-weight: 600; color: var(--ink-500); }
+.big-in { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--ink-900); padding: 4px 0; }
+.big-in::placeholder { color: var(--ink-500); opacity: .6; }
+.ed-row { display: flex; gap: 8px; align-items: center; }
+.ed-row .input { flex: 1; }
+.tray .chips { margin-top: 10px; }
+.details { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
+
+/* ── B: stepper ──────────────────────────── */
+.step-meta { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-500); display: inline-block; }
+.progress { display: flex; gap: 4px; padding: 10px 16px 0; }
+.progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--paper-200); overflow: hidden; }
+.progress b { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--t-morph) var(--spring-morph); }
+.progress i.on b { transform: scaleX(1); }
+.stage { overflow: hidden; }
+.page { padding: 14px 16px 12px; }
+.q { margin: 0 0 14px; font-size: 18px; line-height: 24px; font-weight: 600; }
+.big-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; min-height: 112px; border-radius: 18px; background: var(--paper-100); text-align: left; border: 1.5px solid transparent; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
+.big-opt:active { transform: scale(.97); }
+.big-opt .oi { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-200); color: var(--ink-700); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
+.big-opt b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; }
+.big-opt small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-500); }
+.big-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); }
+.big-opt[aria-pressed="true"] .oi { background: var(--accent); color: var(--on-accent); }
+.amount-box { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 18px 12px; border-radius: 18px; background: var(--paper-100); }
+.amount-box .cur { font-size: 24px; line-height: 40px; font-weight: 600; color: var(--ink-500); }
+.amount-in { width: 6ch; max-width: 100%; border: 0; outline: none; background: none; text-align: left; font-size: 32px; line-height: 40px; font-weight: 600; color: var(--ink-900); }
+.amount-in::placeholder { color: var(--ink-500); opacity: .5; }
+.page .chips { margin-top: 10px; }
+.summary { margin: 0 0 14px; font-size: 18px; line-height: 30px; font-weight: 500; color: var(--ink-700); }
+.summary button { font-weight: 600; color: var(--ink-900); border-bottom: 1.5px dashed var(--border-strong); line-height: 24px; transition: border-color var(--t-color) var(--ease-color); }
+.summary button:hover { border-color: var(--accent); }
+.rows { border-radius: 16px; background: var(--paper-100); overflow: hidden; }
+.row-btn { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; transition: background-color var(--t-color) var(--ease-color); }
+.row-btn + .row-btn, .row-btn + .note-wrap, .note-wrap + .row-btn { border-top: 1px solid var(--border); }
+.row-btn:active { background: var(--paper-200); }
+.row-btn .rl { flex: 1; font-size: 15px; font-weight: 500; }
+.row-btn .rv { color: var(--ink-500); font-size: 14px; }
+.row-btn .rv.add { color: var(--accent); font-weight: 600; }
+.row-btn svg { color: var(--ink-500); flex: none; }
+.note-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-morph) var(--spring-morph); }
+.note-wrap.open { grid-template-rows: 1fr; }
+.note-wrap > div { overflow: hidden; }
+.note-wrap textarea { margin: 0 14px 14px; width: calc(100% - 28px); }
+
+/* ── C: checklist ────────────────────────── */
+.todo { margin-bottom: 16px; padding: 12px; border-radius: 16px; background: var(--wheat-200); transition: background-color calc(300ms * var(--slow)) var(--ease-color); }
+.todo.done { background: var(--forest-100); }
+.todo-t { display: inline-block; margin-bottom: 10px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--wheat-700); transition: color var(--t-color) var(--ease-color); }
+.todo.done .todo-t { color: var(--forest-500); }
+.todo-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tpill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: var(--paper-100); font-size: 12px; font-weight: 600; color: var(--ink-900); transition: transform var(--t-press) var(--spring-press), color var(--t-color) var(--ease-color); }
+.tpill:active { transform: scale(.97); }
+.tpill.ok { color: var(--ink-500); }
+.ck { width: 18px; height: 18px; flex: none; }
+.ck circle { fill: transparent; stroke: var(--wheat-700); stroke-width: 1.6; stroke-dasharray: 2.2 2.2; transition: fill calc(200ms * var(--slow)) var(--ease-color), stroke var(--t-color) var(--ease-color); }
+.ck path { fill: none; stroke: var(--paper-100); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset calc(320ms * var(--slow)) cubic-bezier(0.22, 1, 0.36, 1) calc(80ms * var(--slow)); }
+.ok .ck circle { fill: var(--forest-500); stroke: var(--forest-500); stroke-dasharray: none; }
+.ok .ck path { stroke-dashoffset: 0; }
+.fld { display: block; margin-bottom: 16px; }
+.fld .flabel { display: flex; align-items: center; justify-content: space-between; }
+.req { font-style: normal; font-size: 11px; line-height: 14px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--wheat-200); color: var(--wheat-700); transition: opacity calc(150ms * var(--slow)) ease-out, transform calc(150ms * var(--slow)) ease-out; }
+.fld:not(.need) .req { opacity: 0; transform: scale(.94); }
+.fld.need .input { border-color: color-mix(in srgb, var(--wheat-700) 70%, transparent); background: color-mix(in srgb, var(--wheat-200) 55%, var(--paper-100)); }
+.fld.need .input:focus { border-color: var(--accent); background: var(--paper-100); }
+.fld .seg { background: var(--paper-100); }
+.fld.need .seg { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wheat-700) 70%, transparent); }
+.disclose { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 0; text-align: left; color: var(--ink-700); font-size: 13px; font-weight: 500; }
+.disclose .ds { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.disclose .dt { font-weight: 600; color: var(--ink-900); margin-right: 6px; }
+.disclose svg { color: var(--ink-500); transition: transform var(--t-indicator) var(--spring-indicator); }
+.disclose[aria-expanded="true"] svg { transform: rotate(180deg); }
+.acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-morph) var(--spring-morph); }
+.acc-wrap.open { grid-template-rows: 1fr; }
+.acc-wrap > div { overflow: hidden; }
+.acc-in { padding-top: 8px; opacity: 0; transform: translateY(-4px); transition: opacity calc(150ms * var(--slow)) ease-out, transform var(--t-morph) var(--spring-morph); }
+.acc-wrap.open .acc-in { opacity: 1; transform: none; transition-delay: calc(60ms * var(--slow)), 0ms; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Debt draft · missing fields</h1>
+    <p>The AI understood "a loan" but not who, how much, or which way. Column 1 is the app today. A, B and C are new directions. Every card works: fill it, save it, discard and undo.</p>
+  </div>
+  <div class="controls">
+    <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
+    <div class="ctl">Open loans <div class="tog" id="loans"><button data-v="0" aria-pressed="true">None</button><button data-v="1" aria-pressed="false">3 people</button></div></div>
+    <div class="ctl">Motion <div class="tog" id="slow"><button data-v="1" aria-pressed="true">Normal</button><button data-v="4" aria-pressed="false">Slow ×4</button></div></div>
+    <button class="chrome-btn" id="resetAll">Reset all</button>
+  </div>
+</header>
+
+<main class="strip">
+  <section class="col">
+    <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
+    <ul class="why">
+      <li>Six fields with the same weight. Three are optional.</li>
+      <li>Missing fields are only a yellow border. Save is greyed out with no reason.</li>
+    </ul>
+    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="current"></div></div></div>
+  </section>
+  <section class="col">
+    <div class="col-head"><h2><span class="tag new">A</span> Fill the sentence</h2><button class="replay" data-replay="1">Replay</button></div>
+    <ul class="why">
+      <li>The card reads like what you said: "I lent ৳5,000 to Rahim".</li>
+      <li>Blanks glow. Tap one, a tray slides in, then jumps to the next blank.</li>
+      <li>Date, due date and note are small chips.</li>
+    </ul>
+    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="a"></div></div></div>
+  </section>
+  <section class="col">
+    <div class="col-head"><h2><span class="tag new">B</span> One question at a time</h2><button class="replay" data-replay="2">Replay</button></div>
+    <ul class="why">
+      <li>Asks only what the AI missed, one step at a time, with progress.</li>
+      <li>Big tap targets. Choosing a direction moves on by itself.</li>
+      <li>Ends on a review step with optional details.</li>
+    </ul>
+    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="b"></div></div></div>
+  </section>
+  <section class="col">
+    <div class="col-head"><h2><span class="tag new">C</span> Checklist form</h2><button class="replay" data-replay="3">Replay</button></div>
+    <ul class="why">
+      <li>Closest to today. A checklist says what is missing and ticks off.</li>
+      <li>Required fields are marked "Needed". Optional ones fold away.</li>
+      <li>Save with gaps shakes the gaps instead of doing nothing.</li>
+    </ul>
+    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="c"></div></div></div>
+  </section>
+</main>
+
+<script>
+/* ── Shared ─────────────────────────────── */
+const TODAY = '2026-12-05';
+const LOANS = [
+  { name: 'Rahim', dir: 'lent', out: 3000 },
+  { name: 'Karim', dir: 'lent', out: 1200 },
+  { name: 'Nadia', dir: 'borrowed', out: 800 },
+];
+let SLOW = 1;
+let LOANS_ON = false;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPR = {};
+const css = getComputedStyle(document.documentElement);
+for (const k of ['morph', 'indicator', 'press']) SPR[k] = css.getPropertyValue(`--spring-${k}`).trim();
+SPR.pop = 'linear(0, 0.0489, 0.1704, 0.3311, 0.5041, 0.6697, 0.8149, 0.9326, 1.0204, 1.0794, 1.1129, 1.1257, 1.123, 1.1098, 1.0906, 1.0689, 1.0475, 1.0283, 1.0124, 1.0002, 0.9917, 0.9867, 0.9844, 0.9842, 0.9855, 0.9878, 0.9905, 0.9933, 0.9958, 0.9979, 1)';
+const dur = ms => (REDUCED ? 0 : ms * SLOW);
+
+const ICONS = {
+  coins: '<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
+  cal: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  out: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  in: '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+  pen: '<path d="M21.17 6.81a1 1 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M6 21v-1a6 6 0 0 1 12 0v1"/>',
+};
+const ic = (n, s = 16, sw = 1.8) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const parts = iso => iso.split('-').map(Number);
+const fmtDate = (iso) => { const [y, m, d] = parts(iso); return `${d} ${MONTHS[m - 1]} ${y}`; };
+const relDate = (iso) => {
+  if (iso === TODAY) return 'Today';
+  const diff = Math.round((new Date(TODAY) - new Date(iso)) / 864e5);
+  if (diff === 1) return 'Yesterday';
+  const [y, m, d] = parts(iso);
+  return y === 2026 ? `${d} ${MONTHS[m - 1]}` : fmtDate(iso);
+};
+const cleanAmount = v => v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 12);
+const amountOk = v => Number(v) > 0;
+const money = v => `৳${Number(v).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+
+const fresh = () => ({ dir: null, person: '', amount: '', date: TODAY, due: null, note: '' });
+const missingKeys = s => ['dir', 'amount', 'person'].filter(k => (k === 'dir' ? !s.dir : k === 'amount' ? !amountOk(s.amount) : !s.person.trim()));
+const suggest = (dir, q) => {
+  if (!LOANS_ON) return [];
+  const query = q.trim().toLowerCase();
+  return LOANS.filter(l => (!dir || l.dir === dir) && l.name.toLowerCase().includes(query) && l.name.toLowerCase() !== query);
+};
+const chipHtml = list => list.map(l => `<button class="chip" data-name="${l.name}">${l.name}<small>${money(l.out)} open</small></button>`).join('');
+
+function pickDate(value, { min, max }, cb) {
+  document.querySelectorAll('.tmp-date').forEach(n => n.remove());
+  const i = document.createElement('input');
+  i.type = 'date';
+  i.className = 'tmp-date';
+  i.value = value || TODAY;
+  if (min) i.min = min;
+  if (max) i.max = max;
+  i.style.cssText = 'position:fixed;left:50%;top:40%;opacity:0;pointer-events:none;width:1px;height:1px';
+  document.body.appendChild(i);
+  i.addEventListener('change', () => { if (i.value) cb(i.value); i.remove(); });
+  try { i.showPicker(); } catch { i.focus(); i.click(); }
+}
+
+/* Motion helpers (WAAPI so every motion can be interrupted) */
+function textSwap(el, text, up = true) {
+  if (el.dataset.text === text) return;
+  el.dataset.text = text;
+  if (!dur(1)) { el.textContent = text; return; }
+  el.getAnimations().forEach(a => a.cancel());
+  const d = up ? 1 : -1;
+  const out = el.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateY(${-4 * d}px)`, filter: 'blur(2px)' }], { duration: dur(120), easing: 'ease-in', fill: 'forwards' });
+  out.onfinish = () => {
+    el.textContent = el.dataset.text;
+    out.cancel();
+    el.animate([{ transform: `translateY(${4 * d}px)` }, { transform: 'none' }], { duration: dur(380), easing: SPR.indicator });
+    el.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: dur(200), easing: 'ease-out' });
+  };
+}
+function setText(el, text) { el.dataset.text = text; el.textContent = text; }
+function morphHeight(el, mutate) {
+  const from = el.getBoundingClientRect().height;
+  el.getAnimations().filter(a => a.id === 'h').forEach(a => a.cancel());
+  mutate();
+  const to = el.getBoundingClientRect().height;
+  if (Math.abs(from - to) < 1 || !dur(1)) return;
+  el.style.overflow = 'hidden';
+  const a = el.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: dur(600), easing: SPR.morph });
+  a.id = 'h';
+  a.onfinish = () => { el.style.overflow = ''; };
+}
+function enter(el, { dx = 0, dy = 8, delay = 0, scale = 0.98 } = {}) {
+  if (!dur(1)) return;
+  el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: 'none' }], { duration: dur(600), delay: dur(delay), easing: SPR.morph, fill: 'backwards' });
+  el.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: dur(240), delay: dur(delay), easing: 'ease-out', fill: 'backwards' });
+}
+function shake(el) {
+  if (!dur(1)) return;
+  el.animate([0, -6, 5, -4, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: dur(380), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+}
+function pop(el) {
+  if (!dur(1)) return;
+  el.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: dur(500), easing: SPR.pop });
+}
+function swapIcon(tile, name, cls) {
+  const old = tile.querySelector('svg');
+  tile.className = `tile ${cls || ''}`;
+  tile.insertAdjacentHTML('beforeend', ic(name, 15, 2));
+  const next = tile.lastElementChild;
+  if (!dur(1)) { old?.remove(); return; }
+  old?.animate([{ opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(.6)', filter: 'blur(2px)' }], { duration: dur(150), easing: 'ease-in', fill: 'forwards' }).finished.then(() => old.remove());
+  next.animate([{ transform: 'scale(.6) rotate(-20deg)' }, { transform: 'none' }], { duration: dur(500), easing: SPR.pop });
+  next.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: dur(200), easing: 'ease-out' });
+  pop(tile);
+}
+
+/* Card shell shared by all columns: header + swappable main area. */
+function shell({ label, meta = '' }) {
+  return `<div class="card">
+    <div class="card-head"><span class="tile">${ic('coins', 15, 2)}</span><span class="label">${label}</span>${meta}</div>
+    <div class="main"></div>
+  </div>`;
+}
+
+/* Saving → saved or discarded → undo. Shared so the outcome motion is the same everywhere. */
+function outcome(root, card, s, kind, restore, { fancy = true } = {}) {
+  const main = card.querySelector('.main');
+  const label = card.querySelector('.label');
+  const tile = card.querySelector('.tile');
+  card.querySelectorAll('.card-head > :not(.tile):not(.label)').forEach(n => n.remove());
+  if (kind === 'saved') {
+    const verb = s.dir === 'borrowed' ? 'borrowed' : 'lent';
+    const prep = s.dir === 'borrowed' ? 'from' : 'to';
+    const meta = [relDate(s.date), s.due ? `Due ${relDate(s.due)}` : null, s.note.trim() ? `“${esc(s.note.trim())}”` : null].filter(Boolean).join(' · ');
+    morphHeight(card, () => {
+      main.innerHTML = `<div class="outcome"><p class="saved-line">You ${verb} <b class="num">${money(s.amount)}</b> ${prep} <b>${esc(s.person.trim())}</b></p><p class="saved-meta num">${meta}</p></div>`;
+    });
+    if (fancy) { swapIcon(tile, 'check', 'done'); textSwap(label, 'Loan saved'); enter(main.firstElementChild, { dy: 6 }); }
+    else { tile.className = 'tile done'; tile.innerHTML = ic('check', 15, 2); setText(label, 'Loan saved'); }
+  } else {
+    morphHeight(card, () => {
+      main.innerHTML = '<div class="outcome discarded"><span>Discarded. Nothing was saved.</span><button class="link" data-r="undo">Undo</button></div>';
+    });
+    if (fancy) { swapIcon(tile, 'coins', 'muted'); textSwap(label, s.person.trim() || 'Loan', false); enter(main.firstElementChild, { dy: -4 }); }
+    else { tile.className = 'tile muted'; setText(label, s.person.trim() || 'Loan'); }
+    main.querySelector('[data-r="undo"]').onclick = () => restore(s);
+  }
+}
+function saving(btn, then) {
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span><span class="btn-label">Saving…</span>';
+  setTimeout(then, Math.max(dur(700), 300));
+}
+
+/* ── Current: faithful rebuild of DebtDraftOpenFields ─────── */
+function Current(root) {
+  function build(prev) {
+    const s = prev ? { ...prev } : fresh();
+    root.innerHTML = shell({ label: 'Complete this loan' });
+    const card = root.firstElementChild;
+    const main = card.querySelector('.main');
+    main.innerHTML = `<div class="card-body">
+        <div class="seg" role="radiogroup" aria-label="Direction"><span class="seg-pill"></span><button role="radio" aria-checked="false" data-v="lent">I lent</button><button role="radio" aria-checked="false" data-v="borrowed">I borrowed</button></div>
+        <p class="hint" data-r="dirhint">Choose one to continue</p>
+        <label class="field" data-r="pfield"><span class="flabel" data-r="plabel">Lent to</span><input class="input" data-r="person" placeholder="Person's name" maxlength="100"></label>
+        <div class="chips" data-r="sugg" style="margin:-8px 0 16px"></div>
+        <label class="field"><span class="flabel">Amount</span><span class="input-wrap"><input class="input num" data-r="amount" inputmode="decimal" placeholder="0"><span class="acc">BDT</span></span></label>
+        <div class="field"><span class="flabel">Date</span><button class="input date-btn num" data-r="date"><span></span>${ic('right', 18)}</button></div>
+        <div class="field"><span class="flabel">Due date (optional)</span><div class="row"><button class="input date-btn num" data-r="due"><span></span>${ic('right', 18)}</button><button class="icon-btn" data-r="dueclear" aria-label="Clear due date">${ic('x', 18)}</button></div></div>
+        <label class="field"><span class="flabel">Note (optional)</span><textarea class="input" data-r="note" rows="2" maxlength="500"></textarea></label>
+      </div>
+      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save">Save</button></div>`;
+    const r = n => main.querySelector(`[data-r="${n}"]`);
+    const seg = main.querySelector('.seg');
+    r('person').value = s.person; r('amount').value = s.amount; r('note').value = s.note;
+
+    function sync() {
+      if (s.dir) seg.dataset.v = s.dir;
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === s.dir)));
+      r('dirhint').hidden = Boolean(s.dir);
+      r('plabel').textContent = s.dir === 'borrowed' ? 'Borrowed from' : 'Lent to';
+      r('person').classList.toggle('need', !s.person.trim());
+      r('amount').classList.toggle('need', !s.amount.trim());
+      const sug = suggest(s.dir, s.person);
+      r('sugg').innerHTML = chipHtml(sug).replace(/<small>.*?<\/small>/g, '').replace(/<svg.*?<\/svg>/g, '');
+      r('sugg').hidden = !sug.length;
+      r('pfield').style.marginBottom = sug.length ? '8px' : '';
+      r('date').firstElementChild.textContent = fmtDate(s.date);
+      r('due').firstElementChild.textContent = s.due ? fmtDate(s.due) : 'No due date';
+      r('due').firstElementChild.className = s.due ? '' : 'ph';
+      r('dueclear').hidden = !s.due;
+      r('save').disabled = missingKeys(s).length > 0;
+    }
+    seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { s.dir = b.dataset.v; sync(); } };
+    r('person').oninput = (e) => { s.person = e.target.value; sync(); };
+    r('amount').oninput = (e) => { e.target.value = cleanAmount(e.target.value); s.amount = e.target.value; sync(); };
+    r('note').oninput = (e) => { s.note = e.target.value; };
+    r('sugg').onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; r('person').value = s.person; sync(); } };
+    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
+    r('due').onclick = () => pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; sync(); });
+    r('dueclear').onclick = () => { s.due = null; sync(); };
+    r('save').onclick = () => saving(r('save'), () => outcome(root, card, s, 'saved', build, { fancy: false }));
+    r('discard').onclick = () => outcome(root, card, s, 'discarded', build, { fancy: false });
+    sync();
+    if (dur(1)) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
+  }
+  build();
+  return { reset: () => build() };
+}
+
+/* ── A: fill the sentence ────────────────── */
+function VariantA(root) {
+  function build(prev) {
+    const s = prev ? { ...prev } : fresh();
+    let active = null;
+    root.innerHTML = shell({ label: 'Complete this loan', meta: '<span class="count" data-r="count"><span></span></span>' });
+    const card = root.firstElementChild;
+    const main = card.querySelector('.main');
+    main.innerHTML = `<div class="card-body">
+        <p class="sentence">I <button class="slot" data-k="dir"><span></span></button> <button class="slot num" data-k="amount"><span></span></button> <span class="prep" data-r="prep"></span> <button class="slot" data-k="person"><span></span></button></p>
+        <div class="tray-wrap" data-r="trayWrap"><div class="tray" data-r="tray"></div></div>
+        <div class="details" data-r="details"></div>
+      </div>
+      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save"><span class="btn-label">Save loan</span></button></div>`;
+    const r = n => card.querySelector(`[data-r="${n}"]`);
+    const slot = k => main.querySelector(`.slot[data-k="${k}"]`);
+    let wasReady = missingKeys(s).length === 0;
+    const ORDER = ['dir', 'amount', 'person', 'note'];
+
+    function slotText(k) {
+      if (k === 'dir') return s.dir ? s.dir : 'lent / borrowed';
+      if (k === 'amount') return amountOk(s.amount) ? money(s.amount) : '৳ how much';
+      return s.person.trim() || 'who?';
+    }
+    function sync({ live } = {}) {
+      const miss = missingKeys(s);
+      for (const k of ['dir', 'amount', 'person']) {
+        const el = slot(k);
+        el.classList.toggle('empty', miss.includes(k));
+        el.classList.toggle('active', active === k);
+        const span = el.firstElementChild;
+        live === k ? setText(span, slotText(k)) : textSwap(span, slotText(k));
+      }
+      const prep = r('prep');
+      prep.classList.toggle('muted', !s.dir);
+      textSwap(prep, s.dir === 'borrowed' ? 'from' : s.dir === 'lent' ? 'to' : 'to / from');
+      const count = r('count');
+      count.classList.toggle('ready', !miss.length);
+      textSwap(count.firstElementChild, miss.length ? `${miss.length} left` : 'Ready', true);
+      const save = r('save');
+      save.classList.toggle('soft-off', miss.length > 0);
+      save.setAttribute('aria-disabled', String(miss.length > 0));
+      if (!miss.length && !wasReady) pop(save);
+      wasReady = !miss.length;
+      renderDetails();
+    }
+    function renderDetails() {
+      const d = r('details');
+      d.innerHTML = `<button class="chip num" data-d="date">${ic('cal', 14)}${relDate(s.date)}${ic('down', 12, 2)}</button>`
+        + (s.due ? `<span class="chip set num" data-d="due">${ic('clock', 14)}Due ${relDate(s.due)}<button class="x" data-d="dueclear" aria-label="Clear due date">${ic('x', 12, 2.2)}</button></span>` : `<button class="chip" data-d="due">${ic('plus', 14)}Due date</button>`)
+        + (s.note.trim() ? `<button class="chip set" data-d="note">${ic('pen', 14)}Note</button>` : `<button class="chip" data-d="note">${ic('plus', 14)}Note</button>`);
+    }
+    function nextMissing() { return missingKeys(s)[0] ?? null; }
+
+    function editorHtml(k) {
+      if (k === 'dir') {
+        return `<p class="tray-q">WHICH WAY DID THE MONEY GO?</p><div class="opts">
+          <button class="opt" data-v="lent" aria-pressed="${s.dir === 'lent'}"><span class="oi">${ic('out', 16, 2)}</span><b>I lent</b><small>They pay me back</small></button>
+          <button class="opt" data-v="borrowed" aria-pressed="${s.dir === 'borrowed'}"><span class="oi">${ic('in', 16, 2)}</span><b>I borrowed</b><small>I pay them back</small></button></div>`;
+      }
+      if (k === 'amount') {
+        return `<p class="tray-q">HOW MUCH?</p><div class="amount-row"><span class="cur">৳</span><input class="big-in num" inputmode="decimal" placeholder="0" value="${esc(s.amount)}" aria-label="Amount"><button class="btn tonal sm" data-next>Next</button></div>`;
+      }
+      if (k === 'person') {
+        return `<p class="tray-q">${s.dir === 'borrowed' ? 'WHO DID YOU BORROW FROM?' : 'WHO DID YOU LEND TO?'}</p><div class="ed-row"><input class="input" placeholder="Person's name" maxlength="100" value="${esc(s.person)}" aria-label="Person"><button class="btn tonal sm" data-next>Next</button></div><div class="chips" data-r="sugg"></div>`;
+      }
+      return `<p class="tray-q">NOTE</p><div class="ed-row"><textarea class="input" rows="2" maxlength="500" placeholder="What was it for?" aria-label="Note">${esc(s.note)}</textarea></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn tonal sm" data-next>Done</button></div>`;
+    }
+    function renderSugg() {
+      const box = r('sugg');
+      if (!box) return;
+      const list = suggest(s.dir, s.person);
+      box.innerHTML = chipHtml(list);
+      box.hidden = !list.length;
+    }
+    function open(k) {
+      if (k === active) return;
+      const from = active;
+      active = k;
+      const tray = r('tray');
+      morphHeight(r('trayWrap'), () => {
+        tray.innerHTML = k ? `<div class="tray-page">${editorHtml(k)}</div>` : '';
+      });
+      if (k) {
+        const step = from ? (ORDER.indexOf(k) > ORDER.indexOf(from) ? 1 : -1) : 0;
+        enter(tray.firstElementChild, { dx: step * 24, dy: step ? 0 : -6 });
+        wireEditor(k);
+      }
+      sync();
+    }
+    function advance() { open(nextMissing()); }
+    function wireEditor(k) {
+      const page = r('tray').firstElementChild;
+      const input = page.querySelector('input, textarea');
+      if (input) setTimeout(() => input.focus({ preventScroll: true }), dur(120));
+      if (k === 'dir') {
+        page.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+          s.dir = b.dataset.v;
+          page.querySelectorAll('.opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+          sync();
+          setTimeout(advance, dur(220));
+        });
+      }
+      if (k === 'amount') {
+        input.oninput = () => { input.value = cleanAmount(input.value); s.amount = input.value; sync({ live: 'amount' }); };
+      }
+      if (k === 'person') {
+        input.oninput = () => { s.person = input.value; sync({ live: 'person' }); renderSugg(); };
+        r('sugg').onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; input.value = s.person; sync(); advance(); } };
+        renderSugg();
+      }
+      if (k === 'note') input.oninput = () => { s.note = input.value; };
+      const next = page.querySelector('[data-next]');
+      const go = () => {
+        if (k === 'amount' && !amountOk(s.amount)) { shake(page); return; }
+        if (k === 'person' && !s.person.trim()) { shake(page); return; }
+        if (k === 'note') { open(null); return; }
+        advance();
+      };
+      if (next) next.onclick = go;
+      if (input && k !== 'note') input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+    }
+
+    main.querySelectorAll('.slot').forEach(b => b.onclick = () => open(active === b.dataset.k ? null : b.dataset.k));
+    r('details').onclick = (e) => {
+      const t = e.target.closest('[data-d]');
+      if (!t) return;
+      if (t.dataset.d === 'date') pickDate(s.date, { max: TODAY }, (v) => { s.date = v; renderDetails(); });
+      if (t.dataset.d === 'due') pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; renderDetails(); enter(r('details').querySelector('[data-d="due"]'), { dy: 0, scale: 0.94 }); });
+      if (t.dataset.d === 'dueclear') { e.stopPropagation(); s.due = null; renderDetails(); }
+      if (t.dataset.d === 'note') open(active === 'note' ? null : 'note');
+    };
+    r('save').onclick = () => {
+      const miss = missingKeys(s);
+      if (miss.length) { miss.forEach(k => shake(slot(k))); open(miss[0]); return; }
+      saving(r('save'), () => outcome(root, card, s, 'saved', build));
+    };
+    r('discard').onclick = () => outcome(root, card, s, 'discarded', build);
+
+    sync();
+    enter(card, { dy: 12 });
+    setTimeout(() => { if (root.contains(card) && !active) open(nextMissing()); }, dur(prev ? 200 : 450));
+  }
+  build();
+  return { reset: () => build() };
+}
+
+/* ── B: one question at a time ───────────── */
+function VariantB(root) {
+  function build(prev) {
+    const s = prev ? { ...prev } : fresh();
+    const steps = [...missingKeys(s), 'review'];
+    const asked = steps.length - 1;
+    let idx = prev ? steps.length - 1 : 0;
+    let noteOpen = Boolean(s.note);
+    root.innerHTML = shell({ label: 'New loan', meta: '<span class="step-meta num" data-r="meta"></span>' });
+    const card = root.firstElementChild;
+    const main = card.querySelector('.main');
+    main.innerHTML = `${asked ? `<div class="progress">${'<i><b></b></i>'.repeat(asked)}</div>` : ''}
+      <div class="stage" data-r="stage"></div>
+      <div class="card-foot"><button class="btn ghost" data-r="back"><span class="btn-label"></span></button><button class="btn primary" data-r="next"><span class="btn-label"></span></button></div>`;
+    const r = n => card.querySelector(`[data-r="${n}"]`);
+    const verb = () => (s.dir === 'borrowed' ? 'borrow' : 'lend');
+
+    function pageHtml(k) {
+      if (k === 'dir') {
+        return `<h3 class="q">Did you lend or borrow?</h3><div class="big-opts">
+          <button class="big-opt" data-v="lent" aria-pressed="${s.dir === 'lent'}"><span class="oi">${ic('out', 18, 2)}</span><span><b>I lent</b><small>They owe me</small></span></button>
+          <button class="big-opt" data-v="borrowed" aria-pressed="${s.dir === 'borrowed'}"><span class="oi">${ic('in', 18, 2)}</span><span><b>I borrowed</b><small>I owe them</small></span></button></div>`;
+      }
+      if (k === 'amount') return `<h3 class="q">How much did you ${verb()}?</h3><label class="amount-box"><span class="cur">৳</span><input class="amount-in num" inputmode="decimal" placeholder="0" value="${esc(s.amount)}" aria-label="Amount"></label>`;
+      if (k === 'person') return `<h3 class="q">${s.dir === 'borrowed' ? 'Who did you borrow from?' : 'Who did you lend to?'}</h3><input class="input" placeholder="Person's name" maxlength="100" value="${esc(s.person)}" aria-label="Person"><div class="chips" data-r="sugg"></div>`;
+      const v = s.dir === 'borrowed' ? 'borrowed' : 'lent';
+      const p = s.dir === 'borrowed' ? 'from' : 'to';
+      return `<p class="summary">You <button data-go="dir">${v}</button> <button class="num" data-go="amount">${money(s.amount)}</button> ${p} <button data-go="person">${esc(s.person.trim())}</button></p>
+        <div class="rows">
+          <button class="row-btn" data-row="date">${ic('cal', 18)}<span class="rl">Date</span><span class="rv num">${relDate(s.date)}</span>${ic('right', 16)}</button>
+          <button class="row-btn" data-row="due">${ic('clock', 18)}<span class="rl">Due date</span><span class="rv num ${s.due ? '' : 'add'}">${s.due ? relDate(s.due) : 'Add'}</span>${s.due ? `<span class="x icon-btn" style="width:32px;height:32px;margin-right:-8px" data-row="dueclear" aria-label="Clear due date">${ic('x', 14)}</span>` : ic('right', 16)}</button>
+          <button class="row-btn" data-row="note">${ic('pen', 18)}<span class="rl">Note</span><span class="rv ${s.note.trim() || noteOpen ? '' : 'add'}">${s.note.trim() ? 'Added' : noteOpen ? '' : 'Add'}</span>${ic('down', 16)}</button>
+          <div class="note-wrap ${noteOpen ? 'open' : ''}"><div><textarea class="input" rows="2" maxlength="500" placeholder="What was it for?" aria-label="Note">${esc(s.note)}</textarea></div></div>
+        </div>`;
+    }
+    function stepValid(k) {
+      if (k === 'dir') return Boolean(s.dir);
+      if (k === 'amount') return amountOk(s.amount);
+      if (k === 'person') return Boolean(s.person.trim());
+      return missingKeys(s).length === 0;
+    }
+    function syncFoot() {
+      const k = steps[idx];
+      textSwap(r('back').firstElementChild, idx === 0 ? 'Discard' : 'Back', false);
+      textSwap(r('next').firstElementChild, k === 'review' ? 'Save loan' : 'Continue');
+      const was = r('next').disabled;
+      r('next').disabled = !stepValid(k);
+      if (was && !r('next').disabled && k !== 'dir') pop(r('next'));
+      r('next').hidden = k === 'dir' && !s.dir;
+      textSwap(r('meta'), k === 'review' ? 'Review' : `${idx + 1} of ${asked}`, true);
+      card.querySelectorAll('.progress i').forEach((seg, i) => seg.classList.toggle('on', i < idx || (i === idx && stepValid(k))));
+    }
+    function go(i, { first } = {}) {
+      const dir = i >= idx ? 1 : -1;
+      idx = i;
+      const stage = r('stage');
+      morphHeight(stage, () => { stage.innerHTML = `<div class="page">${pageHtml(steps[idx])}</div>`; });
+      const page = stage.firstElementChild;
+      if (!first) enter(page, { dx: dir * 28, dy: 0, scale: 1 });
+      wire(page, steps[idx]);
+      syncFoot();
+    }
+    function wire(page, k) {
+      const input = page.querySelector('input');
+      if (input && !first) setTimeout(() => input.focus({ preventScroll: true }), dur(150));
+      if (k === 'dir') {
+        page.querySelectorAll('.big-opt').forEach(b => b.onclick = () => {
+          s.dir = b.dataset.v;
+          page.querySelectorAll('.big-opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+          syncFoot();
+          setTimeout(() => { if (steps[idx] === 'dir') go(idx + 1); }, dur(260));
+        });
+      }
+      if (k === 'amount') {
+        const fit = () => { input.style.width = `${Math.max(2, input.value.length + 1)}ch`; };
+        input.oninput = () => { input.value = cleanAmount(input.value); s.amount = input.value; fit(); syncFoot(); };
+        fit();
+      }
+      if (k === 'person') {
+        const box = page.querySelector('[data-r="sugg"]');
+        const sugg = () => { const l = suggest(s.dir, s.person); box.innerHTML = chipHtml(l); box.hidden = !l.length; };
+        input.oninput = () => { s.person = input.value; sugg(); syncFoot(); };
+        box.onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; input.value = s.person; syncFoot(); go(idx + 1); } };
+        sugg();
+      }
+      if (input) input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); r('next').click(); } };
+      if (k === 'review') {
+        page.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(steps.indexOf(b.dataset.go)));
+        const ta = page.querySelector('textarea');
+        ta.oninput = () => { s.note = ta.value; };
+        page.querySelector('.rows').onclick = (e) => {
+          const t = e.target.closest('[data-row]');
+          if (!t) return;
+          const redraw = () => { const st = r('stage'); morphHeight(st, () => { st.firstElementChild.innerHTML = pageHtml('review'); }); wire(st.firstElementChild, 'review'); };
+          if (t.dataset.row === 'date') pickDate(s.date, { max: TODAY }, (v) => { s.date = v; redraw(); });
+          if (t.dataset.row === 'due') pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; redraw(); });
+          if (t.dataset.row === 'dueclear') { e.stopPropagation(); s.due = null; redraw(); }
+          if (t.dataset.row === 'note') {
+            noteOpen = !noteOpen;
+            page.querySelector('.note-wrap').classList.toggle('open', noteOpen);
+            const rv = t.querySelector('.rv');
+            rv.classList.toggle('add', !noteOpen && !s.note.trim());
+            textSwap(rv, s.note.trim() ? 'Added' : noteOpen ? '' : 'Add');
+            if (noteOpen) setTimeout(() => ta.focus({ preventScroll: true }), dur(200));
+          }
+        };
+      }
+    }
+    let first = true;
+    r('back').onclick = () => (idx === 0 ? outcome(root, card, s, 'discarded', build) : go(idx - 1));
+    r('next').onclick = () => {
+      if (!stepValid(steps[idx])) return;
+      if (steps[idx] === 'review') { r('back').disabled = true; saving(r('next'), () => outcome(root, card, s, 'saved', build)); return; }
+      go(idx + 1);
+    };
+    go(idx, { first: true });
+    first = false;
+    enter(card, { dy: 12 });
+  }
+  build();
+  return { reset: () => build() };
+}
+
+/* ── C: checklist form ───────────────────── */
+function VariantC(root) {
+  function build(prev) {
+    const s = prev ? { ...prev } : fresh();
+    let openMore = Boolean(s.due || s.note);
+    root.innerHTML = shell({ label: 'Complete this loan' });
+    const card = root.firstElementChild;
+    const main = card.querySelector('.main');
+    const pill = (k, t) => `<button class="tpill" data-k="${k}"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M5.2 9.3l2.4 2.4 5-5"/></svg><span>${t}</span></button>`;
+    main.innerHTML = `<div class="card-body">
+        <div class="todo" data-r="todo"><span class="todo-t" data-r="todoT"></span><div class="todo-list">${pill('dir', 'Lent or borrowed')}${pill('amount', 'Amount')}${pill('person', 'Person')}</div></div>
+        <div class="fld" data-k="dir"><span class="flabel">Which way? <em class="req">Needed</em></span><div class="seg" role="radiogroup" aria-label="Direction"><span class="seg-pill"></span><button role="radio" aria-checked="false" data-v="lent">I lent</button><button role="radio" aria-checked="false" data-v="borrowed">I borrowed</button></div></div>
+        <label class="fld" data-k="amount"><span class="flabel">Amount <em class="req">Needed</em></span><span class="input-wrap"><input class="input num" data-r="amount" inputmode="decimal" placeholder="0"><span class="acc">BDT</span></span></label>
+        <div class="fld" data-k="person"><label><span class="flabel"><span data-r="plabel">Lent to</span> <em class="req">Needed</em></span><input class="input" data-r="person" placeholder="Person's name" maxlength="100"></label><div class="chips" data-r="sugg" style="margin-top:8px"></div></div>
+        <button class="disclose" data-r="more" aria-expanded="false"><span class="ds"><span class="dt">More</span><span data-r="dsum"></span></span>${ic('down', 18)}</button>
+        <div class="acc-wrap" data-r="acc"><div><div class="acc-in">
+          <div class="field"><span class="flabel">Date</span><button class="input date-btn num" data-r="date"><span></span>${ic('right', 18)}</button></div>
+          <div class="field"><span class="flabel">Due date (optional)</span><div class="row"><button class="input date-btn num" data-r="due"><span></span>${ic('right', 18)}</button><button class="icon-btn" data-r="dueclear" aria-label="Clear due date">${ic('x', 18)}</button></div></div>
+          <label class="field" style="margin-bottom:8px"><span class="flabel">Note (optional)</span><textarea class="input" data-r="note" rows="2" maxlength="500" placeholder="What was it for?"></textarea></label>
+        </div></div></div>
+      </div>
+      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save"><span class="btn-label">Save loan</span></button></div>`;
+    const r = n => card.querySelector(`[data-r="${n}"]`);
+    const fld = k => main.querySelector(`.fld[data-k="${k}"]`);
+    const seg = main.querySelector('.seg');
+    r('amount').value = s.amount; r('person').value = s.person; r('note').value = s.note;
+    let wasReady = missingKeys(s).length === 0;
+
+    function sync() {
+      const miss = missingKeys(s);
+      if (s.dir) seg.dataset.v = s.dir;
+      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === s.dir)));
+      for (const k of ['dir', 'amount', 'person']) {
+        fld(k).classList.toggle('need', miss.includes(k));
+        main.querySelector(`.tpill[data-k="${k}"]`).classList.toggle('ok', !miss.includes(k));
+      }
+      r('todo').classList.toggle('done', !miss.length);
+      textSwap(r('todoT'), miss.length ? `${miss.length} ${miss.length === 1 ? 'thing' : 'things'} to finish` : 'All set. Ready to save.');
+      textSwap(r('plabel'), s.dir === 'borrowed' ? 'Borrowed from' : 'Lent to');
+      const sug = suggest(s.dir, s.person);
+      r('sugg').innerHTML = chipHtml(sug);
+      r('sugg').hidden = !sug.length;
+      r('dsum').textContent = [relDate(s.date), s.due ? `due ${relDate(s.due)}` : 'no due date', s.note.trim() ? 'note' : 'no note'].join(' · ');
+      r('date').firstElementChild.textContent = fmtDate(s.date);
+      r('due').firstElementChild.textContent = s.due ? fmtDate(s.due) : 'No due date';
+      r('due').firstElementChild.className = s.due ? '' : 'ph';
+      r('dueclear').hidden = !s.due;
+      r('save').classList.toggle('soft-off', miss.length > 0);
+      r('save').setAttribute('aria-disabled', String(miss.length > 0));
+      if (!miss.length && !wasReady) pop(r('save'));
+      wasReady = !miss.length;
+    }
+    function setMore(open) {
+      openMore = open;
+      r('more').setAttribute('aria-expanded', String(open));
+      r('acc').classList.toggle('open', open);
+    }
+    seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { s.dir = b.dataset.v; sync(); } };
+    r('amount').oninput = (e) => { e.target.value = cleanAmount(e.target.value); s.amount = e.target.value; sync(); };
+    r('person').oninput = (e) => { s.person = e.target.value; sync(); };
+    r('note').oninput = (e) => { s.note = e.target.value; sync(); };
+    r('sugg').onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; r('person').value = s.person; sync(); } };
+    main.querySelectorAll('.tpill').forEach(p => p.onclick = () => {
+      const f = fld(p.dataset.k);
+      (f.querySelector('input') || f.querySelector('button[aria-checked="false"]'))?.focus({ preventScroll: true });
+      shake(f);
+    });
+    r('more').onclick = () => setMore(!openMore);
+    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
+    r('due').onclick = () => pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; sync(); });
+    r('dueclear').onclick = () => { s.due = null; sync(); };
+    r('save').onclick = () => {
+      const miss = missingKeys(s);
+      if (miss.length) {
+        miss.forEach((k, i) => setTimeout(() => shake(fld(k)), dur(i * 50)));
+        shake(r('todo'));
+        const f = fld(miss[0]);
+        (f.querySelector('input') || f.querySelector('button'))?.focus({ preventScroll: true });
+        return;
+      }
+      saving(r('save'), () => outcome(root, card, s, 'saved', build));
+    };
+    r('discard').onclick = () => outcome(root, card, s, 'discarded', build);
+    setMore(openMore);
+    sync();
+    enter(card, { dy: 12 });
+    main.querySelectorAll('.tpill').forEach((p, i) => enter(p, { dy: 6, delay: 120 + i * 50, scale: 0.94 }));
+  }
+  build();
+  return { reset: () => build() };
+}
+
+/* ── Page wiring ─────────────────────────── */
+const mounts = [...document.querySelectorAll('.mount')];
+const variants = [Current, VariantA, VariantB, VariantC].map((V, i) => V(mounts[i]));
+function toggle(id, apply) {
+  const box = document.getElementById(id);
+  box.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    box.querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+    apply(b.dataset.v);
+  };
+}
+toggle('theme', v => { document.documentElement.dataset.theme = v; });
+toggle('slow', (v) => { SLOW = Number(v); document.documentElement.style.setProperty('--slow', REDUCED ? 0 : v); });
+toggle('loans', (v) => { LOANS_ON = v === '1'; variants.forEach(x => x.reset()); });
+document.getElementById('resetAll').onclick = () => variants.forEach(x => x.reset());
+document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => variants[Number(b.dataset.replay)].reset());
+</script>
+</body>
+</html>
