@@ -80,10 +80,13 @@ Every AI draft card that has missing or editable fields follows the approved deb
 - Privacy-sensitive options are off by default and say so in words.
 - Show trust with pictures and few words, not long text. One promise per page, at most 2 lines under the headline.
 
-## Onboarding pages (round 3)
+## Onboarding pages (approved 2026-12-06)
 
 - Pictures are built from real app pieces (a ledger row, a draft card, the book logo), not stock art. Do not copy outside illustration styles.
-- A full-page colour is allowed only when it carries the page's meaning: blue = you act, wheat = draft, forest = done and safe. Light theme uses the tone-500 page; dark theme uses the deep tone page with ink-900 text.
+- A full-page colour is allowed only when it carries the page's meaning: blue = you act, wheat = draft, forest = done and safe. Light theme uses the tone-500 page; dark theme uses the deep tone page with ink-900 text. Exception: the wheat page keeps its light look in both themes (deep wheat reads as mud).
+- Picture colours are set per page, not per screen, so a page keeps its look while it slides away.
+- 3D blocks (app pieces with a back layer) enter with transform only. Never fade or blur them: opacity or filter flattens a 3D block and its back layer paints over its face.
+- A done mark on a coloured page uses the page's own button colours (ink circle with a wheat tick on wheat), not a second meaning colour.
 - A page colour change runs 520 ms with `ease-color`, in step with the page slide.
 - The next button grows into the sign-in button on the last page (width on `morph`, content cross-fade 150 ms with a 140 ms delay). Skip and the dots fade out.
 - Swipe follows the finger; it moves on past 22 % of the width or a quick flick. The first and last page resist (30 %).
@@ -100,3 +103,4 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | 2026-12-06 | onboarding | First round: current (sign-in → forced currency sheet) + A (live demo welcome → currency as one blank → first real entry), B (three swipe pages with live pictures), C (logo builds → setup as one sentence with a live home preview). Awaiting a pick. Rule found: a sentence or tray placed on the screen background (not in a card) uses `paper-200` filled slots and a `surface-container` tray. |
 | 2026-12-06 | onboarding | Round 1 (demo, carousel, sentence setup) rejected: not creative or engaging enough, and it did not build trust. Round 2, trust first: A (the promise letter, signed by us, with live proofs), B (the glass box: watch a message travel, locked, back as a draft), C (you make the rules: switches with private ones off, one locked on). Awaiting a pick. |
 | 2026-12-06 | onboarding | Round 2 (promise letter, glass box, rules) rejected: too much text, not visual. Developer showed an illustrated carousel as a mood reference (bold colour, big pictures, few words) and said not to copy it. Round 3: same three promises in an illustrated swipe carousel; A (colour pages with app pieces as 3D blocks), B (one object that changes shape: words → draft → row in the books), C (big words + stickers you can drag). Awaiting a pick. |
+| 2026-12-06 | onboarding | Approved a mix: page 1 = B's story picture on the blue page, page 2 = A's draft in 3D (wheat page the same in both themes, tick changed from green to ink + wheat, entrance flattening bug fixed), page 3 = A as is. Other options removed. |
