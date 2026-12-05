@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Debt draft · repayment</title>
+<title>Debt draft · repayment · approved</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Shared tokens and components copied from debt-draft-missing-fields.html (approved). Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -154,33 +154,11 @@ textarea.input { resize: none; display: block; }
 .ed-row .input { flex: 1; }
 .tray .chips { margin-top: 10px; }
 .details { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
-/* ── Current (faithful rebuild of DebtDraftRepayFields) ── */
-.flabel { display: block; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-900); }
-.field { display: block; margin-bottom: 16px; }
-.input-wrap { position: relative; display: block; }
-.input-wrap .input { padding-right: 56px; }
-.acc { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-weight: 500; color: var(--ink-500); }
-.date-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; border-color: transparent; }
-.date-btn .ph { color: var(--ink-500); }
-.date-btn svg { color: var(--ink-500); flex: none; }
-.input.err { border-color: var(--clay-500); }
-.err-msg { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--clay-500); }
-.no-loans { margin: 0 0 16px; color: var(--ink-500); }
-.sheet-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); opacity: 0; transition: opacity calc(200ms * var(--slow)) ease-out; z-index: 5; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface-container); border-radius: 28px 28px 0 0; padding: 8px 16px 24px; transform: translateY(100%); transition: transform calc(320ms * var(--slow)) cubic-bezier(0.22, 1, 0.36, 1); }
-.sheet.open { transform: none; }
-.sheet-scrim.open { opacity: 1; }
-.sheet .grab { width: 32px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 12px; }
-.sheet h4 { margin: 0 0 8px; font-size: 18px; line-height: 24px; font-weight: 600; }
-.sheet-opt { width: 100%; min-height: 48px; text-align: left; padding: 0 12px; border-radius: 12px; font-size: 15px; }
-.sheet-opt[aria-selected="true"] { background: var(--selected); color: var(--on-selected); }
-
-/* ── New: sentence repayment ── */
+/* ── Repayment (approved C: sentence + before → after) ── */
 .count.bad { background: var(--clay-100); color: var(--clay-500); }
 .slot.bad { color: var(--clay-500); background: var(--clay-100); border-style: solid; border-color: color-mix(in srgb, var(--clay-500) 60%, transparent); }
 .slot small { font-size: 13px; font-weight: 500; color: var(--ink-500); margin-left: 6px; }
 .slot.active small { color: inherit; opacity: .7; }
-.sentence-box { min-height: 40px; }
 .loan-list { display: flex; flex-direction: column; gap: 6px; }
 .loan-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: 14px; background: var(--paper-200); text-align: left; border: 1.5px solid transparent; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
 .loan-row:active { transform: scale(.98); }
@@ -194,23 +172,6 @@ textarea.input { resize: none; display: block; }
 .loan-row[aria-checked="true"] .radio { border-color: var(--accent); }
 .loan-row[aria-checked="true"] .radio::after { transform: scale(1); }
 .quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.after { margin: -4px 0 12px; font-size: 13px; line-height: 18px; color: var(--ink-500); display: flex; align-items: center; gap: 6px; min-height: 18px; }
-.after.ok { color: var(--forest-500); font-weight: 600; }
-.after.bad { color: var(--clay-500); }
-.after span { display: inline-block; }
-
-/* B: balance bar */
-.meter { margin: -2px 0 14px; }
-.track { position: relative; height: 10px; border-radius: 5px; background: var(--paper-100); overflow: hidden; }
-.fill { position: absolute; inset: 0; border-radius: 5px; background: var(--forest-500); transform-origin: left; transform: scaleX(0); transition: transform var(--t-morph) var(--spring-morph), background-color var(--t-color) var(--ease-color); }
-.meter.bad .fill { background: var(--clay-500); }
-.meter.empty .fill { background: var(--border-strong); }
-.meter-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.meter-labels span { display: inline-block; }
-.meter-labels .r.ok { color: var(--forest-500); font-weight: 600; }
-.meter-labels .r.bad { color: var(--clay-500); font-weight: 600; }
-
-/* C: before → after */
 .ba { display: flex; align-items: center; gap: 10px; margin: -2px 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--paper-100); }
 .ba .col2 { display: flex; flex-direction: column; min-width: 0; }
 .ba small { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-500); }
@@ -220,17 +181,17 @@ textarea.input { resize: none; display: block; }
 .ba .v.bad { color: var(--clay-500); }
 .ba .arrow { color: var(--ink-500); flex: none; }
 .ba .settle { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--forest-100); color: var(--forest-500); font-size: 12px; font-weight: 600; }
-.empty-state .tile { background: var(--paper-100); }
-.empty-state { display: flex; gap: 12px; align-items: flex-start; padding: 4px 0 12px; }
-.empty-state b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; }
-.empty-state p { margin: 2px 0 0; color: var(--ink-500); font-size: 13px; line-height: 18px; }
+.settle-note { display: flex; gap: 8px; align-items: flex-start; margin: -6px 0 14px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
+.settle-note svg { flex: none; margin-top: 1px; color: var(--wheat-700); }
+.settle-note b { color: var(--ink-900); font-weight: 600; }
+.why { min-height: 56px; }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Debt draft · repayment</h1>
-    <p>The AI heard a repayment. Column 1 is the app today. A, B and C use the approved sentence pattern and differ in how they show what is still owed. Change the scenario with the switches.</p>
+    <h1>Debt draft · repayment <span class="tag new">Approved · C</span></h1>
+    <p>The first phone is live: change the scenario with the switches. The other phones freeze each state for the Android build. Spec: <code>_ui/debt-draft-repayment.md</code>.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
@@ -243,38 +204,11 @@ textarea.input { resize: none; display: block; }
 
 <main class="strip">
   <section class="col">
-    <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
-    <ul class="why">
-      <li>A dropdown of loans, an amount and a date. It never says how much is left.</li>
-      <li>"Full amount" is only a placeholder. Too much shows a red error after typing.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
+    <div class="col-head"><h2><span class="tag new">Live</span> Sentence + before → after</h2><button class="replay" data-replay="0">Replay</button></div>
+    <ul class="why"><li>Use the Loan and Amount switches above. Every path saves, discards and undoes.</li></ul>
+    <div class="phone"><div class="screen"><div class="bubble" data-live></div><div class="mount"></div></div></div>
   </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">A</span> Sentence + line</h2><button class="replay" data-replay="1">Replay</button></div>
-    <ul class="why">
-      <li>"Rahim paid me back ৳1,000". Same slots and tray as the approved loan card.</li>
-      <li>One quiet line under it: "৳2,000 still open after this".</li>
-      <li>Quick chips: Full, Half. Too much turns the amount red; Full fixes it in one tap.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">B</span> Sentence + balance bar</h2><button class="replay" data-replay="2">Replay</button></div>
-    <ul class="why">
-      <li>Same sentence. A bar fills with what this payment covers.</li>
-      <li>Full payment fills it green and says Settled. Too much turns it red.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">C</span> Sentence + before → after</h2><button class="replay" data-replay="3">Replay</button></div>
-    <ul class="why">
-      <li>Same sentence. Shows the balance now, crossed out, and the balance after.</li>
-      <li>The new balance swaps as you type. ৳0 earns a Settled badge.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
-  </section>
+  <div id="states" style="display:contents"></div>
 </main>
 
 <script>
@@ -394,6 +328,7 @@ function shell({ label, meta = '' }) {
     <div class="main"></div>
   </div>`;
 }
+ICONS.info = '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>';
 /* ── Repayment fixture ──────────────────── */
 const OPEN_LOANS = [
   { id: 'debt-1', dir: 'lent', name: 'Rahim', out: 3000 },
@@ -402,12 +337,17 @@ const OPEN_LOANS = [
 ];
 let LOAN_CASE = 'known';
 let AMT_CASE = '1000';
-function fixture() {
+function fixture(loanCase = LOAN_CASE, amtCase = AMT_CASE) {
   return {
-    counterparty: LOAN_CASE === 'unknown' ? null : 'Rahim',
-    amount: AMT_CASE,
-    openLoans: LOAN_CASE === 'none' ? [] : OPEN_LOANS,
+    counterparty: loanCase === 'unknown' ? null : 'Rahim',
+    direction: loanCase === 'unknown' ? null : 'lent',
+    amount: amtCase,
+    openLoans: loanCase === 'none' ? [] : OPEN_LOANS,
   };
+}
+function bubbleText(loanCase = LOAN_CASE, amtCase = AMT_CASE) {
+  const amt = amtCase ? ` ${Number(amtCase).toLocaleString('en-US')}` : '';
+  return loanCase === 'unknown' ? `Got${amt || ' money'} back` : `Rahim paid me back${amt}`;
 }
 /* Same rule as findLoanId in debt-draft-values.ts: match the name, else the only open loan. */
 function findLoanId({ openLoans, counterparty }) {
@@ -415,159 +355,88 @@ function findLoanId({ openLoans, counterparty }) {
   const match = name ? openLoans.find(l => l.name.toLowerCase() === name) : undefined;
   return match?.id ?? (openLoans.length === 1 ? openLoans[0].id : '');
 }
-function bubbleText() {
-  const who = LOAN_CASE === 'unknown' ? 'Got' : 'Rahim paid';
-  const amt = AMT_CASE ? ` ${Number(AMT_CASE).toLocaleString('en-US')}` : '';
-  return LOAN_CASE === 'unknown' ? `Got${amt || ' money'} back` : `${who} me back${amt}`;
-}
-/* Validation mirrors toDebtDraftConfirmInput (repay): loan required; empty amount = full; amount must be > 0 and ≤ outstanding. */
-function repayState(s, data) {
-  const loan = data.openLoans.find(l => l.id === s.loanId) || null;
+const initial = data => ({ loanId: findLoanId(data), amount: data.amount, date: TODAY, person: data.counterparty || '' });
+
+/*
+ * Two modes, one card:
+ * - repay: an open loan exists. Empty amount = the full outstanding. Amount must be > 0 and ≤ outstanding.
+ * - settle: no open loan. "Record as settled" creates the loan and repays it in full in one step,
+ *   so person and amount are both required and there is no "full" default.
+ */
+function compute(s, data) {
   const typed = s.amount.trim();
-  const bad = typed && !amountOk(typed);
-  const over = loan && typed && Number(typed) > loan.out;
-  const paid = loan ? (typed && !bad ? Math.min(Number(typed), loan.out) : typed ? 0 : loan.out) : 0;
+  const bad = Boolean(typed) && !amountOk(typed);
+  if (!data.openLoans.length) {
+    const name = s.person.trim();
+    const out = !bad && typed ? Number(typed) : 0;
+    const issues = [!name && 'person', (!typed || bad) && 'amount'].filter(Boolean);
+    return { mode: 'settle', loan: { name, dir: data.direction || 'lent', out }, typed, bad, over: false, paid: out, left: 0, issues };
+  }
+  const loan = data.openLoans.find(l => l.id === s.loanId) || null;
+  const over = Boolean(loan && typed && !bad && Number(typed) > loan.out);
+  const paid = loan ? (typed ? (bad ? 0 : Math.min(Number(typed), loan.out)) : loan.out) : 0;
   const issues = [!loan && 'loan', (bad || over) && 'amount'].filter(Boolean);
-  return { loan, typed, bad, over, paid, left: loan ? loan.out - paid : 0, issues };
+  return { mode: 'repay', loan, typed, bad, over, paid, left: loan ? loan.out - paid : 0, issues };
 }
 const owesLine = l => (l.dir === 'lent' ? `Owes you ${money(l.out)}` : `You owe ${money(l.out)}`);
 
-/* ── Current ───────────────────────────── */
-function Current(root) {
-  const phone = root.closest('.phone');
-  function build(prev) {
-    const data = fixture();
-    const s = prev ? { ...prev } : { loanId: findLoanId(data), amount: data.amount, date: TODAY };
-    phone.querySelectorAll('.sheet, .sheet-scrim').forEach(n => n.remove());
-    root.innerHTML = shell({ label: 'Record repayment' });
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    const hasLoans = data.openLoans.length > 0;
-    main.innerHTML = `<div class="card-body">
-        ${hasLoans
-          ? `<div class="field"><span class="flabel">Loan</span><button class="input date-btn" data-r="loan"><span></span>${ic('down', 18)}</button></div>`
-          : '<p class="no-loans">No open loans</p>'}
-        <label class="field"><span class="flabel">Amount</span><span class="input-wrap"><input class="input num" data-r="amount" inputmode="decimal" placeholder="Full amount"><span class="acc">BDT</span></span><p class="err-msg" data-r="err" hidden></p></label>
-        <div class="field"><span class="flabel">Date</span><button class="input date-btn num" data-r="date"><span></span>${ic('right', 18)}</button></div>
-      </div>
-      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save">Record repayment</button></div>`;
-    const r = n => main.querySelector(`[data-r="${n}"]`);
-    r('amount').value = s.amount;
-    function sync() {
-      const st = repayState(s, data);
-      if (hasLoans) {
-        const label = r('loan').firstElementChild;
-        label.textContent = st.loan ? `${st.loan.name} · ${money(st.loan.out)} outstanding` : 'Choose a loan';
-        label.className = st.loan ? '' : 'ph';
-      }
-      r('amount').classList.toggle('err', Boolean(st.over));
-      r('err').hidden = !st.over;
-      if (st.over) r('err').textContent = `Only ${money(st.loan.out)} is outstanding`;
-      r('date').firstElementChild.textContent = fmtDate(s.date);
-      r('save').disabled = st.issues.length > 0;
-    }
-    if (hasLoans) {
-      r('loan').onclick = () => {
-        phone.insertAdjacentHTML('beforeend', `<div class="sheet-scrim"></div><div class="sheet" role="listbox"><div class="grab"></div><h4>Loan</h4>${data.openLoans.map(l => `<button class="sheet-opt" role="option" aria-selected="${l.id === s.loanId}" data-id="${l.id}">${l.name} · ${money(l.out)} outstanding</button>`).join('')}</div>`);
-        const scrim = phone.querySelector('.sheet-scrim');
-        const sheet = phone.querySelector('.sheet');
-        requestAnimationFrame(() => requestAnimationFrame(() => { scrim.classList.add('open'); sheet.classList.add('open'); }));
-        const close = () => { scrim.classList.remove('open'); sheet.classList.remove('open'); setTimeout(() => { scrim.remove(); sheet.remove(); }, Math.max(dur(320), 1)); };
-        scrim.onclick = close;
-        sheet.onclick = (e) => { const b = e.target.closest('[data-id]'); if (b) { s.loanId = b.dataset.id; sync(); close(); } };
-      };
-    }
-    r('amount').oninput = (e) => { e.target.value = cleanAmount(e.target.value); s.amount = e.target.value; sync(); };
-    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
-    r('save').onclick = () => {
-      r('save').disabled = true;
-      r('save').innerHTML = '<span class="spin"></span>Recording…';
-      setTimeout(() => repayOutcome(card, s, data, 'saved', build, false), Math.max(dur(700), 300));
-    };
-    r('discard').onclick = () => repayOutcome(card, s, data, 'discarded', build, false);
-    sync();
-    if (dur(1)) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-  }
-  build();
-  return { reset: () => build() };
-}
-
-/* Saved / discarded for repayments. */
-function repayOutcome(card, s, data, kind, restore, fancy = true) {
+function repayOutcome(card, s, data, kind, restore) {
   const main = card.querySelector('.main');
   const label = card.querySelector('.label');
   const tile = card.querySelector('.tile');
   card.querySelectorAll('.card-head > :not(.tile):not(.label)').forEach(n => n.remove());
-  const st = repayState(s, data);
-  const name = st.loan?.name || 'Repayment';
-  const set = (icon, cls, text) => {
-    if (fancy) { swapIcon(tile, icon, cls); textSwap(label, text, cls !== 'muted'); }
-    else { tile.className = `tile ${cls}`; tile.innerHTML = ic(icon, 15, 2); setText(label, text); }
-  };
+  const st = compute(s, data);
   morphHeight(card, () => {
     if (kind === 'saved') {
-      const line = st.loan.dir === 'lent' ? `${esc(st.loan.name)} paid you back <b class="num">${money(st.paid)}</b>` : `You paid ${esc(st.loan.name)} back <b class="num">${money(st.paid)}</b>`;
-      const meta = [relDate(s.date), st.left ? `${money(st.left)} still open` : 'Loan settled'].join(' · ');
-      main.innerHTML = `<div class="outcome"><p class="saved-line">${line}</p><p class="saved-meta num">${meta}</p></div>`;
+      const name = esc(st.loan.name);
+      const line = st.loan.dir === 'lent' ? `${name} paid you back <b class="num">${money(st.paid)}</b>` : `You paid ${name} back <b class="num">${money(st.paid)}</b>`;
+      const tail = st.mode === 'settle' ? 'Added as a settled loan' : st.left ? `${money(st.left)} still open` : 'Loan settled';
+      main.innerHTML = `<div class="outcome"><p class="saved-line">${line}</p><p class="saved-meta num">${relDate(s.date)} · ${tail}</p></div>`;
     } else {
       main.innerHTML = '<div class="outcome discarded"><span>Discarded. Nothing was saved.</span><button class="link" data-r="undo">Undo</button></div>';
       main.querySelector('[data-r="undo"]').onclick = () => restore(s);
     }
   });
-  if (kind === 'saved') set('check', 'done', st.left ? 'Repayment recorded' : 'Loan settled');
-  else set('coins', 'muted', name);
-  if (fancy) enter(main.firstElementChild, { dy: kind === 'saved' ? 6 : -4 });
+  if (kind === 'saved') { swapIcon(tile, 'check', 'done'); textSwap(label, st.mode === 'settle' || !st.left ? 'Loan settled' : 'Repayment recorded'); }
+  else { swapIcon(tile, 'coins', 'muted'); textSwap(label, st.loan?.name || 'Repayment', false); }
+  enter(main.firstElementChild, { dy: kind === 'saved' ? 6 : -4 });
 }
 
-/* ── A / B / C: sentence repayment. viz = 'line' | 'bar' | 'hero' ── */
-function Repay(root, viz) {
-  function build(prev) {
-    const data = fixture();
-    const s = prev ? { ...prev } : { loanId: findLoanId(data), amount: data.amount, date: TODAY };
+/* preset (gallery only): { loanCase, amtCase, state, open, saving, outcome } */
+function Repay(root, preset) {
+  function build(prev, p) {
+    const data = p ? fixture(p.loanCase, p.amtCase) : fixture();
+    const s = prev ? { ...prev } : { ...initial(data), ...(p?.state || {}) };
     let active = null;
-    const hasLoans = data.openLoans.length > 0;
-    root.innerHTML = shell({ label: 'Record repayment', meta: hasLoans ? '<span class="count" data-r="count"><span></span></span>' : '' });
+    const settleMode = !data.openLoans.length;
+    const ORDER = settleMode ? ['person', 'amount'] : ['loan', 'amount'];
+    root.innerHTML = shell({ label: settleMode ? 'Record as settled loan' : 'Record repayment', meta: '<span class="count" data-r="count"><span></span></span>' });
     const card = root.firstElementChild;
     const main = card.querySelector('.main');
-
-    if (!hasLoans) {
-      main.innerHTML = `<div class="card-body"><div class="empty-state"><span class="tile muted">${ic('user', 15, 2)}</span><div><b>No open loan with ${esc(data.counterparty || 'this person')}</b><p>There is nothing to repay yet. Add the loan first, then record repayments on it.</p></div></div></div>
-        <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button></div>`;
-      main.querySelector('[data-r="discard"]').onclick = () => repayOutcome(card, s, data, 'discarded', build);
-      enter(card, { dy: 12 });
-      return;
-    }
-
-    const vizHtml = {
-      line: '<p class="after" data-r="after"><span></span></p>',
-      bar: '<div class="meter" data-r="meter"><div class="track"><span class="fill"></span></div><div class="meter-labels"><span class="l num" data-r="ml"></span><span class="r num" data-r="mr"></span></div></div>',
-      hero: `<div class="ba" data-r="ba"><span class="col2"><small>Now</small><span class="v before num" data-r="bNow"></span></span><span class="arrow">${ic('right', 18, 2)}</span><span class="col2"><small>After</small><span class="v num" data-r="bAfter"></span></span><span class="settle" data-r="settle" hidden>${ic('check', 13, 2.4)}Settled</span></div>`,
-    }[viz];
     main.innerHTML = `<div class="card-body">
-        <div class="sentence-box"><p class="sentence" data-r="sentence"></p></div>
-        ${vizHtml}
+        <div><p class="sentence" data-r="sentence"></p></div>
+        <div class="ba" data-r="ba"><span class="col2"><small>${settleMode ? 'Loan' : 'Now'}</small><span class="v before num" data-r="bNow"></span></span><span class="arrow">${ic('right', 18, 2)}</span><span class="col2"><small>After</small><span class="v num" data-r="bAfter"></span></span><span class="settle" data-r="settle" hidden>${ic('check', 13, 2.4)}Settled</span></div>
+        ${settleMode ? `<p class="settle-note">${ic('info', 14, 2)}<span data-r="note"></span></p>` : ''}
         <div class="tray-wrap" data-r="trayWrap"><div class="tray" data-r="tray"></div></div>
         <div class="details"><button class="chip num" data-r="date">${ic('cal', 14)}<span></span>${ic('down', 12, 2)}</button></div>
       </div>
-      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save"><span class="btn-label">Record repayment</span></button></div>`;
+      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save"><span class="btn-label">${settleMode ? 'Record as settled' : 'Record repayment'}</span></button></div>`;
     const r = n => card.querySelector(`[data-r="${n}"]`);
     const slot = k => main.querySelector(`.slot[data-k="${k}"]`);
-    let wasReady = repayState(s, data).issues.length === 0;
+    let wasReady = compute(s, data).issues.length === 0;
     let template = null;
-    const ORDER = ['loan', 'amount'];
 
-    /* The sentence template follows the loan's direction. Unknown loan → neutral wording. */
+    /* Sentence follows the loan's direction. Unknown loan → neutral wording. */
     function renderSentence(st) {
-      const t = st.loan ? st.loan.dir : 'unknown';
+      const t = settleMode ? st.loan.dir : st.loan ? st.loan.dir : 'unknown';
       if (t === template) return;
       const first = template === null;
       template = t;
-      const L = '<button class="slot" data-k="loan"><span></span></button>';
+      const W = `<button class="slot" data-k="${settleMode ? 'person' : 'loan'}"><span></span></button>`;
       const A = '<button class="slot num" data-k="amount"><span></span></button>';
       const box = r('sentence');
-      const html = t === 'lent' ? `${L} paid me back ${A}` : t === 'borrowed' ? `I paid ${L} back ${A}` : `${A} paid back on ${L}`;
       const draw = () => {
-        box.innerHTML = html;
+        box.innerHTML = t === 'lent' ? `${W} paid me back ${A}` : t === 'borrowed' ? `I paid ${W} back ${A}` : `${A} paid back on ${W}`;
         box.querySelectorAll('.slot').forEach(b => b.onclick = () => open(active === b.dataset.k ? null : b.dataset.k));
       };
       if (first) { draw(); return; }
@@ -576,28 +445,29 @@ function Repay(root, viz) {
     }
     function slotText(k, st) {
       if (k === 'loan') return st.loan ? st.loan.name : 'which loan?';
-      if (!st.typed) return st.loan ? money(st.loan.out) : '৳ full amount';
+      if (k === 'person') return st.loan.name || 'who?';
+      if (!st.typed) return settleMode ? '৳ how much' : st.loan ? money(st.loan.out) : '৳ full amount';
       return money(st.typed);
     }
     function sync({ live } = {}) {
-      const st = repayState(s, data);
+      const st = compute(s, data);
       renderSentence(st);
       for (const k of ORDER) {
         const el = slot(k);
         const span = el.firstElementChild;
-        el.classList.toggle('empty', k === 'loan' && !st.loan);
-        el.classList.toggle('bad', k === 'amount' && Boolean(st.bad || st.over));
+        el.classList.toggle('empty', st.issues.includes(k) && !(k === 'amount' && (st.bad || st.over)));
+        el.classList.toggle('bad', k === 'amount' && (st.bad || st.over));
         el.classList.toggle('active', active === k);
         live === k ? setText(span, slotText(k, st)) : textSwap(span, slotText(k, st));
-        const full = k === 'amount' && !st.typed && st.loan;
-        let tag = el.querySelector('small');
+        const full = k === 'amount' && !settleMode && !st.typed && st.loan;
+        const tag = el.querySelector('small');
         if (full && !tag) el.insertAdjacentHTML('beforeend', '<small>in full</small>');
         if (!full && tag) tag.remove();
       }
-      const count = r('count');
       const n = st.issues.length;
+      const count = r('count');
       count.classList.toggle('ready', !n);
-      count.classList.toggle('bad', Boolean(st.over || st.bad));
+      count.classList.toggle('bad', st.over || st.bad);
       textSwap(count.firstElementChild, st.over ? 'Too much' : n ? `${n} left` : 'Ready');
       const save = r('save');
       save.classList.toggle('soft-off', n > 0);
@@ -605,46 +475,26 @@ function Repay(root, viz) {
       if (!n && !wasReady) pop(save);
       wasReady = !n;
       r('date').querySelector('span').textContent = relDate(s.date);
-      syncViz(st, live);
+      syncHero(st, live);
     }
-    function syncViz(st, live) {
+    function syncHero(st, live) {
+      const has = settleMode ? st.loan.out > 0 : Boolean(st.loan);
       const swap = live ? setText : textSwap;
-      if (viz === 'line') {
-        const el = r('after');
-        el.classList.toggle('ok', Boolean(st.loan && !st.over && !st.bad && st.left === 0));
-        el.classList.toggle('bad', Boolean(st.over));
-        const text = !st.loan ? 'Pick the loan to see what is left' : st.over ? `Only ${money(st.loan.out)} is open` : st.bad ? 'Enter an amount above 0' : st.left === 0 ? '✓ This settles the loan' : `${money(st.left)} still open after this`;
-        swap(el.firstElementChild, text);
-      }
-      if (viz === 'bar') {
-        const m = r('meter');
-        const ratio = st.loan ? (st.over ? 1 : st.paid / st.loan.out) : 0;
-        m.querySelector('.fill').style.transform = `scaleX(${ratio})`;
-        m.classList.toggle('bad', Boolean(st.over));
-        m.classList.toggle('empty', !st.loan);
-        swap(r('ml'), st.loan ? `Paid ${money(st.over ? st.typed : st.paid)} of ${money(st.loan.out)}` : 'Pick a loan');
-        const rr = r('mr');
-        rr.className = `r num ${st.over ? 'bad' : st.loan && st.left === 0 ? 'ok' : ''}`;
-        swap(rr, !st.loan ? '' : st.over ? `${money(Number(st.typed) - st.loan.out)} too much` : st.left === 0 ? '✓ Settled' : `${money(st.left)} left`);
-        if (st.over && !m.dataset.over) shake(m);
-        m.dataset.over = st.over ? '1' : '';
-      }
-      if (viz === 'hero') {
-        swap(r('bNow'), st.loan ? money(st.loan.out) : '—');
-        const after = r('bAfter');
-        after.className = `v num ${st.over || st.bad ? 'bad' : st.loan && st.left === 0 ? 'ok' : ''}`;
-        const prevLeft = Number(after.dataset.left ?? st.left);
-        after.dataset.left = st.left;
-        const text = !st.loan ? '—' : st.over ? 'Too much' : money(st.left);
-        if (live) {
-          /* Digits change while typing: a quiet 4 px swap in the direction of the change. */
-          if (after.dataset.text !== text) textSwap(after, text, st.left <= prevLeft);
-        }
-        else textSwap(after, text);
-        const settle = r('settle');
-        const settled = Boolean(st.loan && !st.over && !st.bad && st.left === 0);
-        if (settled && settle.hidden) { settle.hidden = false; pop(settle); enter(settle, { dy: 0, scale: 0.94 }); }
-        if (!settled) settle.hidden = true;
+      swap(r('bNow'), has ? money(st.loan.out) : '—');
+      const after = r('bAfter');
+      after.className = `v num ${st.over || st.bad ? 'bad' : has && st.left === 0 ? 'ok' : ''}`;
+      const prevLeft = Number(after.dataset.left ?? st.left);
+      after.dataset.left = st.left;
+      const text = !has ? '—' : st.over ? 'Too much' : money(st.left);
+      /* While typing, the new balance swaps 4 px in the direction of the change. */
+      textSwap(after, text, live ? st.left <= prevLeft : true);
+      const settle = r('settle');
+      const settled = has && !st.over && !st.bad && st.left === 0;
+      if (settled && settle.hidden) { settle.hidden = false; pop(settle); enter(settle, { dy: 0, scale: 0.94 }); }
+      if (!settled) settle.hidden = true;
+      if (settleMode) {
+        const who = st.loan.name ? `<b>${esc(st.loan.name)}</b>` : 'this person';
+        r('note').innerHTML = `No open loan with ${who}. Recording adds the loan and marks it paid back in one step.`;
       }
     }
 
@@ -652,7 +502,10 @@ function Repay(root, viz) {
       if (k === 'loan') {
         return `<p class="tray-q">WHICH LOAN IS THIS FOR?</p><div class="loan-list" role="radiogroup">${data.openLoans.map(l => `<button class="loan-row" role="radio" aria-checked="${l.id === s.loanId}" data-id="${l.id}"><span class="av">${l.name[0]}</span><span class="lt"><b>${esc(l.name)}</b><small class="num">${owesLine(l)}</small></span><span class="radio"></span></button>`).join('')}</div>`;
       }
-      const out = st.loan?.out;
+      if (k === 'person') {
+        return `<p class="tray-q">${st.loan.dir === 'borrowed' ? 'WHO DID YOU PAY BACK?' : 'WHO PAID YOU BACK?'}</p><div class="ed-row"><input class="input" placeholder="Person's name" maxlength="100" value="${esc(s.person)}" aria-label="Person"><button class="btn tonal sm" data-next>Next</button></div>`;
+      }
+      const out = settleMode ? 0 : st.loan?.out;
       return `<p class="tray-q">HOW MUCH WAS PAID BACK?</p><div class="amount-row"><span class="cur">৳</span><input class="big-in num" inputmode="decimal" placeholder="${out ? out.toLocaleString('en-US') : '0'}" value="${esc(s.amount)}" aria-label="Amount"><button class="btn tonal sm" data-next>Done</button></div>
         ${out ? `<div class="quick"><button class="chip num" data-q="">Full · ${money(out)}</button><button class="chip num" data-q="${out / 2}">Half · ${money(out / 2)}</button></div>` : ''}`;
     }
@@ -661,9 +514,7 @@ function Repay(root, viz) {
       const from = active;
       active = k;
       const tray = r('tray');
-      morphHeight(r('trayWrap'), () => {
-        tray.innerHTML = k ? `<div class="tray-page">${editorHtml(k, repayState(s, data))}</div>` : '';
-      });
+      morphHeight(r('trayWrap'), () => { tray.innerHTML = k ? `<div class="tray-page">${editorHtml(k, compute(s, data))}</div>` : ''; });
       if (k) {
         const step = from ? (ORDER.indexOf(k) > ORDER.indexOf(from) ? 1 : -1) : 0;
         enter(tray.firstElementChild, { dx: step * 24, dy: step ? 0 : -6 });
@@ -671,7 +522,7 @@ function Repay(root, viz) {
       }
       sync();
     }
-    const nextIssue = () => repayState(s, data).issues[0] ?? null;
+    const nextIssue = () => compute(s, data).issues[0] ?? null;
     function wire(k) {
       const page = r('tray').firstElementChild;
       if (k === 'loan') {
@@ -684,47 +535,73 @@ function Repay(root, viz) {
         return;
       }
       const input = page.querySelector('input');
-      setTimeout(() => input.focus({ preventScroll: true }), dur(120));
-      const refit = () => {
-        /* Quick-chip state: the chip that matches the amount looks selected. */
-        page.querySelectorAll('[data-q]').forEach(c => c.classList.toggle('set', c.dataset.q === s.amount));
+      if (!INSTANT) setTimeout(() => input.focus({ preventScroll: true }), dur(120));
+      const markQuick = () => page.querySelectorAll('[data-q]').forEach(c => c.classList.toggle('set', c.dataset.q === s.amount));
+      input.oninput = () => {
+        if (k === 'person') { s.person = input.value; sync({ live: 'person' }); return; }
+        input.value = cleanAmount(input.value); s.amount = input.value; sync({ live: 'amount' }); markQuick();
       };
-      input.oninput = () => { input.value = cleanAmount(input.value); s.amount = input.value; sync({ live: 'amount' }); refit(); };
       const done = () => {
-        const st = repayState(s, data);
-        if (st.bad || st.over) { shake(page); return; }
+        const st = compute(s, data);
+        if (st.issues.includes(k)) { shake(page); return; }
         open(nextIssue());
       };
       page.querySelector('[data-next]').onclick = done;
       input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); done(); } };
-      page.querySelectorAll('[data-q]').forEach(c => c.onclick = () => { s.amount = c.dataset.q; input.value = s.amount; sync(); refit(); });
-      refit();
+      page.querySelectorAll('[data-q]').forEach(c => c.onclick = () => { s.amount = c.dataset.q; input.value = s.amount; sync(); markQuick(); });
+      markQuick();
     }
-
-    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
-    r('save').onclick = () => {
-      const st = repayState(s, data);
-      if (st.issues.length) { st.issues.forEach(k => shake(slot(k))); open(st.issues[0]); return; }
+    const lock = () => {
       r('discard').disabled = true;
       r('save').disabled = true;
       r('save').innerHTML = '<span class="spin"></span><span class="btn-label">Recording…</span>';
-      setTimeout(() => repayOutcome(card, s, data, 'saved', build), Math.max(dur(700), 300));
     };
-    r('discard').onclick = () => repayOutcome(card, s, data, 'discarded', build);
+    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
+    r('save').onclick = () => {
+      const st = compute(s, data);
+      if (st.issues.length) { st.issues.forEach(k => shake(slot(k))); open(st.issues[0]); return; }
+      lock();
+      setTimeout(() => repayOutcome(card, s, data, 'saved', b => build(b, p)), Math.max(dur(700), 300));
+    };
+    r('discard').onclick = () => repayOutcome(card, s, data, 'discarded', b => build(b, p));
 
     sync();
+    if (p && !prev) {
+      INSTANT = true;
+      if (p.open) open(p.open);
+      if (p.saving) lock();
+      if (p.outcome) repayOutcome(card, s, data, p.outcome, b => build(b, p));
+      INSTANT = false;
+      return;
+    }
     enter(card, { dy: 12 });
     setTimeout(() => { if (root.contains(card) && !active) open(nextIssue()); }, dur(prev ? 200 : 450));
   }
-  build();
-  return { reset: () => build() };
+  build(null, preset);
+  return { reset: () => build(null, preset) };
 }
 
 /* ── Page wiring ─────────────────────────── */
+const STATES = [
+  { title: 'Known loan', why: 'Matched Rahim. Nothing missing, so the tray stays closed. ৳3,000 now, ৳2,000 after.', p: { loanCase: 'known', amtCase: '1000' } },
+  { title: 'Pick a loan', why: 'Name not matched. Neutral sentence, tray opens on the loan list.', p: { loanCase: 'unknown', amtCase: '1000', open: 'loan' } },
+  { title: 'Editing the amount', why: 'Tray on the amount with Full and Half. After updates while typing.', p: { loanCase: 'known', amtCase: '1000', open: 'amount' } },
+  { title: 'Paid in full', why: 'Amount not said = full. Slot says "in full", After ৳0, Settled badge pops.', p: { loanCase: 'known', amtCase: '' } },
+  { title: 'Too much', why: 'More than is owed: amount slot and After turn red, counter says Too much.', p: { loanCase: 'known', amtCase: '5000', open: 'amount' } },
+  { title: 'No open loan', why: 'Nothing to repay. "Record as settled" adds the loan and repays it in one step.', p: { loanCase: 'none', amtCase: '1000' } },
+  { title: 'No open loan, no amount', why: 'Here the amount is required (no "full" default). Tray opens on it.', p: { loanCase: 'none', amtCase: '', open: 'amount' } },
+  { title: 'Recording', why: 'Spinner in the button, both buttons locked.', p: { loanCase: 'known', amtCase: '1000', saving: true } },
+  { title: 'Saved', why: 'Green check, "Repayment recorded", one summary line with what is still open.', p: { loanCase: 'known', amtCase: '1000', outcome: 'saved' } },
+  { title: 'Saved as settled', why: 'From the no-loan path. Label "Loan settled".', p: { loanCase: 'none', amtCase: '1000', outcome: 'saved' } },
+  { title: 'Discarded', why: 'One line with Undo. Undo brings the draft back.', p: { loanCase: 'known', amtCase: '1000', outcome: 'discarded' } },
+];
+const statesBox = document.getElementById('states');
+STATES.forEach((st, i) => {
+  statesBox.insertAdjacentHTML('beforeend', `<section class="col"><div class="col-head"><h2><span class="tag">${i + 1}</span> ${st.title}</h2></div><ul class="why"><li>${st.why}</li></ul><div class="phone"><div class="screen"><div class="bubble">${bubbleText(st.p.loanCase, st.p.amtCase)}</div><div class="mount"></div></div></div></section>`);
+});
 const mounts = [...document.querySelectorAll('.mount')];
-const variants = [Current(mounts[0]), Repay(mounts[1], 'line'), Repay(mounts[2], 'bar'), Repay(mounts[3], 'hero')];
-const setBubbles = () => document.querySelectorAll('.bubble').forEach(b => { b.textContent = bubbleText(); });
-const resetAll = () => { setBubbles(); variants.forEach(v => v.reset()); };
+const variants = [Repay(mounts[0]), ...STATES.map((st, i) => Repay(mounts[i + 1], st.p))];
+const resetLive = () => { document.querySelector('[data-live]').textContent = bubbleText(); variants[0].reset(); };
 function toggle(id, apply) {
   const box = document.getElementById(id);
   box.onclick = (e) => {
@@ -736,11 +613,11 @@ function toggle(id, apply) {
 }
 toggle('theme', v => { document.documentElement.dataset.theme = v; });
 toggle('slow', (v) => { SLOW = Number(v); document.documentElement.style.setProperty('--slow', REDUCED ? 0 : v); });
-toggle('loanCase', (v) => { LOAN_CASE = v; resetAll(); });
-toggle('amtCase', (v) => { AMT_CASE = v; resetAll(); });
-document.getElementById('resetAll').onclick = resetAll;
-document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => variants[Number(b.dataset.replay)].reset());
-setBubbles();
+toggle('loanCase', (v) => { LOAN_CASE = v; resetLive(); });
+toggle('amtCase', (v) => { AMT_CASE = v; resetLive(); });
+document.getElementById('resetAll').onclick = () => { resetLive(); variants.slice(1).forEach(v => v.reset()); };
+document.querySelector('[data-replay="0"]').onclick = resetLive;
+document.querySelector('[data-live]').textContent = bubbleText();
 </script>
 </body>
 </html>

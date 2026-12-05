@@ -65,6 +65,8 @@ Every AI draft card that has missing or editable fields follows the approved deb
 - The header has a counter pill: "N left" in `wheat`, "Ready" in `forest`.
 - Optional values (date, due date, note) are small chips under the tray.
 - Save is always pressable. With gaps it shakes the empty slots and opens the tray on the first one. When the last gap fills, Save pops once.
+- A balance that changes because of the draft shows as a before → after row (old value crossed out, new value swaps as you type, `Settled` badge at zero).
+- When the user cannot do the asked action (no open loan), offer the closest honest action in the primary button instead of a dead card.
 - Each approved artifact gets `_ui/<artifact>.md`: anatomy, states, tokens, motion mapped to Reanimated, copy, testIDs, edge cases, open questions.
 
 ## Decision log
@@ -72,4 +74,5 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | Date | Artifact | Decision |
 | --- | --- | --- |
 | 2026-12-05 | debt-draft missing fields | First round: current + A (sentence), B (one question at a time), C (checklist). Approved A (fill the sentence). B and C removed. Spec in `debt-draft-missing-fields.md`. |
-| 2026-12-05 | debt-draft repayment | First round: current + three directions built on the sentence pattern. Waiting for feedback. |
+| 2026-12-05 | debt-draft repayment | Approved C (sentence + before → after). Added "Record as settled" for no open loans (needs backend, see spec). Spec in `debt-draft-repayment.md`. |
+| 2026-12-05 | clarification | First round on the Amount variant: current + three directions. The chosen language then applies to Text, Toggle, Select and Answered. |
