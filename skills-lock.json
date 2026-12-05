@@ -7,6 +7,13 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "creating-reanimated-animations": {
+      "commit": "2cb99d6df0d501f61bace7fff48625878d2cbbdc",
+      "computedHash": "a1d0dc282cbe06df02d90b87e12188e07528942cd10b733905f3611ac30c8e86",
+      "skillPath": "plugins/creating-reanimated-animations/skills/creating-reanimated-animations/SKILL.md",
+      "source": "estevg/skills",
+      "sourceType": "github"
+    },
     "mobile-native": {
       "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
       "computedHash": "2f55a258f185314d585cb6a3514a66c15e9cfc8cd45c936284c4fb7374603d7e",
