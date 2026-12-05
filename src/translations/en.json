@@ -1084,6 +1084,7 @@
     "textLimit": "Text limit reached",
     "timer": "{{elapsed}} / {{max}}",
     "tooShort": "Recording is too short",
+    "transcribing": "Transcribing…",
     "unavailable": "Voice notes are unavailable right now",
     "undo": "Undo"
   }

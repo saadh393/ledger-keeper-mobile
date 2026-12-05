@@ -11,13 +11,14 @@ import { useThemeColors } from '@/lib/theme/use-theme-colors';
 const noticeKeys: Partial<Record<VoiceArtifactData['state'], string>> = {
   no_speech: 'voice.noSpeech',
   failed: 'voice.failed',
+  transcribing: 'voice.transcribing',
 };
 
 export function VoiceNoteBubble({ voice }: { voice: VoiceArtifactData }) {
   const { t, i18n } = useTranslation();
   const themeColors = useThemeColors();
   const noticeKey = noticeKeys[voice.state];
-  const body = voice.state === 'transcribed' ? voice.transcript : noticeKey && t(noticeKey);
+  const body = voice.state === 'transcribed' ? voice.transcript : voice.state === 'failed' && voice.error ? voice.error : noticeKey && t(noticeKey);
 
   return (
     <View testID="voice-note" className="max-w-[85%] rounded-3xl rounded-tr bg-paper-200 px-4 py-2.5">

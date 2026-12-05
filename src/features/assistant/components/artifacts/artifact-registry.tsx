@@ -29,6 +29,8 @@ import {
 } from '@/features/assistant/schemas/transaction-artifact-schemas';
 import { installmentSchema } from '@/features/installments/schemas/installment-schema';
 import { debtSchema } from '@/features/loans/schemas/debt-schema';
+import { VoiceArtifact } from '@/features/voice/components/voice-artifact';
+import { voiceArtifactSchema } from '@/features/voice/schemas/voice-artifact-schema';
 import { ReceiptDraftArtifact } from '@/features/receipts/components/receipt-draft-artifact';
 import { ReceiptImageArtifact } from '@/features/receipts/components/receipt-image-artifact';
 import { receiptDraftArtifactSchema, receiptImageArtifactSchema } from '@/features/receipts/schemas/receipt-artifact-schemas';
@@ -66,4 +68,5 @@ export const artifactRegistry: Partial<Record<string, ArtifactEntry>> = {
   'installment-list': entry(installmentListArtifactSchema, InstallmentListArtifact),
   'receipt': entry(receiptImageArtifactSchema, ReceiptImageArtifact),
   'receipt-draft': entry(receiptDraftArtifactSchema, ReceiptDraftArtifact),
+  'voice': entry(voiceArtifactSchema, VoiceArtifact),
 };

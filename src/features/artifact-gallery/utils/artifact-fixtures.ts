@@ -235,4 +235,8 @@ export const artifactFixtures: ArtifactFixture[] = [
   { id: 'f-receipt-draft-long', type: 'receipt-draft', variant: 'Long draft (18 items, units)', data: receiptDraftLong },
   { id: 'f-receipt-draft-long-saved', type: 'receipt-draft', variant: 'Saved long (summary)', data: receiptSavedLong },
   { id: 'f-receipt-draft-saved', type: 'receipt-draft', variant: 'Saved', data: { ...receiptDraftBase, draftId: 'receipt-draft-3', status: 'saved', savedId: 'tx-1', savedAs: 'expense' } },
+  { id: 'f-voice-transcribing', type: 'voice', variant: 'Transcribing', data: { state: 'transcribing', durationSeconds: 8, clientAudioId: 'audio-1', transcript: null, error: null } },
+  { id: 'f-voice-transcribed', type: 'voice', variant: 'Transcribed', data: { state: 'transcribed', durationSeconds: 8, clientAudioId: 'audio-2', transcript: 'Lunch 250 taka at Star Kabab', error: null } },
+  { id: 'f-voice-failed', type: 'voice', variant: 'Failed', data: { state: 'failed', durationSeconds: 8, clientAudioId: null, transcript: null, error: 'The recording could not be transcribed.' } },
+  { id: 'f-voice-no-speech', type: 'voice', variant: 'No speech', data: { state: 'no_speech', durationSeconds: 3, clientAudioId: null, transcript: null, error: null } },
 ];
