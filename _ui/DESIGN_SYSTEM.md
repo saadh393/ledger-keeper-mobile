@@ -72,6 +72,13 @@ Every AI draft card that has missing or editable fields follows the approved deb
 - Keep a slot and the word after it together when a line could start with punctuation (", under").
 - Each approved artifact gets `_ui/<artifact>.md`: anatomy, states, tokens, motion mapped to Reanimated, copy, testIDs, edge cases, open questions.
 
+## Trust (money app)
+
+- Earn trust before asking for anything: show why the app is safe before the sign-in button.
+- Prove, do not claim. Every promise has a live proof the user can tap (a draft they discard, a voice note whose audio is deleted, a list of what we never ask for). No generic badges ("bank-grade security").
+- Every trust claim must match `_docs/data-safety.md`. If a claim is not verified there, do not show it.
+- Privacy-sensitive options are off by default and say so in words.
+
 ## Decision log
 
 | Date | Artifact | Decision |
@@ -82,3 +89,4 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | 2026-12-05 | all sentence cards | Filled slot fill changed from `paper-200` to `paper-100`: in light mode `paper-200` equals the card colour. |
 | 2026-12-05 | transaction-draft | Approved B (sentence + live ledger-row preview that stays as the saved row). A and C removed. Spec in `transaction-draft.md`. |
 | 2026-12-06 | onboarding | First round: current (sign-in → forced currency sheet) + A (live demo welcome → currency as one blank → first real entry), B (three swipe pages with live pictures), C (logo builds → setup as one sentence with a live home preview). Awaiting a pick. Rule found: a sentence or tray placed on the screen background (not in a card) uses `paper-200` filled slots and a `surface-container` tray. |
+| 2026-12-06 | onboarding | Round 1 (demo, carousel, sentence setup) rejected: not creative or engaging enough, and it did not build trust. Round 2, trust first: A (the promise letter, signed by us, with live proofs), B (the glass box: watch a message travel, locked, back as a draft), C (you make the rules: switches with private ones off, one locked on). Awaiting a pick. |
