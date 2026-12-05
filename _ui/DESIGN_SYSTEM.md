@@ -68,6 +68,8 @@ Every AI draft card that has missing or editable fields follows the approved deb
 - A balance that changes because of the draft shows as a before → after row (old value crossed out, new value swaps as you type, `Settled` badge at zero).
 - When the user cannot do the asked action (no open loan), offer the closest honest action in the primary button instead of a dead card.
 - Questions from the AI use the same sentence: context + one blank. One-tap answers (chips, options, rows) fill the blank, hold 260 ms, then send. Answered = the same card closed with a green check, never a different component.
+- A draft that becomes a list row shows a live preview of that row ("Will be saved as"). On save, everything around the preview folds away and the row stays: no card swap.
+- Keep a slot and the word after it together when a line could start with punctuation (", under").
 - Each approved artifact gets `_ui/<artifact>.md`: anatomy, states, tokens, motion mapped to Reanimated, copy, testIDs, edge cases, open questions.
 
 ## Decision log
@@ -78,4 +80,4 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | 2026-12-05 | debt-draft repayment | Approved C (sentence + before → after). Added "Record as settled" for no open loans (needs backend, see spec). Spec in `debt-draft-repayment.md`. |
 | 2026-12-05 | clarification | Approved A (one blank in the sentence) for all control types. Spec in `clarification.md`. |
 | 2026-12-05 | all sentence cards | Filled slot fill changed from `paper-200` to `paper-100`: in light mode `paper-200` equals the card colour. |
-| 2026-12-05 | transaction-draft | First round: current + A (sentence), B (sentence + live ledger-row preview that stays as the saved row), C (sentence + month impact before → after, needs backend month totals). Awaiting a pick. |
+| 2026-12-05 | transaction-draft | Approved B (sentence + live ledger-row preview that stays as the saved row). A and C removed. Spec in `transaction-draft.md`. |

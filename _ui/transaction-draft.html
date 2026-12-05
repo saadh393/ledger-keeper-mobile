@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transaction draft · comparison</title>
+<title>Transaction draft · approved</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Shared tokens and components copied from debt-draft-missing-fields.html (approved). Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -155,31 +155,6 @@ textarea.input { resize: none; display: block; }
 .tray .chips { margin-top: 10px; }
 .details { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
 
-/* ── Current: faithful rebuild of DraftEditorCard ─────── */
-.flabel { display: block; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-900); }
-.field { display: block; margin-bottom: 16px; }
-.input-wrap { position: relative; display: block; }
-.input-wrap .input { padding-right: 56px; }
-.acc { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-weight: 500; color: var(--ink-500); }
-.date-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; border-color: transparent; }
-.date-btn svg, .sel-wrap svg { color: var(--ink-500); flex: none; }
-.sel-wrap { position: relative; display: block; }
-.sel-wrap select { appearance: none; -webkit-appearance: none; padding-right: 40px; }
-.sel-wrap select.ph { color: var(--ink-500); }
-.sel-wrap svg { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; }
-.input.need { border-color: var(--wheat-700); }
-.hint { margin: -10px 0 16px; font-size: 12px; line-height: 16px; color: var(--wheat-700); }
-.orig-cur { margin: -12px 0 16px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.seg { position: relative; display: flex; padding: 4px; border-radius: 999px; background: var(--paper-200); margin-bottom: 16px; }
-.seg button { position: relative; z-index: 1; flex: 1; min-height: 44px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink-700); transition: color var(--t-color) var(--ease-color); }
-.seg button[aria-checked="true"] { color: var(--on-selected); }
-.seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--selected); opacity: 0; transition: transform var(--t-indicator) var(--spring-indicator), opacity var(--t-color) var(--ease-color); }
-.seg[data-v] .seg-pill { opacity: 1; }
-.seg[data-v="income"] .seg-pill { transform: translateX(100%); }
-.tile.clay { background: var(--clay-100); color: var(--clay-500); }
-.strike { margin: 0; font-size: 15px; line-height: 20px; color: var(--ink-700); text-decoration: line-through; }
-.strike + small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-
 /* Ledger row (LedgerRow): saved card body and B's preview */
 .lrow { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 0; }
 .ttile { position: relative; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--wheat-200); color: var(--wheat-700); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
@@ -193,7 +168,8 @@ textarea.input { resize: none; display: block; }
 .lr-amt { flex: none; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink-500); transition: color var(--t-color) var(--ease-color); }
 .lr-amt.expense { color: var(--clay-500); }
 .lr-amt.income { color: var(--forest-500); }
-.lrow span, .lr-mid > div > span { display: inline-block; }
+.lr-amt > span, .lr-mid > div > span { display: inline-block; }
+.nw { white-space: nowrap; }
 
 /* New variants */
 .prep.soft { color: var(--ink-500); }
@@ -207,25 +183,13 @@ textarea.input { resize: none; display: block; }
 .pv { background: var(--paper-100); border-radius: 16px; padding: 0 14px; margin-bottom: 12px; transition: background-color var(--t-morph) var(--ease-color), padding var(--t-morph) var(--spring-morph); }
 .pv.final { background: transparent; padding: 0 16px; margin: 0; }
 
-/* C: month impact, the approved before → after row */
-.ba { display: flex; align-items: center; gap: 10px; background: var(--paper-100); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
-.ba-col { min-width: 0; }
-.ba-col small { display: block; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-500); white-space: nowrap; }
-.ba-col b { display: inline-block; font-size: 20px; line-height: 28px; font-weight: 600; color: var(--ink-900); }
-.ba-col.before b { color: var(--ink-500); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: color-mix(in srgb, var(--ink-500) 60%, transparent); }
-.ba > svg { color: var(--ink-500); flex: none; }
-.delta { margin-left: auto; flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--paper-200); color: var(--ink-500); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
-.delta.expense { background: var(--clay-100); color: var(--clay-500); }
-.delta.income { background: var(--forest-100); color: var(--forest-500); }
-.delta span { display: inline-block; }
-.impact-line { margin: 0 16px 12px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Transaction draft</h1>
-    <p>The AI drafts an expense or income from a chat message. Column 1 is the app today. A, B and C use the approved sentence design. Every card works: fill it, save it, discard and undo.</p>
+    <h1>Transaction draft <span class="tag new">Approved · B</span></h1>
+    <p>Sentence + row preview. The first phone is interactive: use "AI got" to change what the AI understood. The other phones freeze each state for the Android build. Spec: <code>_ui/transaction-draft.md</code>.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
@@ -237,41 +201,15 @@ textarea.input { resize: none; display: block; }
 
 <main class="strip">
   <section class="col">
-    <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
+    <div class="col-head"><h2><span class="tag new">Live</span> Sentence + row preview</h2><button class="replay" data-replay="0">Replay</button></div>
     <ul class="why">
-      <li>Five form fields with the same weight. Category hides in a dropdown.</li>
-      <li>Gaps are only a yellow border. Save is greyed out with no reason.</li>
-      <li>Saved swaps to a different card.</li>
+      <li>The card reads like what you said: "Spent ৳320 on Lunch, under Food".</li>
+      <li>Under it, the ledger row it becomes. Colour, icon and sign update live.</li>
+      <li>Saved: everything else folds away, the row stays.</li>
     </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
+    <div class="phone"><div class="screen"><div class="bubble" data-live></div><div class="mount"></div></div></div>
   </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">A</span> Fill the sentence</h2><button class="replay" data-replay="1">Replay</button></div>
-    <ul class="why">
-      <li>Same card as loans: "Spent ৳320 on Lunch, under Food".</li>
-      <li>Category is one tap on a chip, then the tray moves on.</li>
-      <li>Saved: the tray closes and the ledger row slides in.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">B</span> Sentence + row preview</h2><button class="replay" data-replay="2">Replay</button></div>
-    <ul class="why">
-      <li>A, plus a live preview of the ledger row it becomes.</li>
-      <li>Colour, icon and sign update as you fill the blanks.</li>
-      <li>Saved: everything else folds away, the row stays. No card swap.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">C</span> Sentence + month impact</h2><button class="replay" data-replay="3">Replay</button></div>
-    <ul class="why">
-      <li>A, plus the before → after row: "Food this month ৳4,200 → ৳4,520".</li>
-      <li>Shows what the entry does, not only what it is.</li>
-      <li>Needs month totals from the backend.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble"></div><div class="mount"></div></div></div>
-  </section>
+  <div id="states" style="display:contents"></div>
 </main>
 
 <script>
@@ -406,8 +344,6 @@ Object.assign(ICONS, {
 });
 const CATS = { expense: ['Food', 'Transport', 'Bills', 'Shopping', 'Health'], income: ['Salary', 'Freelance', 'Gift'] };
 const CAT_ICON = { Food: 'utensils', Transport: 'bus', Bills: 'receipt', Shopping: 'bag', Health: 'heart', Salary: 'brief', Freelance: 'brief', Gift: 'gift' };
-/* Month totals for C. Not in the draft today: the backend must send them (see spec). */
-const MONTH = { Food: 4200, Transport: 1850, Bills: 6300, Shopping: 2100, Health: 0, income: 85000 };
 const SCEN = {
   missing: { bubble: 'lunch today', d: { kind: null, title: 'Lunch', category: '', amount: '', original: null } },
   filled: { bubble: 'spent 320 on lunch', d: { kind: 'expense', title: 'Lunch', category: 'Food', amount: '320', original: null } },
@@ -439,80 +375,20 @@ function saving(btn, then) {
   setTimeout(then, Math.max(dur(700), 300));
 }
 
-/* ── Current: faithful rebuild of DraftEditorCard ─────── */
-function Current(root) {
-  function build(prev) {
-    const s = prev ? { ...prev } : fresh();
-    const AI_MISSING = prev ? [] : missingKeys(s);
-    root.innerHTML = card({ label: '' });
-    const c = root.firstElementChild;
-    const main = c.querySelector('.main');
-    main.innerHTML = `<div class="card-body">
-        <div class="seg" role="radiogroup" aria-label="Kind"><span class="seg-pill"></span><button role="radio" aria-checked="false" data-v="expense">Expense</button><button role="radio" aria-checked="false" data-v="income">Income</button></div>
-        <p class="hint" data-r="kindhint">Choose one to continue</p>
-        <label class="field"><span class="flabel">Title</span><input class="input" data-r="title" placeholder="What was it?" maxlength="200"></label>
-        <label class="field"><span class="flabel">Category</span><span class="sel-wrap"><select class="input" data-r="cat"></select>${ic('down', 18)}</span></label>
-        <label class="field"><span class="flabel">Amount</span><span class="input-wrap"><input class="input num" data-r="amount" inputmode="decimal" placeholder="0"><span class="acc">BDT</span></span></label>
-        <p class="orig-cur" data-r="orig"></p>
-        <div class="field"><span class="flabel">Date</span><button class="input date-btn num" data-r="date"><span></span>${ic('right', 18)}</button></div>
-      </div>
-      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save">Save</button></div>`;
-    const r = n => main.querySelector(`[data-r="${n}"]`);
-    const seg = main.querySelector('.seg');
-    r('title').value = s.title; r('amount').value = s.amount;
-    r('orig').hidden = !s.original;
-    r('orig').textContent = s.original ? `Converted from ${s.original}` : '';
-
-    function sync() {
-      if (s.kind) seg.dataset.v = s.kind;
-      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === s.kind)));
-      r('kindhint').hidden = !(AI_MISSING.includes('kind') && !s.kind);
-      const names = [...new Set([...catsFor(s.kind), s.category].filter(Boolean))];
-      r('cat').innerHTML = `<option value="" disabled ${s.category ? '' : 'selected'} hidden>Choose a category</option>${names.map(n => `<option ${n === s.category ? 'selected' : ''}>${n}</option>`).join('')}`;
-      r('cat').classList.toggle('ph', !s.category);
-      r('title').classList.toggle('need', AI_MISSING.includes('title') && !s.title.trim());
-      r('amount').classList.toggle('need', AI_MISSING.includes('amount') && !amountOk(s.amount));
-      r('date').firstElementChild.textContent = fmtDate(s.date);
-      r('save').disabled = missingKeys(s).length > 0;
-      c.querySelector('.label').textContent = amountOk(s.amount) ? 'Review and confirm' : 'Add the amount to save this';
-    }
-    seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { s.kind = b.dataset.v; if (!CATS[s.kind].includes(s.category)) s.category = ''; sync(); } };
-    r('title').oninput = (e) => { s.title = e.target.value; sync(); };
-    r('cat').onchange = (e) => { s.category = e.target.value; sync(); };
-    r('amount').oninput = (e) => { e.target.value = cleanAmount(e.target.value); s.amount = e.target.value; sync(); };
-    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
-    r('save').onclick = () => saving(r('save'), () => {
-      /* DraftSavedCard: a new card with tone = kind and the ledger row. */
-      root.innerHTML = card({ label: 'Saved', tile: 'check', cls: s.kind === 'income' ? 'done' : 'clay' });
-      root.querySelector('.main').innerHTML = `<div style="padding:0 16px 8px">${rowHtml(s)}</div>`;
-      if (dur(1)) root.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-    });
-    r('discard').onclick = () => {
-      root.innerHTML = `<div class="card"><div class="card-body" style="padding:14px 16px 4px"><p class="strike">${esc(s.title.trim() || 'Transaction')}</p><small>Discarded. Nothing was saved.</small></div><div class="card-foot" style="justify-content:flex-start;padding-left:8px"><button class="btn ghost sm" data-r="undo">Undo</button></div></div>`;
-      root.querySelector('[data-r="undo"]').onclick = () => build(s);
-      if (dur(1)) root.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-    };
-    sync();
-    if (dur(1)) c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-  }
-  build();
-  return { reset: () => build() };
-}
-
-/* ── A, B, C: fill the sentence. B adds the row preview, C the month impact. ── */
-function Sentence(root, { preview = false, impact = false } = {}) {
-  function build(prev) {
-    const s = prev ? { ...prev } : fresh();
+/* ── B: sentence + row preview ──────────── */
+const BLANK = { kind: null, title: '', category: '', amount: '', original: null };
+function Draft(root, preset) {
+  function build(prev, p) {
+    const s = prev ? { ...prev } : p ? { ...BLANK, date: TODAY, ...p.state } : fresh();
     let active = null;
     root.innerHTML = card({ label: kindLabel(s.kind), meta: '<span class="count" data-r="count"><span></span></span>' });
     const c = root.firstElementChild;
     const main = c.querySelector('.main');
     main.innerHTML = `<div class="card-body">
-        <p class="sentence"><button class="slot" data-k="kind"><span></span></button> <button class="slot num" data-k="amount"><span></span></button> <span class="prep" data-r="prep"></span> <button class="slot" data-k="title"><span></span></button><span class="prep soft">, under</span> <button class="slot" data-k="category"><span></span></button></p>
+        <p class="sentence"><button class="slot" data-k="kind"><span></span></button> <button class="slot num" data-k="amount"><span></span></button> <span class="prep" data-r="prep"></span> <span class="nw"><button class="slot" data-k="title"><span></span></button><span class="prep soft">, under</span></span> <button class="slot" data-k="category"><span></span></button></p>
         ${s.original ? `<p class="orig">${ic('info', 14, 2)}Converted from ${s.original}</p>` : ''}
-        ${impact ? `<div class="ba" data-r="ba"><div class="ba-col before"><small data-r="bcap"><span></span></small><b class="num" data-r="bval"><span></span></b></div>${ic('right', 18)}<div class="ba-col"><small>After</small><b class="num" data-r="aval"><span></span></b></div><span class="delta num" data-r="delta"><span></span></span></div>` : ''}
         <div class="tray-wrap" data-r="trayWrap"><div class="tray" data-r="tray"></div></div>
-        ${preview ? `<p class="pv-cap" data-r="pvcap">Will be saved as</p><div class="pv" data-r="pv">${rowHtml(s)}</div>` : ''}
+        <p class="pv-cap" data-r="pvcap">Will be saved as</p><div class="pv" data-r="pv">${rowHtml(s)}</div>
         <div class="details" data-r="details"></div>
       </div>
       <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save"><span class="btn-label">Save</span></button></div>`;
@@ -547,8 +423,7 @@ function Sentence(root, { preview = false, impact = false } = {}) {
       save.setAttribute('aria-disabled', String(miss.length > 0));
       if (!miss.length && !wasReady) pop(save);
       wasReady = !miss.length;
-      if (preview) syncPreview(live);
-      if (impact) syncImpact(live);
+      syncPreview(live);
       r('details').innerHTML = `<button class="chip num" data-d="date">${ic('cal', 14)}${relDate(s.date)}${ic('down', 12, 2)}</button>`;
     }
     function syncPreview(live) {
@@ -574,20 +449,6 @@ function Sentence(root, { preview = false, impact = false } = {}) {
       const amt = r('ramt');
       amt.className = `lr-amt num ${s.kind || ''}`;
       live === 'amount' ? setText(amt.firstElementChild, signed(s)) : textSwap(amt.firstElementChild, signed(s));
-    }
-    function syncImpact(live) {
-      const inc = s.kind === 'income';
-      const base = inc ? MONTH.income : MONTH[s.category];
-      const known = s.kind && (inc || s.category) && base !== undefined;
-      const add = amountOk(s.amount) ? Number(s.amount) : 0;
-      textSwap(r('bcap').firstElementChild, inc ? 'Income · Dec' : s.category ? `${s.category} · Dec` : 'This month');
-      textSwap(r('bval').firstElementChild, known ? money(base) : '—');
-      const after = known && add ? money(base + add) : '—';
-      live === 'amount' ? setText(r('aval').firstElementChild, after) : textSwap(r('aval').firstElementChild, after);
-      const d = r('delta');
-      d.className = `delta num ${known && add ? s.kind : ''}`;
-      const dt = known && add ? `+${money(add)}` : 'No change';
-      live === 'amount' ? setText(d.firstElementChild, dt) : textSwap(d.firstElementChild, dt);
     }
     function editorHtml(k) {
       if (k === 'kind') {
@@ -657,20 +518,13 @@ function Sentence(root, { preview = false, impact = false } = {}) {
       c.querySelectorAll('.card-head > .count').forEach(n => n.remove());
       swapIcon(tile, 'check', 'done');
       textSwap(label, s.kind === 'income' ? 'Income saved' : 'Expense saved');
-      if (preview) {
-        /* B: the preview row is the saved row. Everything around it folds away. */
-        const pv = r('pv');
-        morphHeight(c, () => {
-          c.querySelectorAll('.sentence, .orig, .tray-wrap, .pv-cap, .details, .card-foot').forEach(n => n.remove());
-          main.firstElementChild.style.padding = '4px 0 8px';
-          pv.classList.add('final');
-        });
-        return;
-      }
-      const line = impact ? `<p class="impact-line num">${s.kind === 'income' ? 'Income' : esc(s.category)} this month: <b style="color:var(--ink-900);font-weight:600">${money((s.kind === 'income' ? MONTH.income : MONTH[s.category] ?? 0) + Number(s.amount))}</b></p>` : '';
-      morphHeight(c, () => { main.innerHTML = `<div style="padding:4px 16px 8px">${rowHtml(s)}</div>${line}`; });
-      enter(main.firstElementChild, { dy: 6 });
-      if (line) enter(main.lastElementChild, { dy: 6, delay: 50 });
+      /* The preview row is the saved row. Everything around it folds away. */
+      const pv = r('pv');
+      morphHeight(c, () => {
+        c.querySelectorAll('.sentence, .orig, .tray-wrap, .pv-cap, .details, .card-foot').forEach(n => n.remove());
+        main.firstElementChild.style.padding = '4px 0 8px';
+        pv.classList.add('final');
+      });
     }
     function discarded() {
       const label = c.querySelector('.label');
@@ -693,19 +547,44 @@ function Sentence(root, { preview = false, impact = false } = {}) {
     r('discard').onclick = discarded;
 
     sync();
+    if (p) {
+      /* Frozen state for the gallery: everything jumps to its end value. */
+      INSTANT = true;
+      if (p.open) open(p.open);
+      if (p.saving) { r('save').disabled = true; r('save').innerHTML = '<span class="spin"></span><span class="btn-label">Saving…</span>'; r('discard').disabled = true; }
+      if (p.outcome === 'saved') saved();
+      if (p.outcome === 'discarded') discarded();
+      INSTANT = false;
+      return;
+    }
     enter(c, { dy: 12 });
     setTimeout(() => { if (root.contains(c) && !active) open(missingKeys(s)[0] ?? null); }, dur(prev ? 200 : 450));
   }
-  build();
-  return { reset: () => build() };
+  build(null, preset);
+  return { reset: () => build(null, preset) };
 }
 
 /* ── Page wiring ─────────────────────────── */
+const lunch = { kind: 'expense', title: 'Lunch', category: 'Food', amount: '320' };
+const STATES = [
+  { title: 'Arrives with gaps', bubble: 'lunch today', why: 'Card rises in. 450 ms later the tray opens on the first blank. The preview is wheat with no sign.', p: { state: { title: 'Lunch' }, open: 'kind' } },
+  { title: 'Typing the amount', bubble: 'lunch today', why: 'Kind set: tile turns clay, the sign appears. The slot and the row amount update live, no animation while typing.', p: { state: { kind: 'expense', title: 'Lunch', amount: '320' }, open: 'amount' } },
+  { title: 'Picking a category', bubble: 'lunch today', why: 'Chips for this kind. One tap fills the slot, swaps the row icon, then the tray closes after 240 ms.', p: { state: { kind: 'expense', title: 'Lunch', amount: '320' }, open: 'category' } },
+  { title: 'Ready (expense)', bubble: 'spent 320 on lunch', why: 'No blanks. Counter reads Ready, Save is blue. Tray stays closed when the AI got everything.', p: { state: lunch } },
+  { title: 'Ready (income)', bubble: 'got 12000 for the logo job', why: 'Verb is "Got", preposition "from". Tile and amount turn forest with a plus sign.', p: { state: { kind: 'income', title: 'Logo job', category: 'Freelance', amount: '12000' } } },
+  { title: 'Foreign currency', bubble: 'netflix 12 dollars', why: 'Info line under the sentence: "Converted from $12.00". The amount tray repeats it.', p: { state: { kind: 'expense', title: 'Netflix', category: 'Bills', amount: '1470', original: '$12.00' }, open: 'amount' } },
+  { title: 'Saving', bubble: 'spent 320 on lunch', why: 'Spinner in Save, both buttons locked.', p: { state: lunch, saving: true } },
+  { title: 'Saved', bubble: 'spent 320 on lunch', why: 'Tile swaps to a green check, label to "Expense saved". The preview row is the saved row: everything around it folds away.', p: { state: lunch, outcome: 'saved' } },
+  { title: 'Discarded', bubble: 'spent 320 on lunch', why: 'Collapses to one line with Undo. Undo brings back the filled draft.', p: { state: lunch, outcome: 'discarded' } },
+];
+const statesBox = document.getElementById('states');
+STATES.forEach((st, i) => {
+  statesBox.insertAdjacentHTML('beforeend', `<section class="col"><div class="col-head"><h2><span class="tag">${i + 1}</span> ${st.title}</h2></div><ul class="why"><li>${st.why}</li></ul><div class="phone"><div class="screen"><div class="bubble">${st.bubble}</div><div class="mount"></div></div></div></section>`);
+});
 const mounts = [...document.querySelectorAll('.mount')];
-const bubbles = [...document.querySelectorAll('.bubble')];
-const setBubbles = () => bubbles.forEach((b) => { b.textContent = SCEN[SCENARIO].bubble; });
-setBubbles();
-const variants = [Current(mounts[0]), Sentence(mounts[1]), Sentence(mounts[2], { preview: true }), Sentence(mounts[3], { impact: true })];
+const liveBubble = document.querySelector('[data-live]');
+liveBubble.textContent = SCEN[SCENARIO].bubble;
+const variants = [Draft(mounts[0]), ...STATES.map((st, i) => Draft(mounts[i + 1], st.p))];
 function toggle(id, apply) {
   const box = document.getElementById(id);
   box.onclick = (e) => {
@@ -717,7 +596,7 @@ function toggle(id, apply) {
 }
 toggle('theme', v => { document.documentElement.dataset.theme = v; });
 toggle('slow', (v) => { SLOW = Number(v); document.documentElement.style.setProperty('--slow', REDUCED ? 0 : v); });
-toggle('scen', (v) => { SCENARIO = v; setBubbles(); variants.forEach(x => x.reset()); });
+toggle('scen', (v) => { SCENARIO = v; liveBubble.textContent = SCEN[v].bubble; variants[0].reset(); });
 document.getElementById('resetAll').onclick = () => variants.forEach(x => x.reset());
 document.querySelectorAll('[data-replay]').forEach(b => b.onclick = () => variants[Number(b.dataset.replay)].reset());
 </script>
