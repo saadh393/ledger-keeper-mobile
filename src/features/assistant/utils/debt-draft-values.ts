@@ -1,5 +1,6 @@
 import type { DebtDraftArtifactData } from '@/features/assistant/schemas/debt-draft-artifact-schema';
 import type { DebtDirection } from '@/features/loans/schemas/debt-schema';
+import { isSettleMode } from '@/features/assistant/utils/debt-draft-slots';
 import { parseAmount } from '@/features/ledger/schemas/transaction-form-schema';
 
 export type DebtDraftValues = {
@@ -14,7 +15,8 @@ export type DebtDraftValues = {
 
 export type DebtDraftConfirmInput
   = | { operation: 'open'; direction: DebtDirection; counterparty: string; amount: number; dateIso: string; dueDateIso?: string; note?: string }
-    | { operation: 'repay'; debtId: string; amount: number | null; dateIso: string };
+    | { operation: 'repay'; debtId: string; amount: number | null; dateIso: string }
+    | { operation: 'settle'; direction: DebtDirection; counterparty: string; amount: number; dateIso: string };
 
 function findLoanId({ openLoans, counterparty }: DebtDraftArtifactData) {
   const name = counterparty?.trim().toLowerCase();
@@ -43,6 +45,12 @@ export function getRepayOverflow(data: DebtDraftArtifactData, values: DebtDraftV
 export function toDebtDraftConfirmInput(data: DebtDraftArtifactData, values: DebtDraftValues): DebtDraftConfirmInput | null {
   const dateIso = new Date(values.dateIso).toISOString();
   const amount = parseAmount(values.amount);
+  if (data.operation === 'repay' && isSettleMode(data)) {
+    const counterparty = values.counterparty.trim();
+    if (!counterparty || !(amount > 0))
+      return null;
+    return { operation: 'settle', direction: data.direction ?? 'lent', counterparty, amount, dateIso };
+  }
   if (data.operation === 'repay') {
     if (!values.debtId || (values.amount.trim() && !(amount > 0)) || getRepayOverflow(data, values) !== null)
       return null;

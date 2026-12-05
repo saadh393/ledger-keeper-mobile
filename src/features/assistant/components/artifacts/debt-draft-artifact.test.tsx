@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { ArtifactRenderer } from '@/features/assistant/components/artifacts/artifact-renderer';
-import { fireEvent, render, screen } from '@/lib/test-utils';
+import { act, fireEvent, render, screen } from '@/lib/test-utils';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 
@@ -19,33 +19,59 @@ const base = {
   status: 'draft',
 };
 
-function renderDraft(data: unknown) {
-  render(<ArtifactRenderer artifact={{ id: 'a1', type: 'debt-draft', data }} currency="BDT" />);
+function renderDraft(data: unknown, id = 'a1') {
+  render(<ArtifactRenderer artifact={{ id, type: 'debt-draft', data }} currency="BDT" />);
 }
 
 describe('debtDraftArtifact', () => {
-  it('asks for the missing fields and enables save once they are filled', () => {
-    renderDraft(base);
-    expect(screen.getByTestId('debt-draft-direction-missing')).toBeOnTheScreen();
-    expect(screen.getByTestId('debt-draft-save')).toBeDisabled();
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('counts the gaps and fills them from the tray', () => {
+    renderDraft(base, 'open-1');
+    expect(screen.getByTestId('debt-draft-count')).toHaveTextContent('2 left');
+    fireEvent.press(screen.getByTestId('debt-draft-slot-dir'));
     fireEvent.press(screen.getByTestId('debt-draft-direction-lent'));
-    fireEvent.press(screen.getByTestId('clarification-option-Rahim'));
-    expect(screen.getByTestId('debt-draft-save')).toBeEnabled();
+    act(() => jest.runAllTimers());
+    fireEvent.press(screen.getByTestId('debt-draft-person-Rahim'));
+    act(() => jest.runAllTimers());
+    expect(screen.getByTestId('debt-draft-count')).toHaveTextContent('Ready');
   });
 
-  it('shows the saved loan as a debt card', () => {
+  it('opens the tray on the first gap when Save is pressed with gaps', () => {
+    renderDraft(base, 'open-2');
+    fireEvent.press(screen.getByTestId('debt-draft-save'));
+    act(() => jest.runAllTimers());
+    expect(screen.getByTestId('debt-draft-direction-lent')).toBeOnTheScreen();
+  });
+
+  it('shows the saved loan as one summary line', () => {
     renderDraft({
       ...base,
       status: 'saved',
       debt: { id: 'd9', direction: 'lent', counterparty: 'Rahim', amount: 500, repaid: 0, outstanding: 500, currency: 'BDT', note: null, dateIso: base.dateIso, dueDateIso: null, status: 'open' },
-    });
-    expect(screen.getByTestId('debt-artifact')).toHaveTextContent(/Rahim/);
+    }, 'open-3');
+    expect(screen.getByText('Loan saved')).toBeOnTheScreen();
+    expect(screen.getByTestId('debt-draft-saved')).toHaveTextContent(/You lent ৳500 to Rahim/);
   });
 
-  it('shows a repayment picker for open loans', () => {
-    renderDraft({ ...base, operation: 'repay', counterparty: 'Rahim', amount: null, missing: [] });
-    expect(screen.getByTestId('debt-draft-loan-label')).toBeOnTheScreen();
-    expect(screen.getAllByText(/Rahim · ৳500 outstanding/).length).toBeGreaterThan(0);
-    expect(screen.getByTestId('debt-draft-save')).toBeEnabled();
+  it('shows the balance before and after a repayment', () => {
+    renderDraft({ ...base, operation: 'repay', counterparty: 'Rahim', amount: 200, missing: [] }, 'repay-1');
+    expect(screen.getByTestId('debt-draft-slot-loan')).toHaveTextContent('Rahim');
+    expect(screen.getByTestId('debt-draft-before')).toHaveTextContent('৳500');
+    expect(screen.getByTestId('debt-draft-after')).toHaveTextContent('৳300');
+    expect(screen.getByTestId('debt-draft-count')).toHaveTextContent('Ready');
+  });
+
+  it('treats an empty repay amount as paid in full', () => {
+    renderDraft({ ...base, operation: 'repay', counterparty: 'Rahim', amount: null, missing: [] }, 'repay-2');
+    expect(screen.getByTestId('debt-draft-slot-amount')).toHaveTextContent(/৳500\s*in full/);
+    expect(screen.getByTestId('debt-draft-settled')).toBeOnTheScreen();
+  });
+
+  it('flags a repayment above the balance', () => {
+    renderDraft({ ...base, operation: 'repay', counterparty: 'Rahim', amount: 900, missing: [] }, 'repay-3');
+    expect(screen.getByTestId('debt-draft-count')).toHaveTextContent('Too much');
+    expect(screen.getByTestId('debt-draft-after')).toHaveTextContent('Too much');
   });
 });

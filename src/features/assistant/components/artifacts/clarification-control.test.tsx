@@ -1,45 +1,46 @@
+import type { ClarificationControlProps } from '@/features/assistant/components/artifacts/clarification-control';
 import * as React from 'react';
 import { ClarificationControl } from '@/features/assistant/components/artifacts/clarification-control';
 import { fireEvent, render, screen } from '@/lib/test-utils';
 
 const options = [{ label: 'Income', value: 'income' }, { label: 'Expense', value: 'expense' }];
 
+function renderControl(props: Partial<ClarificationControlProps> & Pick<ClarificationControlProps, 'control'>) {
+  const handlers = { onChange: jest.fn(), onSend: jest.fn(), onPick: jest.fn() };
+  render(<ClarificationControl caption={null} value="" valid={false} sending={false} locked={false} currency="BDT" locale="en" {...handlers} {...props} />);
+  return handlers;
+}
+
 describe('clarificationControl', () => {
-  const onSubmit = jest.fn();
-  beforeEach(() => onSubmit.mockClear());
-
-  it('sends a typed or suggested amount', () => {
-    render(<ClarificationControl control={{ type: 'amount', suggestions: [500] }} currency="BDT" onSubmit={onSubmit} disabled={false} />);
-    fireEvent.changeText(screen.getByTestId('clarification-input'), '250');
+  it('types an amount, sends it, and answers with a suggestion in one tap', () => {
+    const { onChange, onSend, onPick } = renderControl({ control: { type: 'amount', suggestions: [500] }, value: '250', valid: true });
+    fireEvent.changeText(screen.getByTestId('clarification-input'), '2a50');
+    expect(onChange).toHaveBeenCalledWith('250');
     fireEvent.press(screen.getByTestId('clarification-send'));
-    expect(onSubmit).toHaveBeenCalledWith('250');
+    expect(onSend).toHaveBeenCalled();
     fireEvent.press(screen.getByTestId('clarification-option-500'));
-    expect(onSubmit).toHaveBeenCalledWith('500');
+    expect(onPick).toHaveBeenCalledWith('500');
   });
 
-  it('sends text answers and suggestions', () => {
-    render(<ClarificationControl control={{ type: 'text', suggestions: [{ label: 'Lunch', value: 'Lunch' }] }} currency="BDT" onSubmit={onSubmit} disabled={false} />);
-    fireEvent.changeText(screen.getByTestId('clarification-input'), 'Dinner');
-    fireEvent.press(screen.getByTestId('clarification-send'));
-    expect(onSubmit).toHaveBeenCalledWith('Dinner');
-    fireEvent.press(screen.getByTestId('clarification-option-Lunch'));
-    expect(onSubmit).toHaveBeenCalledWith('Lunch');
+  it('keeps Send off until the value is valid', () => {
+    renderControl({ control: { type: 'text', suggestions: [] } });
+    expect(screen.getByTestId('clarification-send')).toBeDisabled();
   });
 
-  it('sends the chosen toggle option', () => {
-    render(<ClarificationControl control={{ type: 'toggle', options }} currency="BDT" onSubmit={onSubmit} disabled={false} />);
-    fireEvent.press(screen.getByTestId('clarification-option-expense'));
-    expect(onSubmit).toHaveBeenCalledWith('expense');
+  it('answers toggles with big buttons', () => {
+    const { onPick } = renderControl({ control: { type: 'toggle', options } });
+    fireEvent.press(screen.getByTestId('clarification-toggle-expense'));
+    expect(onPick).toHaveBeenCalledWith('expense');
   });
 
-  it('renders a select for select controls', () => {
-    render(<ClarificationControl control={{ type: 'select', options }} currency="BDT" onSubmit={onSubmit} disabled={false} />);
-    expect(screen.getByTestId('clarification-select-trigger')).toBeOnTheScreen();
+  it('answers selects with radio rows', () => {
+    const { onPick } = renderControl({ control: { type: 'select', options } });
+    fireEvent.press(screen.getByTestId('clarification-row-income'));
+    expect(onPick).toHaveBeenCalledWith('income');
   });
 
-  it('does not send while disabled', () => {
-    render(<ClarificationControl control={{ type: 'toggle', options }} currency="BDT" onSubmit={onSubmit} disabled />);
-    fireEvent.press(screen.getByTestId('clarification-option-expense'));
-    expect(onSubmit).not.toHaveBeenCalled();
+  it('shows the question as a caption only when given', () => {
+    renderControl({ control: { type: 'toggle', options }, caption: 'Was this income or expense?' });
+    expect(screen.getByText('Was this income or expense?')).toBeOnTheScreen();
   });
 });

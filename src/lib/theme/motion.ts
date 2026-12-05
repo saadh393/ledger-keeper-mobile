@@ -13,6 +13,7 @@ function spring(omega: number, zeta: number) {
  * - indicator: segmented pill, chip pill, chevrons, digit slides (~4.6%, ~240 ms).
  * - press: press scale in 0.97 / out 1.0 (~2.8%, ~180 ms).
  * - settle: collapse, exits, small closes (no overshoot, ~220 ms).
+ * - pop: one-off emphasis only — Save becomes ready, success badge (~12%, ~500 ms).
  */
 export const motion = {
   surface: spring(14, 0.9),
@@ -21,6 +22,7 @@ export const motion = {
   indicator: spring(24, 0.7),
   press: spring(30, 0.75),
   settle: spring(18, 1),
+  pop: spring(20, 0.55),
 };
 
 /** Stagger between list items, capped at `staggerCap` items. Rises travel `riseDistance` dp. */

@@ -5,6 +5,7 @@
 jest.mock('react-native-worklets', () => ({
   __esModule: true,
   default: {},
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) => fn(...args),
 }));
 
 // Mock @dev-plugins/react-query

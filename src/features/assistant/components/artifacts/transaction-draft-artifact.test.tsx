@@ -55,22 +55,37 @@ describe('transactionDraftArtifact', () => {
     render(<QueryClientProvider client={queryClient}><Live /></QueryClientProvider>);
   }
 
-  it('enables Save only when kind, title, category and amount are set', () => {
+  it('counts the gaps and enables Save once kind, title, category and amount are set', () => {
     renderDraft({ ...draft, amount: null });
-    expect(screen.getByTestId('draft-save')).toBeDisabled();
-    expect(screen.getByText('Add the amount to save this')).toBeOnTheScreen();
+    expect(screen.getByTestId('draft-count')).toHaveTextContent('1 left');
+    fireEvent.press(screen.getByTestId('draft-save'));
+    expect(mock.history.post).toHaveLength(0);
+    expect(screen.getByText('New expense')).toBeOnTheScreen();
+    // Save with gaps opens the first gap, so the amount input is already there.
     fireEvent.changeText(screen.getByTestId('draft-amount'), '300');
-    expect(screen.getByTestId('draft-save')).toBeEnabled();
+    expect(screen.getByTestId('draft-count')).toHaveTextContent('Ready');
+    expect(screen.getByTestId('draft-preview')).toHaveTextContent(/Lunch.*−\s?৳300/);
+    fireEvent.press(screen.getByTestId('draft-slot-title'));
     fireEvent.changeText(screen.getByTestId('draft-title'), ' ');
-    expect(screen.getByTestId('draft-save')).toBeDisabled();
+    expect(screen.getByTestId('draft-count')).toHaveTextContent('1 left');
+  });
+
+  it('clears a category the new kind does not have', () => {
+    renderDraft({ ...draft, categoriesByKind: { expense: ['Food'], income: ['Salary'] } });
+    fireEvent.press(screen.getByTestId('draft-slot-kind'));
+    fireEvent.press(screen.getByTestId('draft-kind-income'));
+    expect(screen.getByTestId('draft-slot-category')).toHaveTextContent('category?');
+    expect(screen.getByTestId('draft-count')).toHaveTextContent('1 left');
   });
 
   it('confirms with the edited values and shows the saved card', async () => {
     mock.onPost(`${base}/confirm`).reply(200, { ...draft, amount: 300, status: 'saved', savedId: 't1' });
     renderDraft();
+    fireEvent.press(screen.getByTestId('draft-slot-amount'));
     fireEvent.changeText(screen.getByTestId('draft-amount'), '300');
     fireEvent.press(screen.getByTestId('draft-save'));
     expect(await screen.findByTestId('draft-saved')).toBeOnTheScreen();
+    expect(screen.getByText('Expense saved')).toBeOnTheScreen();
     expect(JSON.parse(mock.history.post[0].data)).toEqual({ kind: 'expense', title: 'Lunch', category: 'Food', amount: 300, dateIso: draft.dateIso });
   });
 
@@ -97,6 +112,7 @@ describe('transactionDraftArtifact', () => {
   it('keeps the edits and offers Retry when saving fails', async () => {
     mock.onPost(`${base}/confirm`).replyOnce(500).onPost(`${base}/confirm`).reply(200, { ...draft, amount: 300, status: 'saved' });
     renderDraft();
+    fireEvent.press(screen.getByTestId('draft-slot-amount'));
     fireEvent.changeText(screen.getByTestId('draft-amount'), '300');
     fireEvent.press(screen.getByTestId('draft-save'));
     expect(await screen.findByTestId('draft-error')).toBeOnTheScreen();

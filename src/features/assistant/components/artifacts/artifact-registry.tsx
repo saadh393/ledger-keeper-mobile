@@ -29,11 +29,11 @@ import {
 } from '@/features/assistant/schemas/transaction-artifact-schemas';
 import { installmentSchema } from '@/features/installments/schemas/installment-schema';
 import { debtSchema } from '@/features/loans/schemas/debt-schema';
-import { VoiceArtifact } from '@/features/voice/components/voice-artifact';
-import { voiceArtifactSchema } from '@/features/voice/schemas/voice-artifact-schema';
 import { ReceiptDraftArtifact } from '@/features/receipts/components/receipt-draft-artifact';
 import { ReceiptImageArtifact } from '@/features/receipts/components/receipt-image-artifact';
 import { receiptDraftArtifactSchema, receiptImageArtifactSchema } from '@/features/receipts/schemas/receipt-artifact-schemas';
+import { VoiceArtifact } from '@/features/voice/components/voice-artifact';
+import { voiceArtifactSchema } from '@/features/voice/schemas/voice-artifact-schema';
 
 export type ArtifactComponentProps<T> = {
   data: T;
