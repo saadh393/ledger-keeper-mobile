@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Onboarding · trust first</title>
+<title>Onboarding · illustrated pages</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Shared tokens and components copied from debt-draft-missing-fields.html (approved). Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -183,7 +183,6 @@ textarea.input { resize: none; display: block; }
 .pv { background: var(--paper-100); border-radius: 16px; padding: 0 14px; margin-bottom: 12px; transition: background-color var(--t-morph) var(--ease-color), padding var(--t-morph) var(--spring-morph); }
 .pv.final { background: transparent; padding: 0 16px; margin: 0; }
 
-
 /* ── Onboarding shell ─────────────────────── */
 .phone > .mount { position: absolute; inset: 0; }
 .stage { position: absolute; inset: 0; overflow: hidden; background: var(--paper-100); transition: background-color var(--t-color) var(--ease-color); }
@@ -242,94 +241,133 @@ textarea.input { resize: none; display: block; }
 .on-page .tray-page { background: var(--surface-container); }
 .kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--forest-500); letter-spacing: .02em; }
 
-/* A: the promise letter */
-.letter { position: relative; margin-top: 12px; background: var(--surface-container); border-radius: 24px; padding: 18px 18px 14px; }
-.letter .dear { margin: 0 0 4px; font-size: 13px; color: var(--ink-500); }
-.letter h2 { margin: 0 0 10px; font-size: 20px; line-height: 27px; font-weight: 600; letter-spacing: -.005em; }
-.promise { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--border); text-align: left; transition: transform var(--t-press) var(--spring-press); }
-.promise:active { transform: scale(.98); }
-.promise > div { flex: 1; }
-.promise > svg { color: var(--ink-500); flex: none; }
-.promise .see { font-size: 12px; font-weight: 600; color: var(--accent); flex: none; }
-.promise .no { width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--forest-100); color: var(--forest-500); font-size: 12px; font-weight: 700; }
-.promise b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; }
-.promise small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.prove { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; padding: 4px 8px 4px 0; font-size: 12px; font-weight: 600; color: var(--accent); }
-.sign { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-top: 6px; border-top: 1px solid var(--border); }
-.sign svg path { fill: none; stroke: var(--ink-900); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.sign small { display: block; font-size: 11px; line-height: 14px; color: var(--ink-500); }
-.seal { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--paper-100); box-shadow: inset 0 0 0 2px var(--forest-100), 0 0 0 4px var(--surface-container), 0 0 0 5px var(--forest-100); transform: rotate(-8deg); }
-.proof h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
-.proof > p { margin: 6px 0 14px; font-size: 14px; line-height: 20px; color: var(--ink-700); }
-.ask { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; border-top: 1px solid var(--border); }
-.ask:first-of-type { border-top: 0; }
-.ask .ni { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--paper-200); color: var(--ink-700); flex: none; }
-.ask div { flex: 1; font-size: 14px; line-height: 20px; }
-.ask div small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.pill { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--paper-200); color: var(--ink-700); }
-.pill.no { background: var(--clay-100); color: var(--clay-500); }
-.pill.yes { background: var(--forest-100); color: var(--forest-500); }
-.never { position: relative; display: inline-block; }
-.never::after { content: ''; position: absolute; left: -2px; right: -2px; top: 50%; height: 2px; border-radius: 2px; background: var(--clay-500); transform-origin: left; transform: scaleX(var(--s, 0)); transition: transform calc(420ms * var(--slow)) cubic-bezier(0.2, 0, 0, 1); }
-.never.drawn::after { --s: 1; }
-.proof .f-card { margin-bottom: 4px; }
-.vn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--paper-100); }
-.vn .wave { margin: 0; height: 22px; flex: 1; }
-.vn .wave i { height: 22px; }
-.vn-t { margin: 10px 0 0; padding: 10px 12px; border-radius: 16px; background: var(--paper-100); font-size: 14px; }
+/* ── Carousel shell (shared by A, B, C) ───── */
+.page.carpage { padding: 0; overflow: hidden; }
+.car { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 14px 0 18px; background: var(--bg); color: var(--fg); transition: background-color calc(520ms * var(--slow)) var(--ease-color), color calc(520ms * var(--slow)) var(--ease-color); user-select: none; -webkit-user-select: none; }
+.car-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px 0 24px; }
+.car-brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.car-skip { min-height: 44px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--fg2); transition: opacity var(--t-color) var(--ease-color), transform var(--t-press) var(--spring-press); }
+.car-skip:active { transform: scale(.97); }
+.car-view { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; cursor: grab; }
+.car-view:active { cursor: grabbing; }
+.car-track { display: flex; height: 100%; transition: transform var(--t-morph) var(--spring-morph); will-change: transform; }
+.car-slide { position: relative; flex: 0 0 100%; height: 100%; }
+.car-text { padding: 0 24px; min-height: 132px; }
+.car-h { margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; letter-spacing: -.015em; }
+.car-sub { margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
+.car-h, .car-sub { transition: color calc(520ms * var(--slow)) var(--ease-color); }
+.car-foot { position: relative; height: 56px; margin: 12px 24px 0; display: flex; align-items: center; }
+.dots { display: flex; align-items: center; transition: opacity var(--t-color) var(--ease-color), transform var(--t-indicator) var(--spring-indicator); }
+.dots button { padding: 20px 3px; }
+.dots i { display: block; width: 8px; height: 8px; border-radius: 99px; background: var(--fg); opacity: .32; transition: width var(--t-indicator) var(--spring-indicator), opacity var(--t-color) var(--ease-color), background-color calc(520ms * var(--slow)) var(--ease-color); }
+.dots button[aria-current="true"] i { width: 26px; opacity: 1; }
+.fab { position: absolute; right: 0; top: 0; height: 56px; width: 56px; border-radius: 999px; display: grid; place-items: center; overflow: hidden; background: var(--fab-bg); color: var(--fab-fg); box-shadow: inset 0 0 0 1px transparent; transition: width var(--t-morph) var(--spring-morph), background-color calc(520ms * var(--slow)) var(--ease-color), color calc(520ms * var(--slow)) var(--ease-color), box-shadow var(--t-color) var(--ease-color), transform var(--t-press) var(--spring-press); }
+.fab:active { transform: scale(.96); }
+.fab > span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; align-items: center; gap: 10px; white-space: nowrap; transition: opacity calc(150ms * var(--slow)) var(--ease-color), transform var(--t-indicator) var(--spring-indicator), filter calc(150ms * var(--slow)) var(--ease-color); }
+.fab-g { opacity: 0; transform: scale(.94); filter: blur(2px); font-size: 15px; font-weight: 600; pointer-events: none; }
+.car.last .fab { width: 100%; background: var(--g-bg); color: var(--g-fg); box-shadow: inset 0 0 0 1px var(--g-line); }
+.car.last .fab-arrow { opacity: 0; transform: translateX(14px) scale(.94); filter: blur(2px); }
+.car.last .fab-g { opacity: 1; transform: none; filter: none; transition-delay: calc(140ms * var(--slow)); }
+.car.last .dots { opacity: 0; transform: translateX(-10px); pointer-events: none; }
+.car.last .car-skip { opacity: 0; pointer-events: none; }
+.car-legal { margin: 10px 24px 0; min-height: 16px; text-align: center; font-size: 12px; line-height: 16px; color: var(--fg2); opacity: 0; transition: opacity var(--t-color) var(--ease-color); }
+.car-legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.car.last .car-legal { opacity: 1; transition-delay: calc(200ms * var(--slow)); }
+.car .spin { border-color: currentColor; border-top-color: transparent; }
 
-/* B: glass box */
-.gb { position: relative; height: 352px; margin-top: 14px; }
-.node { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; background: var(--surface-container); transition: box-shadow var(--t-color) var(--ease-color); }
-.node.glow { box-shadow: 0 0 0 2px var(--accent); }
-.node .ni { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; flex: none; background: var(--paper-200); color: var(--ink-700); }
-.node b { display: block; font-size: 14px; line-height: 18px; }
-.node small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.wire { position: absolute; left: 30px; width: 2px; background: repeating-linear-gradient(var(--border-strong) 0 5px, transparent 5px 10px); }
-.wlab { position: absolute; left: 48px; display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-500); opacity: .5; transition: opacity var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
-.wlab.on { opacity: 1; color: var(--forest-500); }
-.packet { position: absolute; left: 44px; top: 0; z-index: 2; max-width: calc(100% - 52px); padding: 6px 12px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
-.packet.code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-weight: 500; letter-spacing: .02em; background: var(--ink-900); color: var(--paper-100); }
-.packet.draft { background: var(--wheat-200); color: var(--wheat-700); }
-.packet.saved { background: var(--forest-100); color: var(--forest-500); }
-.try { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.decide { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 16px; background: var(--wheat-200); color: var(--wheat-700); font-size: 13px; font-weight: 600; }
-.decide span { flex: 1; }
-.stays { margin-top: 12px; padding: 12px 14px; border-radius: 18px; background: var(--surface-container); }
-.stays p { margin: 0 0 6px; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-500); }
-.stays li { display: flex; align-items: center; gap: 8px; list-style: none; font-size: 13px; line-height: 24px; }
-.stays ul { margin: 0; padding: 0; }
-.stays svg { color: var(--forest-500); flex: none; }
+/* Paper skin (B and C): the app's own surfaces, accent for action */
+.car.paper { --bg: var(--paper-100); --fg: var(--ink-900); --fg2: var(--ink-700); --fab-bg: var(--accent); --fab-fg: var(--on-accent); --g-bg: var(--paper-100); --g-fg: var(--ink-900); --g-line: var(--border-strong); }
 
-/* C: you make the rules */
-.rules { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-.rule { background: var(--surface-container); border-radius: 20px; padding: 14px 14px 14px 16px; }
-.rule-top { display: flex; align-items: center; gap: 12px; }
-.rule-top div { flex: 1; }
-.rule-top b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; }
-.rule-top small { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.sw { position: relative; width: 52px; height: 32px; flex: none; border-radius: 999px; background: var(--border-strong); transition: background-color var(--t-color) var(--ease-color); }
-.sw i { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-100); color: var(--forest-500); transition: transform var(--t-indicator) var(--spring-indicator); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
-.sw.on { background: var(--forest-500); }
-.sw.on i { transform: translateX(20px); }
-.rule-more { overflow: hidden; }
-.rule-more > div { padding-top: 10px; font-size: 13px; line-height: 18px; color: var(--ink-700); }
-.rule-more .chips { margin-top: 8px; }
-.lockmsg { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: var(--forest-100); color: var(--forest-500); font-weight: 600; }
-.seg2 { position: relative; display: flex; margin-top: 12px; padding: 4px; border-radius: 999px; background: var(--paper-100); }
-.seg2 button { position: relative; z-index: 1; flex: 1; min-height: 40px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-700); transition: color var(--t-color) var(--ease-color); }
-.seg2 button[aria-checked="true"] { color: var(--on-selected); }
-.seg2 .pill2 { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--selected); transition: transform var(--t-indicator) var(--spring-indicator); }
-.seg2[data-v="ai"] .pill2 { transform: translateX(100%); }
-.summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 10px; }
-.summary .chip { min-height: 28px; font-size: 12px; }
+/* Tone skin (A): the page takes the colour that means what the page says.
+   Blue = action (you speak), wheat = draft (you check), forest = done and safe. Light: tone-500 page. Dark: deep tone page. */
+.car.tone { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; --slab: #ffffff; --slab-ink: #1f1f1f; --slab-ink2: #575b5f; }
+.car.tone[data-tone="blue"] { --bg: #1a73e8; --fg: #ffffff; --fg2: rgba(255,255,255,.84); --fab-bg: #ffffff; --fab-fg: #1a73e8; --ext: #0b4fb3; --tint: #1a73e8; }
+.car.tone[data-tone="wheat"] { --bg: #f9ab00; --fg: #1f1f1f; --fg2: rgba(31,31,31,.76); --fab-bg: #1f1f1f; --fab-fg: #f9ab00; --ext: #b06000; --tint: #b06000; }
+.car.tone[data-tone="forest"] { --bg: #188038; --fg: #ffffff; --fg2: rgba(255,255,255,.84); --fab-bg: #ffffff; --fab-fg: #188038; --ext: #0d5a26; --tint: #188038; }
+:root[data-theme="dark"] .car.tone { --g-bg: #131314; --g-fg: #e3e3e3; --g-line: #444746; --slab: #282a2c; --slab-ink: #e3e3e3; --slab-ink2: #a8abaf; --fg: #e3e3e3; }
+:root[data-theme="dark"] .car.tone[data-tone="blue"] { --bg: #1f3760; --fg2: rgba(211,227,253,.78); --fab-bg: #8ab4f8; --fab-fg: #062e6f; --ext: #10213f; --tint: #8ab4f8; }
+:root[data-theme="dark"] .car.tone[data-tone="wheat"] { --bg: #3a2f0b; --fg2: rgba(253,214,99,.78); --fab-bg: #fdd663; --fab-fg: #3a2f0b; --ext: #1f1904; --tint: #fdd663; }
+:root[data-theme="dark"] .car.tone[data-tone="forest"] { --bg: #0f2e1a; --fg2: rgba(129,201,149,.82); --fab-bg: #81c995; --fab-fg: #0f2e1a; --ext: #06180c; --tint: #81c995; }
+.car.tone .dots i { background: var(--fg); }
+
+/* A: app pieces as solid 3D slabs */
+.art { position: absolute; inset: 0; perspective: 1100px; }
+.float { position: absolute; inset: 0; animation: float calc(3200ms * max(var(--slow), .01)) ease-in-out infinite alternate; }
+@keyframes float { from { transform: translateY(4px); } to { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
+.iso { position: absolute; left: 50%; top: 50%; width: 220px; height: 220px; margin: -64px 0 0 -110px; transform-style: preserve-3d; transform: rotateX(46deg) rotateZ(-28deg); }
+.iso .pc { position: absolute; transform-style: preserve-3d; }
+.ground { position: absolute; inset: 18px; border-radius: 48px; background: rgba(0,0,0,.28); filter: blur(22px); }
+.slab { background: var(--slab); color: var(--slab-ink); border-radius: 18px; transition: background-color calc(520ms * var(--slow)) var(--ease-color); }
+.slab::before, .slab::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ext); transform: translateZ(-5px); transition: background-color calc(520ms * var(--slow)) var(--ease-color); }
+.slab::after { transform: translateZ(-10px); }
+.slab > * { transform: translateZ(.5px); }
+.slab.tint { background: var(--tint); color: var(--bg); }
+.slab.ok { background: #188038; color: #fff; }
+:root[data-theme="dark"] .slab.ok { background: #81c995; color: #0f2e1a; }
+.slab.go { background: #1a73e8; color: #fff; }
+:root[data-theme="dark"] .slab.go { background: #8ab4f8; color: #062e6f; }
+.p-row { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.p-row .ttile { width: 44px; height: 44px; }
+.p-row b { display: block; font-size: 17px; line-height: 22px; }
+.p-row small { display: block; font-size: 12px; color: var(--slab-ink2); }
+.p-row .amt { margin-left: auto; font-size: 19px; font-weight: 700; color: #d93025; }
+:root[data-theme="dark"] .p-row .amt { color: #f28b82; }
+.p-bub { display: flex; align-items: center; padding: 0 16px; font-size: 16px; font-weight: 500; }
+.p-sent { padding: 14px 16px; font-size: 17px; line-height: 30px; font-weight: 500; }
+.p-head { display: flex; align-items: center; gap: 8px; padding: 14px 16px 0; font-size: 12px; font-weight: 600; color: var(--slab-ink2); }
+.p-head .tile { width: 24px; height: 24px; border-radius: 8px; }
+.p-slot { display: inline-block; padding: 0 8px; border-radius: 9px; line-height: 26px; border: 1.5px dashed #f9ab00; color: var(--slab-ink2); transition: background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
+.p-slot.on { border: 1.5px solid transparent; background: #f0f4f9; color: var(--slab-ink); }
+:root[data-theme="dark"] .p-slot.on { background: #131314; }
+.p-chip { display: flex; align-items: center; gap: 6px; padding: 0 14px; height: 40px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.p-chip svg { color: var(--tint); }
+
+/* B: one scene that changes shape */
+.scene { position: absolute; inset: 0; }
+.obj { position: absolute; overflow: hidden; background: var(--surface-container); }
+.obj > .face { position: absolute; inset: 0; }
+.s-bub { display: flex; align-items: center; padding: 0 18px; font-size: 16px; line-height: 22px; }
+.s-wave { position: absolute; right: 24px; display: flex; align-items: center; gap: 4px; height: 40px; }
+.s-wave i { width: 4px; height: 100%; border-radius: 4px; background: var(--accent); transform-origin: center; }
+.s-mic { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
+.s-ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+.s-card { padding: 14px 16px; }
+.s-card .p-head { padding: 0 0 6px; }
+.s-card .p-sent { padding: 4px 0 0; font-size: 18px; line-height: 32px; color: var(--ink-700); }
+.s-card .p-slot { color: var(--ink-500); }
+.s-card .p-slot.on { background: var(--paper-100); color: var(--ink-900); }
+.s-save { position: absolute; right: 16px; bottom: 14px; }
+.s-list { position: absolute; left: 24px; right: 24px; border-radius: 24px; background: var(--surface-container); padding: 0 16px; }
+.s-list .lrow + .lrow { border-top: 1px solid var(--border); }
+.s-lock { position: absolute; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: var(--forest-100); color: var(--forest-500); box-shadow: 0 0 0 4px var(--paper-100); }
+.s-facts { position: absolute; left: 24px; right: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
+.s-facts .chip { min-height: 36px; font-size: 13px; font-weight: 600; background: var(--paper-100); }
+.s-facts .chip svg { color: var(--forest-500); }
+
+/* C: stickers you can move */
+.car.big .car-top { order: -2; }
+.car.big .car-text { order: -1; min-height: 168px; padding-top: 8px; }
+.car.big .car-h { font-size: 36px; line-height: 42px; letter-spacing: -.025em; }
+.stk { position: absolute; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 22px; border: 4px solid var(--stk-edge); box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 18px -6px rgba(0,0,0,.28); touch-action: none; cursor: grab; font-weight: 700; white-space: nowrap; transition: box-shadow var(--t-color) var(--ease-color); }
+:root { --stk-edge: #ffffff; }
+:root[data-theme="dark"] { --stk-edge: #e3e3e3; }
+.stk.lift { cursor: grabbing; box-shadow: 0 2px 4px rgba(0,0,0,.18), 0 22px 34px -10px rgba(0,0,0,.4); z-index: 5; }
+.stk.round { border-radius: 50%; }
+.stk.blue { background: var(--accent); color: var(--on-accent); }
+.stk.clay { background: var(--clay-500); color: var(--paper-100); }
+.stk.wheat { background: var(--wheat-500); color: #1f1f1f; }
+.stk.forest { background: var(--forest-500); color: var(--paper-100); }
+.stk.plain { background: var(--paper-100); color: var(--ink-900); }
+.stk.plain svg { color: var(--ink-700); }
+.stk.dash { background: var(--paper-100); color: var(--ink-500); outline: 2px dashed var(--wheat-500); outline-offset: -10px; }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Onboarding · trust first</h1>
-    <p>A money app must earn trust before it asks for anything. Each direction proves one thing in the first seconds: we cannot touch your money, nothing is saved without you, and your data stays yours. Every claim matches the app's data-safety sheet.</p>
+    <h1>Onboarding · round 3 · illustrated pages</h1>
+    <p>Three swipe pages, big pictures, few words: say it, nothing saves without your tap, your money stays yours. The arrow button grows into "Continue with Google" on the last page. Swipe, tap the dots, or tap Skip. Every claim matches the app's data-safety sheet.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
@@ -342,36 +380,37 @@ textarea.input { resize: none; display: block; }
   <section class="col">
     <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
     <ul class="why">
-      <li>Opens on a sign-in form. Asks for trust before giving any reason.</li>
+      <li>Opens on a sign-in form. No picture, no reason to trust it yet.</li>
       <li>Nothing says what happens to money data.</li>
     </ul>
     <div class="phone"><div class="mount"></div></div>
   </section>
   <section class="col">
-    <div class="col-head"><h2><span class="tag new">A</span> The promise</h2><button class="replay" data-replay="1">Replay</button></div>
+    <div class="col-head"><h2><span class="tag new">A</span> Colour pages</h2><button class="replay" data-replay="1">Replay</button></div>
     <ul class="why">
-      <li>Before you sign anything, we sign first: a short letter with 4 promises and our signature.</li>
-      <li>Every promise has "Show me": a live proof, not a claim.</li>
+      <li>Each page is one meaning colour: blue = you act, yellow = draft, green = done and safe.</li>
+      <li>The pictures are real app pieces (a row, a draft, the book) as solid 3D blocks that rise and click.</li>
     </ul>
     <div class="phone"><div class="mount"></div></div>
   </section>
   <section class="col">
-    <div class="col-head"><h2><span class="tag new">B</span> The glass box</h2><button class="replay" data-replay="2">Replay</button></div>
+    <div class="col-head"><h2><span class="tag new">B</span> One story</h2><button class="replay" data-replay="2">Replay</button></div>
     <ul class="why">
-      <li>Send a test message and watch where it goes: locked on the way, read by AI, back to you as a draft.</li>
-      <li>Nothing is saved until you tap Save.</li>
+      <li>One object changes shape across the pages: your words become a draft, the draft becomes a row in your books.</li>
+      <li>Calm, the app's own colours. The lock lands on the books at the end.</li>
     </ul>
     <div class="phone"><div class="mount"></div></div>
   </section>
   <section class="col">
-    <div class="col-head"><h2><span class="tag new">C</span> You make the rules</h2><button class="replay" data-replay="3">Replay</button></div>
+    <div class="col-head"><h2><span class="tag new">C</span> Stickers</h2><button class="replay" data-replay="3">Replay</button></div>
     <ul class="why">
-      <li>Set three switches before we start. Private ones are off by default.</li>
-      <li>Try to turn off "Ask me first": it will not let you. That is the point.</li>
+      <li>Big words on top, a pile of stickers below. Drag them around: it is a toy before it is a form.</li>
+      <li>Sticker colours keep their meaning (red expense, yellow draft, green done).</li>
     </ul>
     <div class="phone"><div class="mount"></div></div>
   </section>
 </main>
+
 
 <script>
 /* ── Shared ─────────────────────────────── */
@@ -726,271 +765,397 @@ function openSheet(el, html) {
   return { body: sheet.querySelector('[data-r="sb"]'), close };
 }
 
-/* ── A: the promise ───────────────────────── */
-const PROMISES = [
-  { t: "We can't move your money.", s: 'No bank login, no card, no PIN. Ledger Keeper only writes things down.', proof: proofMoney },
-  { t: 'Nothing is saved until you say so.', s: 'The AI writes a draft. You check it and tap Save.', proof: proofDraft },
-  { t: 'Your words stay yours.', s: 'No ads. We never sell your data. Voice notes are deleted once they are text.', proof: proofVoice },
-  { t: 'You can leave with everything.', s: 'Delete your account and all its data from Settings, any time.', proof: proofLeave },
+/* ── Carousel engine (shared by A, B, C) ───── */
+Object.assign(ICONS, {
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  next: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+});
+/* Same three messages in every direction, so the comparison is only about the look. Each claim is in _docs/data-safety.md. */
+const SLIDES = [
+  { tone: 'blue', h: 'Say it. It is in your books.', s: 'Speak or type like you talk. Ledger Keeper writes it down for you.' },
+  { tone: 'wheat', h: 'Nothing saves without your tap.', s: 'The AI writes a draft. You check it, then you save it. Or you do not.' },
+  { tone: 'forest', h: 'Your money stays yours.', s: 'No bank login. No ads. We never sell your data.' },
+];
+const FACTS = [['bank', 'No bank login'], ['ban', 'No ads'], ['shield', 'Never sold']];
+
+async function typeInto(el, text, live, speed = 34) {
+  el.innerHTML = '<span></span><span class="caret"></span>';
+  const t = el.firstElementChild;
+  for (let k = 1; k <= text.length; k += 1) {
+    if (!live()) return false;
+    t.textContent = text.slice(0, k);
+    if (dur(1)) await new Promise(r => setTimeout(r, speed * SLOW));
+  }
+  el.lastElementChild.remove();
+  return true;
+}
+
+/* skin: 'tone' | 'paper' | 'paper big'. Either arts (one picture per slide, slides move) or scene (one picture that changes). */
+function Carousel(el, api, { skin, arts, scene }) {
+  const n = SLIDES.length;
+  let i = -1;
+  let playTok = 0;
+  const g0 = api.gen();
+  el.classList.add('carpage');
+  el.innerHTML = `<div class="car ${skin}" data-tone="${SLIDES[0].tone}">
+    <div class="car-top"><span class="car-brand">${LOGO(24)}<span>Ledger Keeper</span></span><button class="car-skip" data-r="skip">Skip</button></div>
+    <div class="car-view" data-r="view">${scene ? `<div class="scene" data-r="scene">${scene.html}</div>` : `<div class="car-track" data-r="track">${arts.map(a => `<div class="car-slide"><div class="art">${a.html}</div></div>`).join('')}</div>`}</div>
+    <div class="car-text"><h2 class="car-h" data-r="h"></h2><p class="car-sub" data-r="s"></p></div>
+    <div class="car-foot"><div class="dots" data-r="dots">${SLIDES.map((_, k) => `<button aria-label="Page ${k + 1}" data-k="${k}"><i></i></button>`).join('')}</div>
+      <button class="fab" data-r="fab" aria-label="Next"><span class="fab-arrow">${ic('next', 22, 2.2)}</span><span class="fab-g">${GOOGLE}<span>Continue with Google</span></span></button></div>
+    <p class="car-legal">By continuing you agree to the <a href="#">Privacy policy</a>.</p>
+  </div>`;
+  const q = k => el.querySelector(`[data-r="${k}"]`);
+  const car = el.firstElementChild;
+  const view = q('view');
+  const track = q('track');
+  const sceneEl = q('scene');
+  const fab = q('fab');
+
+  function goTo(k, first = false) {
+    k = Math.max(0, Math.min(n - 1, k));
+    if (k === i) { if (track) track.style.transform = `translateX(${-100 * i}%)`; return; }
+    const prev = i;
+    i = k;
+    car.dataset.tone = SLIDES[i].tone;
+    car.classList.toggle('last', i === n - 1);
+    fab.setAttribute('aria-label', i === n - 1 ? 'Continue with Google' : 'Next');
+    q('dots').querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+    if (track) track.style.transform = `translateX(${-100 * i}%)`;
+    if (first) {
+      setText(q('h'), SLIDES[i].h);
+      setText(q('s'), SLIDES[i].s);
+    } else {
+      textSwap(q('h'), SLIDES[i].h, i > prev);
+      setTimeout(() => api.alive(g0) && textSwap(q('s'), SLIDES[i].s, i > prev), dur(45));
+    }
+    const tok = ++playTok;
+    const live = () => tok === playTok && api.alive(g0) && el.isConnected;
+    const wait = ms => api.sleep(ms).then(live);
+    if (scene) scene.step(sceneEl, i, prev, { live, wait });
+    else arts[i].play(track.children[i].firstElementChild, { live, wait });
+  }
+
+  /* Drag: the track follows the finger; past 22 % of the width or a quick flick it moves on. Edges resist. */
+  view.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.stk') || e.button) return;
+    const x0 = e.clientX;
+    const t0 = performance.now();
+    const w = view.clientWidth;
+    let dx = 0;
+    try { view.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    if (track) track.style.transition = 'none';
+    const move = (ev) => {
+      dx = ev.clientX - x0;
+      const edge = (i === 0 && dx > 0) || (i === n - 1 && dx < 0);
+      const d = edge ? dx * 0.3 : dx;
+      if (track) track.style.transform = `translateX(calc(${-100 * i}% + ${d}px))`;
+      else sceneEl.style.transform = `translateX(${d * 0.18}px)`;
+    };
+    const up = () => {
+      view.removeEventListener('pointermove', move);
+      view.removeEventListener('pointerup', up);
+      view.removeEventListener('pointercancel', up);
+      const v = dx / Math.max(1, performance.now() - t0);
+      if (track) track.style.transition = '';
+      if (sceneEl) {
+        const from = sceneEl.style.transform;
+        sceneEl.style.transform = '';
+        if (from && dur(1)) sceneEl.animate([{ transform: from }, { transform: 'none' }], { duration: dur(600), easing: SPR.morph });
+      }
+      const step = Math.abs(dx) > w * 0.22 || (Math.abs(v) > 0.45 && Math.abs(dx) > 12) ? (dx < 0 ? 1 : -1) : 0;
+      goTo(i + step);
+    };
+    view.addEventListener('pointermove', move);
+    view.addEventListener('pointerup', up);
+    view.addEventListener('pointercancel', up);
+  });
+  q('dots').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) goTo(Number(b.dataset.k)); };
+  q('skip').onclick = () => goTo(n - 1);
+  fab.onclick = async () => {
+    if (i < n - 1) { goTo(i + 1); return; }
+    if (fab.disabled) return;
+    fab.disabled = true;
+    fab.querySelector('.fab-g').innerHTML = '<span class="spin"></span><span>Signing in…</span>';
+    await api.sleep(600);
+    if (api.alive(g0)) api.next();
+  };
+  if (track && dur(1)) track.style.transition = 'none';
+  goTo(0, true);
+  if (track) { track.getBoundingClientRect(); track.style.transition = ''; }
+  [...car.querySelectorAll('.car-top, .car-text > *, .car-foot')].forEach((x, k) => enter(x, { dy: 10, delay: 80 + k * 45 }));
+}
+
+/* Rise a 3D slab to its height (z) on the pop spring. */
+function rise(pc, { from = 0, delay = 0 } = {}) {
+  const z = Number(pc.dataset.z || 0);
+  pc.style.transform = `translateZ(${z}px)`;
+  if (!dur(1)) return;
+  pc.animate([{ transform: `translateZ(${from}px)`, opacity: 0 }, { transform: `translateZ(${z}px)`, opacity: 1 }], { duration: dur(600), delay: dur(delay), easing: SPR.pop, fill: 'backwards' });
+}
+function sinkPress(pc) {
+  const z = Number(pc.dataset.z || 0);
+  if (!dur(1)) return;
+  pc.animate([{ transform: `translateZ(${z}px)` }, { transform: `translateZ(${z - 14}px)`, offset: 0.3 }, { transform: `translateZ(${z}px)` }], { duration: dur(500), easing: 'cubic-bezier(.2,0,0,1)' });
+}
+const at = (x, y, w, h, z, extra = '') => `style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${extra}" data-z="${z}"`;
+
+/* ── A: tone pages with app pieces in 3D ─── */
+const A_ARTS = [
+  {
+    html: `<div class="float"><div class="iso"><div class="ground"></div>
+      <div class="pc slab" data-p="mic" ${at(-6, 120, 96, 96, 18, 'border-radius:50%;display:grid;place-items:center')}><span style="color:var(--tint);display:grid">${ic('mic', 40, 2)}</span></div>
+      <div class="pc slab p-bub" data-p="bub" ${at(60, 92, 190, 52, 64, 'border-radius:20px 20px 6px 20px')}><span data-r="t"></span></div>
+      <div class="pc slab p-row" data-p="row" ${at(-14, -4, 246, 76, 118)}><span class="ttile expense">${ic('utensils', 22, 1.8)}</span><span><b>Lunch</b><small>Food · Today</small></span><span class="amt num">−৳320</span></div>
+    </div></div>`,
+    async play(host, { live, wait }) {
+      const p = k => host.querySelector(`[data-p="${k}"]`);
+      p('row').style.opacity = 0;
+      p('bub').querySelector('[data-r="t"]').textContent = '';
+      rise(p('mic'), { from: 80 });
+      rise(p('bub'), { from: 20, delay: 120 });
+      if (!await wait(380)) return;
+      if (!await typeInto(p('bub').querySelector('[data-r="t"]'), 'spent 320 on lunch', live)) return;
+      if (!await wait(220)) return;
+      p('row').style.opacity = '';
+      rise(p('row'), { from: 64 });
+    },
+  },
+  {
+    html: `<div class="float"><div class="iso"><div class="ground"></div>
+      <div class="pc slab" data-p="card" ${at(-10, 10, 240, 168, 22, 'border-radius:24px')}>
+        <div class="p-head"><span class="tile">${ic('pen', 13, 2)}</span>New expense</div>
+        <p class="p-sent" style="margin:0"><span class="p-slot" data-s="0">spent</span> <span class="p-slot num" data-s="1">৳ how much</span> on <span class="p-slot" data-s="2">what?</span></p>
+      </div>
+      <div class="pc slab go" data-p="save" ${at(110, 160, 118, 50, 58, 'border-radius:999px;display:grid;place-items:center;font-size:16px;font-weight:700')}><span>Save</span></div>
+      <div class="pc slab ok" data-p="ok" ${at(176, -30, 74, 74, 112, 'border-radius:50%;display:grid;place-items:center')}><span style="display:grid">${ic('check', 36, 3)}</span></div>
+    </div></div>`,
+    async play(host, { wait }) {
+      const p = k => host.querySelector(`[data-p="${k}"]`);
+      const vals = ['Spent', '৳320', 'Lunch'];
+      const empty = ['spent', '৳ how much', 'what?'];
+      host.querySelectorAll('.p-slot').forEach((s, k) => { s.classList.remove('on'); s.textContent = empty[k]; });
+      p('ok').style.opacity = 0;
+      rise(p('card'), { from: 70 });
+      rise(p('save'), { from: 10, delay: 140 });
+      if (!await wait(560)) return;
+      for (const s of host.querySelectorAll('.p-slot')) {
+        s.classList.add('on');
+        textSwap(s, vals[Number(s.dataset.s)]);
+        pop(s);
+        if (!await wait(260)) return;
+      }
+      if (!await wait(200)) return;
+      sinkPress(p('save'));
+      if (!await wait(220)) return;
+      p('ok').style.opacity = '';
+      rise(p('ok'), { from: 40 });
+    },
+  },
+  {
+    html: `<div class="float"><div class="iso"><div class="ground"></div>
+      <div class="pc slab" data-p="book" ${at(30, 30, 160, 160, 14, 'border-radius:36px;display:grid;place-items:center')}><span style="display:grid">${LOGO(104)}</span></div>
+      <div class="pc slab" data-p="lock" ${at(84, 70, 62, 54, 118, 'border-radius:14px;display:grid;place-items:center')}><span style="display:grid;color:var(--tint)">${ic('lock', 30, 2.4)}</span></div>
+      ${FACTS.map(([icon, label], k) => `<div class="pc slab p-chip" data-p="f${k}" ${at([-46, 120, 128][k], [182, -40, 168][k], [150, 98, 118][k], 40, [44, 76, 34][k], 'height:40px;border-radius:999px')}>${ic(icon, 16, 2)}${label}</div>`).join('')}
+    </div></div>`,
+    async play(host, { wait }) {
+      const p = k => host.querySelector(`[data-p="${k}"]`);
+      rise(p('book'), { from: 60 });
+      FACTS.forEach((_, k) => rise(p(`f${k}`), { from: 0, delay: 260 + k * 50 }));
+      rise(p('lock'), { from: 240, delay: 120 });
+      if (!await wait(700)) return;
+      sinkPress(p('lock'));
+    },
+  },
 ];
 function VariantA(root) {
   return Flow(root, [
-    (el, api) => {
-      el.innerHTML = `<div class="topline" data-st><span class="brand">${LOGO(24)}Ledger Keeper</span><span class="kicker">${ic('shield', 14, 2)}Before you sign up</span></div>
-        <div class="letter" data-st>
-          <p class="dear">Dear you,</p>
-          <h2>Before you trust us with your money, we sign first.</h2>
-          ${PROMISES.map((p, i) => `<button class="promise" data-proof="${i}"><span class="no">${i + 1}</span><div><b>${p.t}</b></div><span class="see">Show me</span>${ic('right', 16, 2)}</button>`).join('')}
-          <div class="sign"><div><svg width="150" height="40" viewBox="0 0 150 40" aria-hidden="true"><path d="M4 30c8-2 12-22 18-22 5 0-2 24 4 24 5 0 7-14 12-14 4 0 1 12 6 12s8-16 14-16c4 0 0 14 6 14 5 0 9-10 14-10 4 0 2 8 7 8s12-8 20-9c6 0 12 2 16 1"/><path d="M28 36c30-3 70-4 110-6"/></svg><small>The Ledger Keeper team · 6 Dec 2026</small></div><span class="seal">${LOGO(30)}</span></div>
-        </div>
-        <div class="spacer"></div>
-        <div class="foot" data-st><button class="gbtn" data-r="g">${GOOGLE}<span>Accept and continue with Google</span></button><button class="btn text block">${ic('mail', 18)}Continue with email</button></div>`;
-      googleButton(el, api);
-      el.querySelectorAll('[data-proof]').forEach(b => b.onclick = () => PROMISES[Number(b.dataset.proof)].proof(el, api));
-      writeLetter(el);
-    },
+    (el, api) => Carousel(el, api, { skin: 'tone', arts: A_ARTS }),
     currencyPage,
-    (el, api) => homePage(el, api, { code: api.data.code, rows: api.data.first ? [api.data.first] : [] }),
+    (el, api) => homePage(el, api, { code: api.data.code }),
   ]);
 }
-/* The letter writes itself: promises arrive one by one, then the signature draws and the seal stamps. */
-function writeLetter(el) {
-  if (!dur(1)) return;
-  const rows = [...el.querySelectorAll('.promise')];
-  rows.forEach((r, i) => {
-    r.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { duration: dur(600), delay: dur(500 + i * 260), easing: SPR.morph, fill: 'backwards' });
-    r.querySelector('.no').animate([{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: dur(500), delay: dur(560 + i * 260), easing: SPR.pop, fill: 'backwards' });
-  });
-  const start = 500 + rows.length * 260 + 200;
-  el.querySelectorAll('.sign path').forEach((p, i) => {
-    const len = p.getTotalLength();
-    p.style.strokeDasharray = len;
-    p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: dur(i ? 320 : 1100), delay: dur(start + i * 1100), easing: 'cubic-bezier(0.45, 0, 0.2, 1)', fill: 'backwards' });
-  });
-  el.querySelector('.sign small').animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(300), delay: dur(start + 900), fill: 'backwards' });
-  el.querySelector('.seal').animate([{ opacity: 0, transform: 'rotate(-30deg) scale(1.5)' }, { opacity: 1, transform: 'rotate(-8deg) scale(1)' }], { duration: dur(500), delay: dur(start + 1500), easing: SPR.pop, fill: 'backwards' });
-}
-function proofMoney(el) {
-  const { body } = openSheet(el, `<h3>We can't move your money</h3><p>Ledger Keeper is a notebook, not a bank. No bank login, no card, no PIN. Here is all we ask for:</p>
-    <div class="ask"><span class="ni">${ic('user', 16)}</span><div>Name and email<small>To keep your books in your account</small></div><span class="pill yes">Yes</span></div>
-    <div class="ask"><span class="ni">${ic('mic', 16)}</span><div>Microphone<small>Only when you tap the mic</small></div><span class="pill">When you ask</span></div>
-    <div class="ask"><span class="ni">${ic('bell', 16)}</span><div>Payment notifications<small>Off until you turn it on</small></div><span class="pill">Your choice</span></div>
-    <div class="ask"><span class="ni">${ic('bank', 16)}</span><div><span class="never">Bank login or password</span></div><span class="pill no">Never</span></div>
-    <div class="ask"><span class="ni">${ic('card', 16)}</span><div><span class="never">Card number or PIN</span></div><span class="pill no">Never</span></div>`);
-  body.querySelectorAll('.never').forEach((n, i) => setTimeout(() => n.classList.add('drawn'), dur(450 + i * 200)));
-}
-function proofDraft(el, api) {
-  const d = DEMO[0];
-  const { body } = openSheet(el, `<h3>Nothing is saved until you say so</h3><p>You said "${d.say}". The AI wrote this draft. It stays a draft until you decide.</p>
-    <div class="f-card" data-r="pc"><div class="card-head"><span class="tile">${ic('pen', 15, 2)}</span><span class="label">New expense</span><span class="count"><span>Draft</span></span></div>
-    <div class="card-body"><p class="sentence" style="font-size:18px;line-height:38px"><span class="slot">${d.verb}</span> <span class="slot num">${fmt(d.amount)}</span> ${d.prep} <span class="nw"><span class="slot">${d.title}</span>, under</span> <span class="slot">${d.cat}</span></p></div>
-    <div class="card-foot"><button class="btn ghost" data-r="no">Discard</button><button class="btn primary" data-r="yes">Save</button></div></div>`);
-  const card = body.querySelector('[data-r="pc"]');
-  const finish = (saved) => {
-    swapIcon(card.querySelector('.tile'), saved ? 'check' : 'x', saved ? 'done' : 'muted');
-    textSwap(card.querySelector('.count span'), saved ? 'Saved' : 'Not saved');
-    card.querySelector('.count').classList.toggle('ready', saved);
-    morphHeight(card, () => { card.querySelector('.card-foot').innerHTML = `<span style="flex:1;padding:0 8px;font-size:13px;color:var(--ink-500)">${saved ? 'Saved because you tapped Save.' : 'Gone. Nothing reached your books.'}</span>`; });
-    if (saved) api.data.first = d;
-  };
-  card.querySelector('[data-r="yes"]').onclick = () => finish(true);
-  card.querySelector('[data-r="no"]').onclick = () => finish(false);
-}
-async function proofVoice(el, api) {
-  const g0 = api.gen();
-  const { body } = openSheet(el, `<h3>Your words stay yours</h3><p>We turn your voice into text, then delete the audio. No ads, and we never sell your data.</p>
-    <div class="vn" data-r="vn"><span class="ni" style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)">${ic('mic', 16, 2)}</span><div class="wave">${'<i></i>'.repeat(14)}</div><span class="pill" data-r="st"><span>Audio</span></span></div>
-    <div class="vn-t" data-r="tx" style="opacity:0">"${DEMO[0].say}"</div>`);
-  const bars = [...body.querySelectorAll('.wave i')];
-  const waves = dur(1) ? bars.map((b, k) => b.animate([{ transform: 'scaleY(.3)' }, { transform: `scaleY(${0.5 + ((k * 37) % 50) / 100})` }, { transform: 'scaleY(.3)' }], { duration: dur(520 + (k % 3) * 120), iterations: Infinity, delay: dur(k * 30) })) : [];
-  await api.sleep(1300);
-  if (!api.alive(g0) || !body.isConnected) return;
-  waves.forEach(a => a.cancel());
-  const tx = body.querySelector('[data-r="tx"]');
-  tx.style.opacity = 1;
-  enter(tx, { dy: 8 });
-  await api.sleep(700);
-  if (!api.alive(g0) || !body.isConnected) return;
-  bars.forEach((b, k) => b.animate([{ transform: 'scaleY(.3)', opacity: 1 }, { transform: 'scaleY(0)', opacity: 0 }], { duration: dur(200), delay: dur(k * 25), fill: 'forwards' }));
-  const st = body.querySelector('[data-r="st"]');
-  st.className = 'pill yes';
-  textSwap(st.firstElementChild, 'Audio deleted');
-  pop(st);
-}
-function proofLeave(el) {
-  openSheet(el, `<h3>You can leave with everything</h3><p>Settings → Delete account removes your account and everything in it. No email, no call, no waiting list.</p>
-    <div class="ask"><span class="ni" style="background:var(--clay-100);color:var(--clay-500)">${ic('trash', 16)}</span><div style="color:var(--clay-500);font-weight:600">Delete account<small>Account, books, chats and receipts</small></div>${ic('right', 18)}</div>`);
-}
 
-/* ── B: the glass box ─────────────────────── */
+/* ── B: one scene that changes shape ──────── */
+const B_OLD = [
+  { kind: 'expense', title: 'Rickshaw', cat: 'Transport', amount: 60, icon: 'bus' },
+  { kind: 'income', title: 'Logo job', cat: 'Freelance', amount: 12000, icon: 'brief' },
+];
+/* Where the one object sits on each page (inside the 344 px wide view). */
+const B_BOX = [
+  { left: 84, top: 96, width: 236, height: 52, radius: 22 },
+  { left: 24, top: 58, width: 296, height: 196, radius: 24 },
+  { left: 40, top: 66, width: 264, height: 60, radius: 14 },
+];
+function bFace(k) {
+  if (k === 0) return '<div class="face s-bub"><span data-r="t"></span></div>';
+  if (k === 1) return `<div class="face s-card"><div class="p-head"><span class="tile">${ic('pen', 13, 2)}</span><span>New expense</span></div>
+    <p class="p-sent"><span class="p-slot" data-s="0">spent</span> <span class="p-slot num" data-s="1">৳ how much</span> on <span class="nw"><span class="p-slot" data-s="2">what?</span>, under</span> <span class="p-slot" data-s="3">category?</span></p>
+    <button class="btn primary s-save" tabindex="-1">Save</button></div>`;
+  return `<div class="face">${row({ kind: 'expense', title: 'Lunch', cat: 'Food', amount: 320, icon: 'utensils' })}</div>`;
+}
+const B_SCENE = {
+  html: '<div class="obj" data-r="obj"></div><div data-r="sat"></div>',
+  async step(host, k, prev, { live, wait }) {
+    const obj = host.querySelector('[data-r="obj"]');
+    const sat = host.querySelector('[data-r="sat"]');
+    const box = B_BOX[k];
+    const from = prev < 0 ? null : obj.getBoundingClientRect();
+    const hostR = host.getBoundingClientRect();
+    /* Satellites leave fast; the object morphs; the new face fades in on top. */
+    [...sat.children].forEach((s) => {
+      if (!dur(1)) { s.remove(); return; }
+      s.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.98)' }], { duration: dur(130), easing: 'ease-in', fill: 'forwards' }).finished.then(() => s.remove());
+    });
+    const oldFace = obj.firstElementChild;
+    if (oldFace && dur(1)) {
+      oldFace.style.zIndex = 1;
+      oldFace.animate([{ opacity: 1 }, { opacity: 0, filter: 'blur(2px)' }], { duration: dur(140), easing: 'ease-in', fill: 'forwards' }).finished.then(() => oldFace.remove());
+    } else oldFace?.remove();
+    obj.insertAdjacentHTML('beforeend', bFace(k));
+    const face = obj.lastElementChild;
+    Object.assign(obj.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: `${box.radius}px`, background: k === 0 ? 'var(--paper-200)' : 'var(--surface-container)' });
+    if (from && dur(1)) {
+      obj.animate([
+        { left: `${from.left - hostR.left}px`, top: `${from.top - hostR.top}px`, width: `${from.width}px`, height: `${from.height}px`, borderRadius: getComputedStyle(obj).borderRadius },
+        { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: `${box.radius}px` },
+      ], { duration: dur(600), easing: SPR.morph });
+      face.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: dur(220), delay: dur(110), easing: 'ease-out', fill: 'backwards' });
+    } else if (dur(1)) enter(obj, { dy: 10, delay: 120 });
+
+    if (k === 0) {
+      sat.innerHTML = `<div class="s-mic" style="left:${344 / 2 - 28}px;top:196px"><span class="s-ring"></span><span class="s-ring"></span>${ic('mic', 24, 2)}</div>
+        <div class="s-wave" style="left:${344 / 2 - 58}px;top:276px">${Array.from({ length: 22 }, () => '<i></i>').join('')}</div>`;
+      enter(sat.firstElementChild, { dy: 12, delay: 60, scale: 0.94 });
+      const bars = [...sat.querySelectorAll('.s-wave i')];
+      bars.forEach((b, j) => {
+        b.style.transform = 'scaleY(.2)';
+        if (dur(1)) b.animate([{ transform: 'scaleY(.2)' }, { transform: `scaleY(${0.3 + Math.abs(Math.sin(j * 1.7)) * 0.7})` }, { transform: 'scaleY(.2)' }], { duration: 700 * SLOW, delay: j * 40 * SLOW, iterations: Infinity, easing: 'ease-in-out' });
+      });
+      sat.querySelectorAll('.s-ring').forEach((r, j) => dur(1) && r.animate([{ opacity: 0.6, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.7)' }], { duration: dur(1200), delay: dur(j * 400), iterations: 2, easing: 'ease-out' }));
+      if (!await wait(300)) return;
+      await typeInto(face.querySelector('[data-r="t"]'), 'spent 320 on lunch', live);
+      return;
+    }
+    if (k === 1) {
+      const vals = ['Spent', '৳320', 'Lunch', 'Food'];
+      if (!await wait(420)) return;
+      for (const s of face.querySelectorAll('.p-slot')) {
+        s.classList.add('on');
+        textSwap(s, vals[Number(s.dataset.s)]);
+        pop(s);
+        if (!await wait(240)) return;
+      }
+      const save = face.querySelector('.s-save');
+      pop(save);
+      if (!await wait(320)) return;
+      if (dur(1)) save.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)', offset: 0.35 }, { transform: 'scale(1)' }], { duration: dur(420), easing: 'cubic-bezier(.2,0,0,1)' });
+      save.innerHTML = `${ic('check', 16, 2.4)}Saved`;
+      save.style.background = 'var(--forest-500)';
+      return;
+    }
+    /* k === 2: the row lands on top of the books, then the lock and the facts. */
+    sat.innerHTML = `<div class="s-list" style="top:58px;padding-top:76px;padding-bottom:4px">${B_OLD.map(r => row(r, 'BDT', 'Yesterday')).join('')}</div>
+      <div class="s-lock" style="right:12px;top:34px">${ic('lock', 22, 2.2)}</div>
+      <div class="s-facts" style="top:276px">${FACTS.map(([icon, label]) => `<span class="chip">${ic(icon, 15, 2)}${label}</span>`).join('')}</div>`;
+    host.appendChild(obj);
+    host.insertBefore(sat, obj);
+    const [list, lock, facts] = sat.children;
+    enter(list, { dy: 18, delay: 80, scale: 0.98 });
+    lock.style.opacity = 0;
+    [...facts.children].forEach((c, j) => enter(c, { dy: 10, delay: 520 + j * 50 }));
+    if (dur(1)) face.animate([{ backgroundColor: 'var(--selected)' }, { backgroundColor: 'transparent' }], { duration: dur(900), delay: dur(500), easing: 'ease-out', fill: 'backwards' });
+    if (!await wait(380)) return;
+    lock.style.opacity = '';
+    if (dur(1)) lock.animate([{ transform: 'translateY(-24px) scale(.94) rotate(-14deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: dur(500), easing: SPR.pop });
+  },
+};
 function VariantB(root) {
   return Flow(root, [
-    (el, api) => {
-      el.innerHTML = `<div class="topline" data-st><span class="brand">${LOGO(24)}Ledger Keeper</span><span class="kicker">${ic('shield', 14, 2)}Nothing hidden</span></div>
-        <h2 class="h-l" style="margin-top:14px" data-st>See where your words go.</h2>
-        <p class="sub" style="font-size:14px;line-height:20px;margin-top:4px" data-st>Send a test message. Watch every step.</p>
-        <div class="gb" data-st>
-          <div class="node" data-n="0" style="top:0"><span class="ni">${ic('phone', 18)}</span><div><b>Your phone</b><small>Stored encrypted on the phone</small></div></div>
-          <span class="wire" style="top:58px;height:88px"></span><span class="wlab" data-w="0" style="top:64px">${ic('lock', 14, 2)}Locked on the way (HTTPS)</span>
-          <div class="node" data-n="1" style="top:148px"><span class="ni">${ic('server', 18)}</span><div><b>Ledger Keeper</b><small>Keeps your books. No ads, no data sales</small></div></div>
-          <span class="wire" style="top:206px;height:88px"></span><span class="wlab" data-w="1" style="top:212px">${ic('sparkle', 14, 2)}AI reads it and writes a draft</span>
-          <div class="node" data-n="2" style="top:296px"><span class="ni">${ic('sparkle', 18)}</span><div><b>AI</b><small>Writes drafts. Cannot save anything</small></div></div>
-          <div class="packet" data-r="pk"></div>
-        </div>
-        <div data-r="zone"><div class="try">${DEMO.map((d, i) => `<button class="chip" data-i="${i}">${ic('sendup', 14, 2)}${d.say}</button>`).join('')}</div></div>
-        <div class="spacer"></div>
-        <div class="foot" data-st><button class="gbtn" data-r="g">${GOOGLE}<span>Continue with Google</span></button></div>`;
-      googleButton(el, api);
-      el.querySelector('.try').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) runGlass(el, api, DEMO[Number(b.dataset.i)]); };
-    },
+    (el, api) => Carousel(el, api, { skin: 'paper', scene: B_SCENE }),
     currencyPage,
-    (el, api) => homePage(el, api, { code: api.data.code, rows: api.data.first ? [api.data.first] : [] }),
+    (el, api) => homePage(el, api, { code: api.data.code }),
   ]);
 }
-async function runGlass(el, api, d) {
-  const g0 = api.gen();
-  const ok = () => api.alive(g0) && el.isConnected;
-  const pk = el.querySelector('[data-r="pk"]');
-  const zone = el.querySelector('[data-r="zone"]');
-  const node = i => el.querySelector(`[data-n="${i}"]`);
-  const lab = i => el.querySelector(`[data-w="${i}"]`);
-  zone.style.pointerEvents = 'none';
-  zone.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: dur(160), fill: 'forwards' });
-  el.querySelectorAll('.wlab').forEach(l => l.classList.remove('on'));
-  const move = (from, to, ms = 900) => (dur(1) ? pk.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], { duration: dur(ms), easing: SPR.morph, fill: 'forwards' }).finished : Promise.resolve());
-  const glow = async (i) => { node(i).classList.add('glow'); pop(node(i).querySelector('.ni')); await api.sleep(420); node(i).classList.remove('glow'); };
-  /* 1. Leaves the phone as plain text, then locks into code on the wire. */
-  pk.className = 'packet';
-  pk.textContent = d.say;
-  pk.style.opacity = 1;
-  pk.style.transform = 'translateY(104px)';
-  if (dur(1)) pk.animate([{ transform: 'translateY(64px) scale(.9)', opacity: 0 }, { transform: 'translateY(104px)', opacity: 1 }], { duration: dur(600), easing: SPR.morph });
-  await glow(0);
-  if (!ok()) return;
-  const scramble = setInterval(() => { pk.textContent = d.say.replace(/\S/g, () => 'ABCDEF0123456789#%&*'[Math.floor(Math.random() * 20)]); }, 60);
-  pk.classList.add('code');
-  lab(0).classList.add('on');
-  pop(lab(0));
-  await api.sleep(1000);
-  clearInterval(scramble);
-  if (!ok()) return;
-  /* 2. Unlocked only inside Ledger Keeper, then to the AI. */
-  pk.classList.remove('code');
-  pk.textContent = d.say;
-  await glow(1);
-  if (!ok()) return;
-  lab(1).classList.add('on');
-  pop(lab(1));
-  await move(104, 252);
-  if (!ok()) return;
-  await glow(2);
-  if (!ok()) return;
-  /* 3. Comes back as a draft, and stops: it waits for you. */
-  pk.classList.add('draft');
-  textSwap(pk, `Draft: ${d.verb} ${fmt(d.amount)} ${d.prep} ${d.title}`);
-  await move(252, 104, 1000);
-  if (!ok()) return;
-  morphHeight(zone, () => {
-    zone.innerHTML = `<div class="decide">${ic('pen', 16, 2)}<span>Waiting for you. Nothing is saved yet.</span><button class="btn ghost sm" data-r="no">Discard</button><button class="btn primary sm" data-r="yes">Save</button></div>`;
-  });
-  zone.style.pointerEvents = '';
-  zone.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: dur(160), fill: 'forwards' });
-  enter(zone.firstElementChild, { dy: 8 });
-  const done = async (save) => {
-    if (save) {
-      api.data.first = d;
-      pk.classList.remove('draft');
-      pk.classList.add('saved');
-      textSwap(pk, `Saved: ${d.title} ${fmt(d.amount)}`);
-    } else {
-      pk.animate([{ opacity: 1, transform: 'translateY(104px)' }, { opacity: 0, transform: 'translateY(112px) scale(.94)' }], { duration: dur(160), fill: 'forwards' });
-    }
-    morphHeight(zone, () => {
-      zone.innerHTML = `<div class="stays"><p>${save ? 'Saved because you said so' : 'Discarded. Nothing was saved'}</p><ul>
-        <li>${ic('check', 16, 2.4)}One-time codes are removed on your phone</li>
-        <li>${ic('check', 16, 2.4)}Your list of apps never leaves the phone</li>
-        <li>${ic('check', 16, 2.4)}Voice audio is deleted once it is text</li></ul></div>`;
-    });
-    enter(zone.firstElementChild, { dy: 8 });
-    zone.querySelectorAll('li').forEach((li, i) => enter(li, { dy: 6, delay: 80 + i * 50 }));
-  };
-  zone.querySelector('[data-r="yes"]').onclick = () => done(true);
-  zone.querySelector('[data-r="no"]').onclick = () => done(false);
-}
 
-/* ── C: you make the rules ────────────────── */
+/* ── C: stickers you can move ─────────────── */
+const C_STICKERS = [
+  [
+    { cls: 'blue round', x: 36, y: 34, w: 104, h: 104, r: -8, html: ic('mic', 44, 2) },
+    { cls: 'clay', x: 168, y: 20, w: 140, h: 70, r: 7, html: '<span class="num" style="font-size:30px">−৳320</span>' },
+    { cls: 'plain', x: 150, y: 120, w: 160, h: 64, r: -4, html: `${ic('utensils', 22, 2)}<span style="font-size:20px">Lunch</span>` },
+    { cls: 'plain', x: 40, y: 168, w: 214, h: 56, r: 3, html: '<span style="font-size:15px;font-weight:600;color:var(--ink-700)">“spent 320 on lunch”</span>' },
+  ],
+  [
+    { cls: 'wheat', x: 30, y: 30, w: 150, h: 64, r: -6, html: `${ic('pen', 20, 2.2)}<span style="font-size:22px">Draft</span>` },
+    { cls: 'dash', x: 160, y: 98, w: 156, h: 60, r: 5, html: '<span class="num" style="font-size:17px;font-weight:600">৳ how much</span>' },
+    { cls: 'forest round', x: 40, y: 120, w: 112, h: 112, r: 0, html: ic('check', 56, 3) },
+    { cls: 'blue', x: 180, y: 182, w: 120, h: 58, r: -5, html: '<span style="font-size:20px">Save</span>' },
+  ],
+  [
+    { cls: 'forest', x: 116, y: 60, w: 112, h: 112, r: 4, html: ic('lock', 52, 2.2) },
+    { cls: 'plain', x: 20, y: 18, w: 172, h: 54, r: -7, html: `${ic('bank', 18, 2)}<span style="font-size:16px">No bank login</span>` },
+    { cls: 'plain', x: 216, y: 10, w: 108, h: 54, r: 8, html: `${ic('ban', 18, 2)}<span style="font-size:16px">No ads</span>` },
+    { cls: 'plain', x: 196, y: 192, w: 136, h: 54, r: -5, html: `${ic('shield', 18, 2)}<span style="font-size:16px">Never sold</span>` },
+    { cls: 'plain round', x: 22, y: 164, w: 92, h: 92, r: -10, html: LOGO(52) },
+  ],
+];
+function placeSticker(s) { s.style.transform = `translate(${s._x}px, ${s._y}px) rotate(${s._r}deg)`; }
+function stickerArt(list) {
+  return {
+    html: list.map(s => `<div class="stk ${s.cls}" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px" data-r0="${s.r}">${s.html}</div>`).join(''),
+    async play(host) {
+      host.querySelectorAll('.stk').forEach((s, k) => {
+        s._x = 0; s._y = 0; s._r = Number(s.dataset.r0);
+        placeSticker(s);
+        if (!s._wired) wireSticker(s, host);
+        if (!dur(1)) return;
+        const rest = s.style.transform;
+        s.animate([{ transform: `translate(0, -56px) rotate(${s._r + (k % 2 ? 16 : -16)}deg) scale(1.18)`, opacity: 0 }, { transform: rest, opacity: 1 }], { duration: dur(560), delay: dur(80 + k * 50), easing: SPR.pop, fill: 'backwards' });
+      });
+    },
+  };
+}
+/* Pick up: lift and straighten a little. Drop: settle where it was let go, on the pop spring. */
+function wireSticker(s, host) {
+  s._wired = true;
+  s.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    try { s.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+    const x0 = e.clientX - s._x;
+    const y0 = e.clientY - s._y;
+    const box = host.getBoundingClientRect();
+    s.parentNode.appendChild(s);
+    s.classList.add('lift');
+    s.getAnimations().forEach(a => a.cancel());
+    const lift = () => `translate(${s._x}px, ${s._y}px) rotate(${s._r * 0.4}deg) scale(1.08)`;
+    if (dur(1)) s.animate([{ transform: s.style.transform }, { transform: lift() }], { duration: dur(260), easing: SPR.press });
+    s.style.transform = lift();
+    const move = (ev) => {
+      const r = s.getBoundingClientRect();
+      const left = s.offsetLeft;
+      const top = s.offsetTop;
+      s._x = Math.max(-left - 20, Math.min(box.width - left - r.width + 20, ev.clientX - x0));
+      s._y = Math.max(-top - 20, Math.min(box.height - top - r.height + 20, ev.clientY - y0));
+      s.style.transform = lift();
+    };
+    const up = () => {
+      s.removeEventListener('pointermove', move);
+      s.removeEventListener('pointerup', up);
+      s.removeEventListener('pointercancel', up);
+      s.classList.remove('lift');
+      const from = s.style.transform;
+      placeSticker(s);
+      if (dur(1)) s.animate([{ transform: from }, { transform: s.style.transform }], { duration: dur(500), easing: SPR.pop });
+    };
+    s.addEventListener('pointermove', move);
+    s.addEventListener('pointerup', up);
+    s.addEventListener('pointercancel', up);
+  });
+}
 function VariantC(root) {
   return Flow(root, [
-    (el, api) => {
-      const s = api.data.rules = { notif: false, apps: [], ai: 'ai' };
-      el.innerHTML = `<div class="topline" data-st><span class="brand">${LOGO(24)}Ledger Keeper</span><span class="kicker">${ic('shield', 14, 2)}Your data, your rules</span></div>
-        <h2 class="h-xl" style="margin-top:16px" data-st>You make the rules.</h2>
-        <p class="sub" data-st>Set them before we start. Change them any time in Settings.</p>
-        <div class="rules">
-          <div class="rule" data-st data-rule="ask"><div class="rule-top"><div><b>Ask me before saving anything</b><small>The AI writes drafts. You tap Save.</small></div><button class="sw on" role="switch" aria-checked="true" aria-label="Ask me before saving"><i>${ic('lock', 12, 2.4)}</i></button></div><div class="rule-more" data-r="askmore"></div></div>
-          <div class="rule" data-st data-rule="notif"><div class="rule-top"><div><b>Read payment notifications</b><small>Off. Only apps you pick, only if you turn it on.</small></div><button class="sw" role="switch" aria-checked="false" aria-label="Read payment notifications"><i></i></button></div><div class="rule-more" data-r="notifmore"></div></div>
-          <div class="rule" data-st data-rule="ai"><div class="rule-top"><div><b>How do you want to write entries?</b><small data-r="aih"><span>AI uses credits. Manual is free, forever.</span></small></div></div>
-            <div class="seg2" data-v="ai" role="radiogroup"><span class="pill2"></span><button role="radio" aria-checked="false" data-v="manual">Manual · free</button><button role="radio" aria-checked="true" data-v="ai">With AI</button></div></div>
-        </div>
-        <div class="spacer"></div>
-        <div class="summary" data-r="sum" data-st></div>
-        <div class="foot" data-st><button class="gbtn" data-r="g">${GOOGLE}<span>Start with my rules</span></button></div>`;
-      googleButton(el, api);
-      const r = n => el.querySelector(`[data-r="${n}"]`);
-      const sumChips = () => [['lock', 'Ask first'], [s.notif ? 'bell' : 'x', s.notif ? `Notifications: ${s.apps.length || 'pick'} app${s.apps.length === 1 ? '' : 's'}` : 'Notifications off'], [s.ai === 'ai' ? 'sparkle' : 'pen', s.ai === 'ai' ? 'AI drafts' : 'Manual only']];
-      function renderSum() {
-        const box = r('sum');
-        const chips = sumChips();
-        if (!box.children.length) { box.innerHTML = chips.map(([i, t]) => `<span class="chip"><span class="ci">${ic(i, 14)}</span><span class="ct">${t}</span></span>`).join(''); return; }
-        chips.forEach(([i, t], k) => {
-          const c = box.children[k];
-          if (c.querySelector('.ct').textContent !== t) { c.querySelector('.ci').innerHTML = ic(i, 14); textSwap(c.querySelector('.ct'), t); pop(c); }
-        });
-      }
-      renderSum();
-      /* The locked rule: the knob tries to move, springs back, and says why. */
-      const askSw = el.querySelector('[data-rule="ask"] .sw');
-      askSw.onclick = () => {
-        const knob = askSw.querySelector('i');
-        if (dur(1)) knob.animate([{ transform: 'translateX(20px)' }, { transform: 'translateX(9px)', offset: 0.35 }, { transform: 'translateX(20px)' }], { duration: dur(520), easing: SPR.pop });
-        shake(el.querySelector('[data-rule="ask"]'));
-        const more = r('askmore');
-        if (more.children.length) { pop(more.firstElementChild.firstElementChild); return; }
-        morphHeight(more, () => { more.innerHTML = `<div><div class="lockmsg">${ic('lock', 16, 2.2)}<span>This one stays on. Nothing goes into your books without your OK. That is our rule, not a setting.</span></div></div>`; });
-        enter(more.firstElementChild, { dy: -4 });
-      };
-      const nSw = el.querySelector('[data-rule="notif"] .sw');
-      nSw.onclick = () => {
-        s.notif = !s.notif;
-        nSw.classList.toggle('on', s.notif);
-        nSw.setAttribute('aria-checked', String(s.notif));
-        const more = r('notifmore');
-        morphHeight(more, () => {
-          more.innerHTML = s.notif ? `<div>Pick the apps. One-time codes are removed on your phone. Android will ask you once, on its own screen.<div class="chips">${['bKash', 'Nagad', 'City Bank', 'BRAC Bank'].map(a => `<button class="chip" data-app="${a}">${a}</button>`).join('')}</div></div>` : '';
-        });
-        if (s.notif) {
-          enter(more.firstElementChild, { dy: -4 });
-          more.querySelector('.chips').onclick = (e) => {
-            const b = e.target.closest('[data-app]');
-            if (!b) return;
-            s.apps = s.apps.includes(b.dataset.app) ? s.apps.filter(x => x !== b.dataset.app) : [...s.apps, b.dataset.app];
-            b.classList.toggle('set', s.apps.includes(b.dataset.app));
-            renderSum();
-          };
-        } else s.apps = [];
-        renderSum();
-      };
-      const seg = el.querySelector('.seg2');
-      seg.onclick = (e) => {
-        const b = e.target.closest('button');
-        if (!b) return;
-        s.ai = b.dataset.v;
-        seg.dataset.v = s.ai;
-        seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-checked', String(x === b)));
-        textSwap(r('aih').firstElementChild, s.ai === 'ai' ? 'AI uses credits. Manual is free, forever.' : 'Free, forever. Turn AI on later if you want.');
-        renderSum();
-      };
-    },
+    (el, api) => Carousel(el, api, { skin: 'paper big', arts: C_STICKERS.map(stickerArt) }),
     currencyPage,
     (el, api) => homePage(el, api, { code: api.data.code }),
   ]);

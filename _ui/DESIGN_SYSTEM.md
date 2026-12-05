@@ -78,6 +78,15 @@ Every AI draft card that has missing or editable fields follows the approved deb
 - Prove, do not claim. Every promise has a live proof the user can tap (a draft they discard, a voice note whose audio is deleted, a list of what we never ask for). No generic badges ("bank-grade security").
 - Every trust claim must match `_docs/data-safety.md`. If a claim is not verified there, do not show it.
 - Privacy-sensitive options are off by default and say so in words.
+- Show trust with pictures and few words, not long text. One promise per page, at most 2 lines under the headline.
+
+## Onboarding pages (round 3)
+
+- Pictures are built from real app pieces (a ledger row, a draft card, the book logo), not stock art. Do not copy outside illustration styles.
+- A full-page colour is allowed only when it carries the page's meaning: blue = you act, wheat = draft, forest = done and safe. Light theme uses the tone-500 page; dark theme uses the deep tone page with ink-900 text.
+- A page colour change runs 520 ms with `ease-color`, in step with the page slide.
+- The next button grows into the sign-in button on the last page (width on `morph`, content cross-fade 150 ms with a 140 ms delay). Skip and the dots fade out.
+- Swipe follows the finger; it moves on past 22 % of the width or a quick flick. The first and last page resist (30 %).
 
 ## Decision log
 
@@ -90,3 +99,4 @@ Every AI draft card that has missing or editable fields follows the approved deb
 | 2026-12-05 | transaction-draft | Approved B (sentence + live ledger-row preview that stays as the saved row). A and C removed. Spec in `transaction-draft.md`. |
 | 2026-12-06 | onboarding | First round: current (sign-in → forced currency sheet) + A (live demo welcome → currency as one blank → first real entry), B (three swipe pages with live pictures), C (logo builds → setup as one sentence with a live home preview). Awaiting a pick. Rule found: a sentence or tray placed on the screen background (not in a card) uses `paper-200` filled slots and a `surface-container` tray. |
 | 2026-12-06 | onboarding | Round 1 (demo, carousel, sentence setup) rejected: not creative or engaging enough, and it did not build trust. Round 2, trust first: A (the promise letter, signed by us, with live proofs), B (the glass box: watch a message travel, locked, back as a draft), C (you make the rules: switches with private ones off, one locked on). Awaiting a pick. |
+| 2026-12-06 | onboarding | Round 2 (promise letter, glass box, rules) rejected: too much text, not visual. Developer showed an illustrated carousel as a mood reference (bold colour, big pictures, few words) and said not to copy it. Round 3: same three promises in an illustrated swipe carousel; A (colour pages with app pieces as 3D blocks), B (one object that changes shape: words → draft → row in the books), C (big words + stickers you can drag). Awaiting a pick. |
