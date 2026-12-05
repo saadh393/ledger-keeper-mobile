@@ -7,6 +7,7 @@ import { useWindowDimensions } from 'react-native';
 
 import { getRouteDecision, useAuthStatus } from '@/features/auth';
 import { useAutoCaptureSync } from '@/features/auto-capture/hooks/use-auto-capture-sync';
+import { useDailyReminderSync } from '@/features/daily-reminder/hooks/use-daily-reminder-sync';
 import { useInstallmentReminderSync } from '@/features/installments/hooks/use-installment-reminder-sync';
 import { LedgerHeaderActions, MonthSwitcher } from '@/features/ledger';
 import {
@@ -27,6 +28,7 @@ export default function AppLayout() {
   useLanguageSync();
   useAutoCaptureSync();
   useInstallmentReminderSync();
+  useDailyReminderSync(decision.canRender);
 
   if (!decision.canRender) {
     if (decision.redirect) {
@@ -73,57 +75,39 @@ export default function AppLayout() {
       />
       <Drawer.Screen
         name="loans"
-        options={{
-          title: t('navigation.loans'),
-        }}
+        options={{ title: t('navigation.loans') }}
       />
       <Drawer.Screen
         name="installments"
-        options={{
-          title: t('navigation.installments'),
-        }}
+        options={{ title: t('navigation.installments') }}
       />
       <Drawer.Screen
         name="credits"
-        options={{
-          title: t('navigation.credits'),
-        }}
+        options={{ title: t('navigation.credits') }}
       />
       <Drawer.Screen
         name="categories"
-        options={{
-          title: t('categories.title'),
-        }}
+        options={{ title: t('categories.title') }}
       />
       <Drawer.Screen
         name="settings"
-        options={{
-          title: t('navigation.settings'),
-        }}
+        options={{ title: t('navigation.settings') }}
       />
       <Drawer.Screen
         name="auto-capture"
-        options={{
-          title: t('autoCapture.title'),
-        }}
+        options={{ title: t('autoCapture.title') }}
       />
       <Drawer.Screen
         name="auto-capture-consent"
-        options={{
-          title: t('autoCapture.title'),
-        }}
+        options={{ title: t('autoCapture.title') }}
       />
       <Drawer.Screen
         name="auto-capture-apps"
-        options={{
-          title: t('autoCapture.apps.title'),
-        }}
+        options={{ title: t('autoCapture.apps.title') }}
       />
       <Drawer.Screen
         name="detected"
-        options={{
-          title: t('autoCapture.inbox.title'),
-        }}
+        options={{ title: t('autoCapture.inbox.title') }}
       />
     </Drawer>
   );

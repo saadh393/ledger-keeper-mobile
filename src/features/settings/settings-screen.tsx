@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SettingsAutoCaptureRow } from '@/features/auto-capture/components/settings-auto-capture-row';
 import { useUserProfile } from '@/features/currency';
+import { SettingsDailyReminderSection } from '@/features/daily-reminder/components/settings-daily-reminder-section';
 import { LedgerSummaryToggle } from '@/features/ledger';
 import { PrivacyPolicyLink } from '@/features/legal/components/privacy-policy-link';
 import { SettingsNetworkLogRow } from '@/features/network-log/components/settings-network-log-row';
@@ -29,6 +30,7 @@ export function SettingsScreen() {
         <LedgerSummaryToggle />
       </SettingsSection>
       <SettingsMoneySection profile={profile} />
+      <SettingsDailyReminderSection />
       <SettingsAutoCaptureRow />
       <SettingsAccountSection profile={profile} />
       <SettingsNetworkLogRow />

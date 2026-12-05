@@ -571,6 +571,17 @@
     "searchPlaceholder": "Search by code or name",
     "signOut": "Sign out"
   },
+  "dailyReminder": {
+    "blocked": "Notifications are off for this app. Turn them on in system settings to get the reminder.",
+    "body": "Add today's income and expenses so your ledger stays correct.",
+    "channel": "Daily reminder",
+    "help": "Every day, a reminder to record your transactions.",
+    "label": "Daily reminder",
+    "openSettings": "Open settings",
+    "save": "Save",
+    "time": "Reminder time",
+    "title": "Record today's transactions"
+  },
   "dayHeader": {
     "today": "Today",
     "yesterday": "Yesterday"
@@ -1129,7 +1140,8 @@
       "automation": "Automation",
       "diagnostics": "Diagnostics",
       "ledger": "Ledger",
-      "money": "Money"
+      "money": "Money",
+      "reminders": "Reminders"
     },
     "signOut": {
       "confirm": "Sign out",
