@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Debt draft · missing fields</title>
+<title>Debt draft · missing fields · approved</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
 <style>
 /* Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -99,21 +99,10 @@ button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-h
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-top-color: transparent; animation: spin calc(700ms * max(var(--slow), .01)) linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
-.flabel { display: block; margin-bottom: 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink-900); }
-.field { display: block; margin-bottom: 16px; }
 .input { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--paper-100); padding: 11px 16px; font-size: 16px; line-height: 24px; color: var(--ink-900); outline: none; transition: border-color var(--t-color) var(--ease-color), background-color var(--t-color) var(--ease-color); }
 .input:focus { border-color: var(--accent); }
 .input::placeholder { color: var(--ink-500); }
 textarea.input { resize: none; display: block; }
-.input-wrap { position: relative; display: block; }
-.input-wrap .input { padding-right: 56px; }
-.acc { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-weight: 500; color: var(--ink-500); }
-.date-btn { display: flex; align-items: center; justify-content: space-between; text-align: left; border-color: transparent; }
-.date-btn .ph { color: var(--ink-500); }
-.date-btn svg { color: var(--ink-500); flex: none; }
-.row { display: flex; gap: 8px; align-items: center; }
-.icon-btn { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--ink-500); }
-.icon-btn:hover { background: var(--paper-200); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--paper-100); border: 1px solid var(--border); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-900); transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
@@ -125,27 +114,12 @@ textarea.input { resize: none; display: block; }
 .chip .x { margin-right: -6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
 .chip .x:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 
-/* Segmented direction control (same as DraftChoiceChips) */
-.seg { position: relative; display: flex; padding: 4px; border-radius: 999px; background: var(--paper-200); }
-.seg button { position: relative; z-index: 1; flex: 1; min-height: 44px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--ink-700); transition: color var(--t-color) var(--ease-color); }
-.seg button[aria-checked="true"] { color: var(--on-selected); }
-.seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--selected); opacity: 0; transform: translateX(0); transition: transform var(--t-indicator) var(--spring-indicator), opacity var(--t-color) var(--ease-color); }
-.seg[data-v] .seg-pill { opacity: 1; }
-.seg[data-v="borrowed"] .seg-pill { transform: translateX(100%); }
-
 /* Outcome */
 .saved-line { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink-900); }
 .saved-line b { font-weight: 600; }
 .saved-meta { margin: 4px 0 0; font-size: 12px; line-height: 16px; color: var(--ink-500); }
 .discarded { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-500); }
 .link { color: var(--accent); font-weight: 600; padding: 8px; margin: -8px; border-radius: 8px; }
-
-/* ── Current ─────────────────────────────── */
-[data-variant="current"] .input.need { border-color: var(--wheat-700); }
-[data-variant="current"] .hint { margin: 6px 0 16px; font-size: 12px; line-height: 16px; color: var(--wheat-700); }
-[data-variant="current"] .seg { margin-bottom: 16px; }
-[data-variant="current"] .hint + .field { margin-top: 0; }
-[data-variant="current"] .seg + .hint { margin-top: -10px; }
 
 /* ── A: sentence ─────────────────────────── */
 .count { flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--wheat-200); color: var(--wheat-700); font-size: 12px; font-weight: 600; transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
@@ -181,83 +155,13 @@ textarea.input { resize: none; display: block; }
 .tray .chips { margin-top: 10px; }
 .details { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
 
-/* ── B: stepper ──────────────────────────── */
-.step-meta { flex: none; font-size: 12px; font-weight: 600; color: var(--ink-500); display: inline-block; }
-.progress { display: flex; gap: 4px; padding: 10px 16px 0; }
-.progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--paper-200); overflow: hidden; }
-.progress b { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform var(--t-morph) var(--spring-morph); }
-.progress i.on b { transform: scaleX(1); }
-.stage { overflow: hidden; }
-.page { padding: 14px 16px 12px; }
-.q { margin: 0 0 14px; font-size: 18px; line-height: 24px; font-weight: 600; }
-.big-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.big-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; min-height: 112px; border-radius: 18px; background: var(--paper-100); text-align: left; border: 1.5px solid transparent; transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), border-color var(--t-color) var(--ease-color); }
-.big-opt:active { transform: scale(.97); }
-.big-opt .oi { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-200); color: var(--ink-700); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color); }
-.big-opt b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; }
-.big-opt small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-500); }
-.big-opt[aria-pressed="true"] { border-color: var(--accent); background: var(--selected); }
-.big-opt[aria-pressed="true"] .oi { background: var(--accent); color: var(--on-accent); }
-.amount-box { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 18px 12px; border-radius: 18px; background: var(--paper-100); }
-.amount-box .cur { font-size: 24px; line-height: 40px; font-weight: 600; color: var(--ink-500); }
-.amount-in { width: 6ch; max-width: 100%; border: 0; outline: none; background: none; text-align: left; font-size: 32px; line-height: 40px; font-weight: 600; color: var(--ink-900); }
-.amount-in::placeholder { color: var(--ink-500); opacity: .5; }
-.page .chips { margin-top: 10px; }
-.summary { margin: 0 0 14px; font-size: 18px; line-height: 30px; font-weight: 500; color: var(--ink-700); }
-.summary button { font-weight: 600; color: var(--ink-900); border-bottom: 1.5px dashed var(--border-strong); line-height: 24px; transition: border-color var(--t-color) var(--ease-color); }
-.summary button:hover { border-color: var(--accent); }
-.rows { border-radius: 16px; background: var(--paper-100); overflow: hidden; }
-.row-btn { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left; transition: background-color var(--t-color) var(--ease-color); }
-.row-btn + .row-btn, .row-btn + .note-wrap, .note-wrap + .row-btn { border-top: 1px solid var(--border); }
-.row-btn:active { background: var(--paper-200); }
-.row-btn .rl { flex: 1; font-size: 15px; font-weight: 500; }
-.row-btn .rv { color: var(--ink-500); font-size: 14px; }
-.row-btn .rv.add { color: var(--accent); font-weight: 600; }
-.row-btn svg { color: var(--ink-500); flex: none; }
-.note-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-morph) var(--spring-morph); }
-.note-wrap.open { grid-template-rows: 1fr; }
-.note-wrap > div { overflow: hidden; }
-.note-wrap textarea { margin: 0 14px 14px; width: calc(100% - 28px); }
-
-/* ── C: checklist ────────────────────────── */
-.todo { margin-bottom: 16px; padding: 12px; border-radius: 16px; background: var(--wheat-200); transition: background-color calc(300ms * var(--slow)) var(--ease-color); }
-.todo.done { background: var(--forest-100); }
-.todo-t { display: inline-block; margin-bottom: 10px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--wheat-700); transition: color var(--t-color) var(--ease-color); }
-.todo.done .todo-t { color: var(--forest-500); }
-.todo-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.tpill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: var(--paper-100); font-size: 12px; font-weight: 600; color: var(--ink-900); transition: transform var(--t-press) var(--spring-press), color var(--t-color) var(--ease-color); }
-.tpill:active { transform: scale(.97); }
-.tpill.ok { color: var(--ink-500); }
-.ck { width: 18px; height: 18px; flex: none; }
-.ck circle { fill: transparent; stroke: var(--wheat-700); stroke-width: 1.6; stroke-dasharray: 2.2 2.2; transition: fill calc(200ms * var(--slow)) var(--ease-color), stroke var(--t-color) var(--ease-color); }
-.ck path { fill: none; stroke: var(--paper-100); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset calc(320ms * var(--slow)) cubic-bezier(0.22, 1, 0.36, 1) calc(80ms * var(--slow)); }
-.ok .ck circle { fill: var(--forest-500); stroke: var(--forest-500); stroke-dasharray: none; }
-.ok .ck path { stroke-dashoffset: 0; }
-.fld { display: block; margin-bottom: 16px; }
-.fld .flabel { display: flex; align-items: center; justify-content: space-between; }
-.req { font-style: normal; font-size: 11px; line-height: 14px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--wheat-200); color: var(--wheat-700); transition: opacity calc(150ms * var(--slow)) ease-out, transform calc(150ms * var(--slow)) ease-out; }
-.fld:not(.need) .req { opacity: 0; transform: scale(.94); }
-.fld.need .input { border-color: color-mix(in srgb, var(--wheat-700) 70%, transparent); background: color-mix(in srgb, var(--wheat-200) 55%, var(--paper-100)); }
-.fld.need .input:focus { border-color: var(--accent); background: var(--paper-100); }
-.fld .seg { background: var(--paper-100); }
-.fld.need .seg { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wheat-700) 70%, transparent); }
-.disclose { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 0; text-align: left; color: var(--ink-700); font-size: 13px; font-weight: 500; }
-.disclose .ds { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.disclose .dt { font-weight: 600; color: var(--ink-900); margin-right: 6px; }
-.disclose svg { color: var(--ink-500); transition: transform var(--t-indicator) var(--spring-indicator); }
-.disclose[aria-expanded="true"] svg { transform: rotate(180deg); }
-.acc-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--t-morph) var(--spring-morph); }
-.acc-wrap.open { grid-template-rows: 1fr; }
-.acc-wrap > div { overflow: hidden; }
-.acc-in { padding-top: 8px; opacity: 0; transform: translateY(-4px); transition: opacity calc(150ms * var(--slow)) ease-out, transform var(--t-morph) var(--spring-morph); }
-.acc-wrap.open .acc-in { opacity: 1; transform: none; transition-delay: calc(60ms * var(--slow)), 0ms; }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Debt draft · missing fields</h1>
-    <p>The AI understood "a loan" but not who, how much, or which way. Column 1 is the app today. A, B and C are new directions. Every card works: fill it, save it, discard and undo.</p>
+    <h1>Debt draft · missing fields <span class="tag new">Approved · A</span></h1>
+    <p>The AI understood "a loan" but not who, how much, or which way. The first phone is interactive. The other phones freeze each state for the Android build. Spec: <code>_ui/debt-draft-missing-fields.md</code>.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
@@ -269,40 +173,15 @@ textarea.input { resize: none; display: block; }
 
 <main class="strip">
   <section class="col">
-    <div class="col-head"><h2><span class="tag">Current</span> App today</h2><button class="replay" data-replay="0">Replay</button></div>
-    <ul class="why">
-      <li>Six fields with the same weight. Three are optional.</li>
-      <li>Missing fields are only a yellow border. Save is greyed out with no reason.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="current"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">A</span> Fill the sentence</h2><button class="replay" data-replay="1">Replay</button></div>
+    <div class="col-head"><h2><span class="tag new">Live</span> Fill the sentence</h2><button class="replay" data-replay="0">Replay</button></div>
     <ul class="why">
       <li>The card reads like what you said: "I lent ৳5,000 to Rahim".</li>
       <li>Blanks glow. Tap one, a tray slides in, then jumps to the next blank.</li>
       <li>Date, due date and note are small chips.</li>
     </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="a"></div></div></div>
+    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount"></div></div></div>
   </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">B</span> One question at a time</h2><button class="replay" data-replay="2">Replay</button></div>
-    <ul class="why">
-      <li>Asks only what the AI missed, one step at a time, with progress.</li>
-      <li>Big tap targets. Choosing a direction moves on by itself.</li>
-      <li>Ends on a review step with optional details.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="b"></div></div></div>
-  </section>
-  <section class="col">
-    <div class="col-head"><h2><span class="tag new">C</span> Checklist form</h2><button class="replay" data-replay="3">Replay</button></div>
-    <ul class="why">
-      <li>Closest to today. A checklist says what is missing and ticks off.</li>
-      <li>Required fields are marked "Needed". Optional ones fold away.</li>
-      <li>Save with gaps shakes the gaps instead of doing nothing.</li>
-    </ul>
-    <div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount" data-variant="c"></div></div></div>
-  </section>
+  <div id="states" style="display:contents"></div>
 </main>
 
 <script>
@@ -320,7 +199,8 @@ const SPR = {};
 const css = getComputedStyle(document.documentElement);
 for (const k of ['morph', 'indicator', 'press']) SPR[k] = css.getPropertyValue(`--spring-${k}`).trim();
 SPR.pop = 'linear(0, 0.0489, 0.1704, 0.3311, 0.5041, 0.6697, 0.8149, 0.9326, 1.0204, 1.0794, 1.1129, 1.1257, 1.123, 1.1098, 1.0906, 1.0689, 1.0475, 1.0283, 1.0124, 1.0002, 0.9917, 0.9867, 0.9844, 0.9842, 0.9855, 0.9878, 0.9905, 0.9933, 0.9958, 0.9979, 1)';
-const dur = ms => (REDUCED ? 0 : ms * SLOW);
+let INSTANT = false;
+const dur = ms => (REDUCED || INSTANT ? 0 : ms * SLOW);
 
 const ICONS = {
   coins: '<path d="M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17"/><path d="m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9"/><path d="m2 16 6 6"/><circle cx="16" cy="9" r="2.9"/><circle cx="6" cy="5" r="3"/>',
@@ -467,66 +347,10 @@ function saving(btn, then) {
   setTimeout(then, Math.max(dur(700), 300));
 }
 
-/* ── Current: faithful rebuild of DebtDraftOpenFields ─────── */
-function Current(root) {
-  function build(prev) {
-    const s = prev ? { ...prev } : fresh();
-    root.innerHTML = shell({ label: 'Complete this loan' });
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    main.innerHTML = `<div class="card-body">
-        <div class="seg" role="radiogroup" aria-label="Direction"><span class="seg-pill"></span><button role="radio" aria-checked="false" data-v="lent">I lent</button><button role="radio" aria-checked="false" data-v="borrowed">I borrowed</button></div>
-        <p class="hint" data-r="dirhint">Choose one to continue</p>
-        <label class="field" data-r="pfield"><span class="flabel" data-r="plabel">Lent to</span><input class="input" data-r="person" placeholder="Person's name" maxlength="100"></label>
-        <div class="chips" data-r="sugg" style="margin:-8px 0 16px"></div>
-        <label class="field"><span class="flabel">Amount</span><span class="input-wrap"><input class="input num" data-r="amount" inputmode="decimal" placeholder="0"><span class="acc">BDT</span></span></label>
-        <div class="field"><span class="flabel">Date</span><button class="input date-btn num" data-r="date"><span></span>${ic('right', 18)}</button></div>
-        <div class="field"><span class="flabel">Due date (optional)</span><div class="row"><button class="input date-btn num" data-r="due"><span></span>${ic('right', 18)}</button><button class="icon-btn" data-r="dueclear" aria-label="Clear due date">${ic('x', 18)}</button></div></div>
-        <label class="field"><span class="flabel">Note (optional)</span><textarea class="input" data-r="note" rows="2" maxlength="500"></textarea></label>
-      </div>
-      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save">Save</button></div>`;
-    const r = n => main.querySelector(`[data-r="${n}"]`);
-    const seg = main.querySelector('.seg');
-    r('person').value = s.person; r('amount').value = s.amount; r('note').value = s.note;
-
-    function sync() {
-      if (s.dir) seg.dataset.v = s.dir;
-      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === s.dir)));
-      r('dirhint').hidden = Boolean(s.dir);
-      r('plabel').textContent = s.dir === 'borrowed' ? 'Borrowed from' : 'Lent to';
-      r('person').classList.toggle('need', !s.person.trim());
-      r('amount').classList.toggle('need', !s.amount.trim());
-      const sug = suggest(s.dir, s.person);
-      r('sugg').innerHTML = chipHtml(sug).replace(/<small>.*?<\/small>/g, '').replace(/<svg.*?<\/svg>/g, '');
-      r('sugg').hidden = !sug.length;
-      r('pfield').style.marginBottom = sug.length ? '8px' : '';
-      r('date').firstElementChild.textContent = fmtDate(s.date);
-      r('due').firstElementChild.textContent = s.due ? fmtDate(s.due) : 'No due date';
-      r('due').firstElementChild.className = s.due ? '' : 'ph';
-      r('dueclear').hidden = !s.due;
-      r('save').disabled = missingKeys(s).length > 0;
-    }
-    seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { s.dir = b.dataset.v; sync(); } };
-    r('person').oninput = (e) => { s.person = e.target.value; sync(); };
-    r('amount').oninput = (e) => { e.target.value = cleanAmount(e.target.value); s.amount = e.target.value; sync(); };
-    r('note').oninput = (e) => { s.note = e.target.value; };
-    r('sugg').onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; r('person').value = s.person; sync(); } };
-    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
-    r('due').onclick = () => pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; sync(); });
-    r('dueclear').onclick = () => { s.due = null; sync(); };
-    r('save').onclick = () => saving(r('save'), () => outcome(root, card, s, 'saved', build, { fancy: false }));
-    r('discard').onclick = () => outcome(root, card, s, 'discarded', build, { fancy: false });
-    sync();
-    if (dur(1)) card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur(200) });
-  }
-  build();
-  return { reset: () => build() };
-}
-
 /* ── A: fill the sentence ────────────────── */
-function VariantA(root) {
-  function build(prev) {
-    const s = prev ? { ...prev } : fresh();
+function VariantA(root, preset) {
+  function build(prev, p) {
+    const s = prev ? { ...prev } : p ? { ...fresh(), ...p.state } : fresh();
     let active = null;
     root.innerHTML = shell({ label: 'Complete this loan', meta: '<span class="count" data-r="count"><span></span></span>' });
     const card = root.firstElementChild;
@@ -617,7 +441,7 @@ function VariantA(root) {
     function wireEditor(k) {
       const page = r('tray').firstElementChild;
       const input = page.querySelector('input, textarea');
-      if (input) setTimeout(() => input.focus({ preventScroll: true }), dur(120));
+      if (input && !INSTANT) setTimeout(() => input.focus({ preventScroll: true }), dur(120));
       if (k === 'dir') {
         page.querySelectorAll('.opt').forEach(b => b.onclick = () => {
           s.dir = b.dataset.v;
@@ -663,231 +487,43 @@ function VariantA(root) {
     r('discard').onclick = () => outcome(root, card, s, 'discarded', build);
 
     sync();
+    if (p) {
+      /* Frozen state for the gallery: everything jumps to its end value. */
+      INSTANT = true;
+      const loansWere = LOANS_ON;
+      LOANS_ON = Boolean(p.loans);
+      if (p.open) open(p.open);
+      LOANS_ON = loansWere;
+      if (p.saving) { r('save').disabled = true; r('save').innerHTML = '<span class="spin"></span><span class="btn-label">Saving…</span>'; r('discard').disabled = true; }
+      if (p.outcome) outcome(root, card, s, p.outcome, b => build(b));
+      INSTANT = false;
+      return;
+    }
     enter(card, { dy: 12 });
     setTimeout(() => { if (root.contains(card) && !active) open(nextMissing()); }, dur(prev ? 200 : 450));
   }
-  build();
-  return { reset: () => build() };
-}
-
-/* ── B: one question at a time ───────────── */
-function VariantB(root) {
-  function build(prev) {
-    const s = prev ? { ...prev } : fresh();
-    const steps = [...missingKeys(s), 'review'];
-    const asked = steps.length - 1;
-    let idx = prev ? steps.length - 1 : 0;
-    let noteOpen = Boolean(s.note);
-    root.innerHTML = shell({ label: 'New loan', meta: '<span class="step-meta num" data-r="meta"></span>' });
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    main.innerHTML = `${asked ? `<div class="progress">${'<i><b></b></i>'.repeat(asked)}</div>` : ''}
-      <div class="stage" data-r="stage"></div>
-      <div class="card-foot"><button class="btn ghost" data-r="back"><span class="btn-label"></span></button><button class="btn primary" data-r="next"><span class="btn-label"></span></button></div>`;
-    const r = n => card.querySelector(`[data-r="${n}"]`);
-    const verb = () => (s.dir === 'borrowed' ? 'borrow' : 'lend');
-
-    function pageHtml(k) {
-      if (k === 'dir') {
-        return `<h3 class="q">Did you lend or borrow?</h3><div class="big-opts">
-          <button class="big-opt" data-v="lent" aria-pressed="${s.dir === 'lent'}"><span class="oi">${ic('out', 18, 2)}</span><span><b>I lent</b><small>They owe me</small></span></button>
-          <button class="big-opt" data-v="borrowed" aria-pressed="${s.dir === 'borrowed'}"><span class="oi">${ic('in', 18, 2)}</span><span><b>I borrowed</b><small>I owe them</small></span></button></div>`;
-      }
-      if (k === 'amount') return `<h3 class="q">How much did you ${verb()}?</h3><label class="amount-box"><span class="cur">৳</span><input class="amount-in num" inputmode="decimal" placeholder="0" value="${esc(s.amount)}" aria-label="Amount"></label>`;
-      if (k === 'person') return `<h3 class="q">${s.dir === 'borrowed' ? 'Who did you borrow from?' : 'Who did you lend to?'}</h3><input class="input" placeholder="Person's name" maxlength="100" value="${esc(s.person)}" aria-label="Person"><div class="chips" data-r="sugg"></div>`;
-      const v = s.dir === 'borrowed' ? 'borrowed' : 'lent';
-      const p = s.dir === 'borrowed' ? 'from' : 'to';
-      return `<p class="summary">You <button data-go="dir">${v}</button> <button class="num" data-go="amount">${money(s.amount)}</button> ${p} <button data-go="person">${esc(s.person.trim())}</button></p>
-        <div class="rows">
-          <button class="row-btn" data-row="date">${ic('cal', 18)}<span class="rl">Date</span><span class="rv num">${relDate(s.date)}</span>${ic('right', 16)}</button>
-          <button class="row-btn" data-row="due">${ic('clock', 18)}<span class="rl">Due date</span><span class="rv num ${s.due ? '' : 'add'}">${s.due ? relDate(s.due) : 'Add'}</span>${s.due ? `<span class="x icon-btn" style="width:32px;height:32px;margin-right:-8px" data-row="dueclear" aria-label="Clear due date">${ic('x', 14)}</span>` : ic('right', 16)}</button>
-          <button class="row-btn" data-row="note">${ic('pen', 18)}<span class="rl">Note</span><span class="rv ${s.note.trim() || noteOpen ? '' : 'add'}">${s.note.trim() ? 'Added' : noteOpen ? '' : 'Add'}</span>${ic('down', 16)}</button>
-          <div class="note-wrap ${noteOpen ? 'open' : ''}"><div><textarea class="input" rows="2" maxlength="500" placeholder="What was it for?" aria-label="Note">${esc(s.note)}</textarea></div></div>
-        </div>`;
-    }
-    function stepValid(k) {
-      if (k === 'dir') return Boolean(s.dir);
-      if (k === 'amount') return amountOk(s.amount);
-      if (k === 'person') return Boolean(s.person.trim());
-      return missingKeys(s).length === 0;
-    }
-    function syncFoot() {
-      const k = steps[idx];
-      textSwap(r('back').firstElementChild, idx === 0 ? 'Discard' : 'Back', false);
-      textSwap(r('next').firstElementChild, k === 'review' ? 'Save loan' : 'Continue');
-      const was = r('next').disabled;
-      r('next').disabled = !stepValid(k);
-      if (was && !r('next').disabled && k !== 'dir') pop(r('next'));
-      r('next').hidden = k === 'dir' && !s.dir;
-      textSwap(r('meta'), k === 'review' ? 'Review' : `${idx + 1} of ${asked}`, true);
-      card.querySelectorAll('.progress i').forEach((seg, i) => seg.classList.toggle('on', i < idx || (i === idx && stepValid(k))));
-    }
-    function go(i, { first } = {}) {
-      const dir = i >= idx ? 1 : -1;
-      idx = i;
-      const stage = r('stage');
-      morphHeight(stage, () => { stage.innerHTML = `<div class="page">${pageHtml(steps[idx])}</div>`; });
-      const page = stage.firstElementChild;
-      if (!first) enter(page, { dx: dir * 28, dy: 0, scale: 1 });
-      wire(page, steps[idx]);
-      syncFoot();
-    }
-    function wire(page, k) {
-      const input = page.querySelector('input');
-      if (input && !first) setTimeout(() => input.focus({ preventScroll: true }), dur(150));
-      if (k === 'dir') {
-        page.querySelectorAll('.big-opt').forEach(b => b.onclick = () => {
-          s.dir = b.dataset.v;
-          page.querySelectorAll('.big-opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-          syncFoot();
-          setTimeout(() => { if (steps[idx] === 'dir') go(idx + 1); }, dur(260));
-        });
-      }
-      if (k === 'amount') {
-        const fit = () => { input.style.width = `${Math.max(2, input.value.length + 1)}ch`; };
-        input.oninput = () => { input.value = cleanAmount(input.value); s.amount = input.value; fit(); syncFoot(); };
-        fit();
-      }
-      if (k === 'person') {
-        const box = page.querySelector('[data-r="sugg"]');
-        const sugg = () => { const l = suggest(s.dir, s.person); box.innerHTML = chipHtml(l); box.hidden = !l.length; };
-        input.oninput = () => { s.person = input.value; sugg(); syncFoot(); };
-        box.onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; input.value = s.person; syncFoot(); go(idx + 1); } };
-        sugg();
-      }
-      if (input) input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); r('next').click(); } };
-      if (k === 'review') {
-        page.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(steps.indexOf(b.dataset.go)));
-        const ta = page.querySelector('textarea');
-        ta.oninput = () => { s.note = ta.value; };
-        page.querySelector('.rows').onclick = (e) => {
-          const t = e.target.closest('[data-row]');
-          if (!t) return;
-          const redraw = () => { const st = r('stage'); morphHeight(st, () => { st.firstElementChild.innerHTML = pageHtml('review'); }); wire(st.firstElementChild, 'review'); };
-          if (t.dataset.row === 'date') pickDate(s.date, { max: TODAY }, (v) => { s.date = v; redraw(); });
-          if (t.dataset.row === 'due') pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; redraw(); });
-          if (t.dataset.row === 'dueclear') { e.stopPropagation(); s.due = null; redraw(); }
-          if (t.dataset.row === 'note') {
-            noteOpen = !noteOpen;
-            page.querySelector('.note-wrap').classList.toggle('open', noteOpen);
-            const rv = t.querySelector('.rv');
-            rv.classList.toggle('add', !noteOpen && !s.note.trim());
-            textSwap(rv, s.note.trim() ? 'Added' : noteOpen ? '' : 'Add');
-            if (noteOpen) setTimeout(() => ta.focus({ preventScroll: true }), dur(200));
-          }
-        };
-      }
-    }
-    let first = true;
-    r('back').onclick = () => (idx === 0 ? outcome(root, card, s, 'discarded', build) : go(idx - 1));
-    r('next').onclick = () => {
-      if (!stepValid(steps[idx])) return;
-      if (steps[idx] === 'review') { r('back').disabled = true; saving(r('next'), () => outcome(root, card, s, 'saved', build)); return; }
-      go(idx + 1);
-    };
-    go(idx, { first: true });
-    first = false;
-    enter(card, { dy: 12 });
-  }
-  build();
-  return { reset: () => build() };
-}
-
-/* ── C: checklist form ───────────────────── */
-function VariantC(root) {
-  function build(prev) {
-    const s = prev ? { ...prev } : fresh();
-    let openMore = Boolean(s.due || s.note);
-    root.innerHTML = shell({ label: 'Complete this loan' });
-    const card = root.firstElementChild;
-    const main = card.querySelector('.main');
-    const pill = (k, t) => `<button class="tpill" data-k="${k}"><svg class="ck" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8"/><path d="M5.2 9.3l2.4 2.4 5-5"/></svg><span>${t}</span></button>`;
-    main.innerHTML = `<div class="card-body">
-        <div class="todo" data-r="todo"><span class="todo-t" data-r="todoT"></span><div class="todo-list">${pill('dir', 'Lent or borrowed')}${pill('amount', 'Amount')}${pill('person', 'Person')}</div></div>
-        <div class="fld" data-k="dir"><span class="flabel">Which way? <em class="req">Needed</em></span><div class="seg" role="radiogroup" aria-label="Direction"><span class="seg-pill"></span><button role="radio" aria-checked="false" data-v="lent">I lent</button><button role="radio" aria-checked="false" data-v="borrowed">I borrowed</button></div></div>
-        <label class="fld" data-k="amount"><span class="flabel">Amount <em class="req">Needed</em></span><span class="input-wrap"><input class="input num" data-r="amount" inputmode="decimal" placeholder="0"><span class="acc">BDT</span></span></label>
-        <div class="fld" data-k="person"><label><span class="flabel"><span data-r="plabel">Lent to</span> <em class="req">Needed</em></span><input class="input" data-r="person" placeholder="Person's name" maxlength="100"></label><div class="chips" data-r="sugg" style="margin-top:8px"></div></div>
-        <button class="disclose" data-r="more" aria-expanded="false"><span class="ds"><span class="dt">More</span><span data-r="dsum"></span></span>${ic('down', 18)}</button>
-        <div class="acc-wrap" data-r="acc"><div><div class="acc-in">
-          <div class="field"><span class="flabel">Date</span><button class="input date-btn num" data-r="date"><span></span>${ic('right', 18)}</button></div>
-          <div class="field"><span class="flabel">Due date (optional)</span><div class="row"><button class="input date-btn num" data-r="due"><span></span>${ic('right', 18)}</button><button class="icon-btn" data-r="dueclear" aria-label="Clear due date">${ic('x', 18)}</button></div></div>
-          <label class="field" style="margin-bottom:8px"><span class="flabel">Note (optional)</span><textarea class="input" data-r="note" rows="2" maxlength="500" placeholder="What was it for?"></textarea></label>
-        </div></div></div>
-      </div>
-      <div class="card-foot"><button class="btn ghost" data-r="discard">Discard</button><button class="btn primary" data-r="save"><span class="btn-label">Save loan</span></button></div>`;
-    const r = n => card.querySelector(`[data-r="${n}"]`);
-    const fld = k => main.querySelector(`.fld[data-k="${k}"]`);
-    const seg = main.querySelector('.seg');
-    r('amount').value = s.amount; r('person').value = s.person; r('note').value = s.note;
-    let wasReady = missingKeys(s).length === 0;
-
-    function sync() {
-      const miss = missingKeys(s);
-      if (s.dir) seg.dataset.v = s.dir;
-      seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(b.dataset.v === s.dir)));
-      for (const k of ['dir', 'amount', 'person']) {
-        fld(k).classList.toggle('need', miss.includes(k));
-        main.querySelector(`.tpill[data-k="${k}"]`).classList.toggle('ok', !miss.includes(k));
-      }
-      r('todo').classList.toggle('done', !miss.length);
-      textSwap(r('todoT'), miss.length ? `${miss.length} ${miss.length === 1 ? 'thing' : 'things'} to finish` : 'All set. Ready to save.');
-      textSwap(r('plabel'), s.dir === 'borrowed' ? 'Borrowed from' : 'Lent to');
-      const sug = suggest(s.dir, s.person);
-      r('sugg').innerHTML = chipHtml(sug);
-      r('sugg').hidden = !sug.length;
-      r('dsum').textContent = [relDate(s.date), s.due ? `due ${relDate(s.due)}` : 'no due date', s.note.trim() ? 'note' : 'no note'].join(' · ');
-      r('date').firstElementChild.textContent = fmtDate(s.date);
-      r('due').firstElementChild.textContent = s.due ? fmtDate(s.due) : 'No due date';
-      r('due').firstElementChild.className = s.due ? '' : 'ph';
-      r('dueclear').hidden = !s.due;
-      r('save').classList.toggle('soft-off', miss.length > 0);
-      r('save').setAttribute('aria-disabled', String(miss.length > 0));
-      if (!miss.length && !wasReady) pop(r('save'));
-      wasReady = !miss.length;
-    }
-    function setMore(open) {
-      openMore = open;
-      r('more').setAttribute('aria-expanded', String(open));
-      r('acc').classList.toggle('open', open);
-    }
-    seg.onclick = (e) => { const b = e.target.closest('button'); if (b) { s.dir = b.dataset.v; sync(); } };
-    r('amount').oninput = (e) => { e.target.value = cleanAmount(e.target.value); s.amount = e.target.value; sync(); };
-    r('person').oninput = (e) => { s.person = e.target.value; sync(); };
-    r('note').oninput = (e) => { s.note = e.target.value; sync(); };
-    r('sugg').onclick = (e) => { const b = e.target.closest('[data-name]'); if (b) { s.person = b.dataset.name; r('person').value = s.person; sync(); } };
-    main.querySelectorAll('.tpill').forEach(p => p.onclick = () => {
-      const f = fld(p.dataset.k);
-      (f.querySelector('input') || f.querySelector('button[aria-checked="false"]'))?.focus({ preventScroll: true });
-      shake(f);
-    });
-    r('more').onclick = () => setMore(!openMore);
-    r('date').onclick = () => pickDate(s.date, { max: TODAY }, (v) => { s.date = v; sync(); });
-    r('due').onclick = () => pickDate(s.due || s.date, { min: s.date }, (v) => { s.due = v; sync(); });
-    r('dueclear').onclick = () => { s.due = null; sync(); };
-    r('save').onclick = () => {
-      const miss = missingKeys(s);
-      if (miss.length) {
-        miss.forEach((k, i) => setTimeout(() => shake(fld(k)), dur(i * 50)));
-        shake(r('todo'));
-        const f = fld(miss[0]);
-        (f.querySelector('input') || f.querySelector('button'))?.focus({ preventScroll: true });
-        return;
-      }
-      saving(r('save'), () => outcome(root, card, s, 'saved', build));
-    };
-    r('discard').onclick = () => outcome(root, card, s, 'discarded', build);
-    setMore(openMore);
-    sync();
-    enter(card, { dy: 12 });
-    main.querySelectorAll('.tpill').forEach((p, i) => enter(p, { dy: 6, delay: 120 + i * 50, scale: 0.94 }));
-  }
-  build();
-  return { reset: () => build() };
+  build(null, preset);
+  return { reset: () => build(null, preset) };
 }
 
 /* ── Page wiring ─────────────────────────── */
-const mounts = [...document.querySelectorAll('.mount')];
-const variants = [Current, VariantA, VariantB, VariantC].map((V, i) => V(mounts[i]));
+const done = { dir: 'lent', amount: '5000', person: 'Rahim' };
+const STATES = [
+  { title: 'Arrives', why: 'Card rises in. 450 ms later the tray opens on the first blank.', p: { open: 'dir' } },
+  { title: 'Typing the amount', why: 'Direction set, the tray slid to the amount. The slot updates live, no animation while typing.', p: { state: { dir: 'lent', amount: '5000' }, open: 'amount' } },
+  { title: 'Person with open loans', why: 'Names from open loans in the same direction, with what they owe.', p: { state: { dir: 'lent', amount: '5000' }, open: 'person', loans: true } },
+  { title: 'Ready', why: 'No blanks left. Counter reads Ready in green, Save pops once and turns blue.', p: { state: done } },
+  { title: 'Optional details', why: 'Due date chip set (with clear). Note opens in the same tray.', p: { state: { ...done, due: '2026-12-20', note: 'For the shop rent' }, open: 'note' } },
+  { title: 'Saving', why: 'Spinner in Save, both buttons locked.', p: { state: done, saving: true } },
+  { title: 'Saved', why: 'Tile swaps to a green check, label to "Loan saved", body to one summary line.', p: { state: { ...done, due: '2026-12-20' }, outcome: 'saved' } },
+  { title: 'Discarded', why: 'Collapses to one line with Undo. Undo brings back the filled draft.', p: { state: done, outcome: 'discarded' } },
+];
+const statesBox = document.getElementById('states');
+STATES.forEach((st, i) => {
+  statesBox.insertAdjacentHTML('beforeend', `<section class="col"><div class="col-head"><h2><span class="tag">${i + 1}</span> ${st.title}</h2></div><ul class="why"><li>${st.why}</li></ul><div class="phone"><div class="screen"><div class="bubble">Add a loan</div><div class="mount"></div></div></div></section>`);
+});
+const mountsAll = [...document.querySelectorAll('.mount')];
+const variants = [VariantA(mountsAll[0]), ...STATES.map((st, i) => VariantA(mountsAll[i + 1], st.p))];
 function toggle(id, apply) {
   const box = document.getElementById(id);
   box.onclick = (e) => {

@@ -55,8 +55,21 @@ Rules (from `emil-design-eng`, `transitions-dev`, `transitions-polish`):
 - Required fields first. Optional fields (due date, note) stay folded until the user asks for them.
 - Save never looks dead without a reason: say what is still needed.
 
+## Draft pattern: fill the sentence (approved 2026-12-05)
+
+Every AI draft card that has missing or editable fields follows the approved debt-draft design (`_ui/debt-draft-missing-fields.md`):
+
+- The body is one sentence that reads like what the user said. Each value is a tappable slot.
+- Slot states: filled (`paper-200`), empty (dashed `wheat` with a short question), active (`selected` + `accent` border).
+- One tray under the sentence edits one slot at a time. When a slot is done, the tray moves to the next empty slot, then closes.
+- The header has a counter pill: "N left" in `wheat`, "Ready" in `forest`.
+- Optional values (date, due date, note) are small chips under the tray.
+- Save is always pressable. With gaps it shakes the empty slots and opens the tray on the first one. When the last gap fills, Save pops once.
+- Each approved artifact gets `_ui/<artifact>.md`: anatomy, states, tokens, motion mapped to Reanimated, copy, testIDs, edge cases, open questions.
+
 ## Decision log
 
 | Date | Artifact | Decision |
 | --- | --- | --- |
-| 2026-12-05 | debt-draft missing fields | First round: current + A (sentence), B (one question at a time), C (checklist). Waiting for feedback. |
+| 2026-12-05 | debt-draft missing fields | First round: current + A (sentence), B (one question at a time), C (checklist). Approved A (fill the sentence). B and C removed. Spec in `debt-draft-missing-fields.md`. |
+| 2026-12-05 | debt-draft repayment | First round: current + three directions built on the sentence pattern. Waiting for feedback. |
