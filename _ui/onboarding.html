@@ -278,15 +278,16 @@ textarea.input { resize: none; display: block; }
 
 /* Page colour: the page takes the colour that means what the page says.
    Blue = you act, wheat = draft, forest = done and safe.
-   Light: tone-500 page. Dark: deep tone page, except wheat, which keeps the light look (the deep wheat read as mud). */
+   Light: tone-500 page. Dark: deep tone page, except wheat and forest, which keep the light look in both themes. */
 .car.tone { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; }
 .car.tone[data-tone="blue"] { --bg: #1a73e8; --fg: #ffffff; --fg2: rgba(255,255,255,.86); --fab-bg: #ffffff; --fab-fg: #1a73e8; }
 .car.tone[data-tone="wheat"] { --bg: #f9ab00; --fg: #1f1f1f; --fg2: rgba(31,31,31,.78); --fab-bg: #1f1f1f; --fab-fg: #f9ab00; }
 .car.tone[data-tone="forest"] { --bg: #188038; --fg: #ffffff; --fg2: rgba(255,255,255,.86); --fab-bg: #ffffff; --fab-fg: #188038; }
 :root[data-theme="dark"] .car.tone { --g-bg: #131314; --g-fg: #e3e3e3; --g-line: #444746; }
 :root[data-theme="dark"] .car.tone[data-tone="blue"] { --bg: #1f3760; --fg: #e3e3e3; --fg2: rgba(211,227,253,.8); --fab-bg: #8ab4f8; --fab-fg: #062e6f; }
-:root[data-theme="dark"] .car.tone[data-tone="forest"] { --bg: #0f2e1a; --fg: #e3e3e3; --fg2: rgba(129,201,149,.84); --fab-bg: #81c995; --fab-fg: #0f2e1a; }
-:root[data-theme="dark"] .car.tone[data-tone="wheat"] { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; }
+:root[data-theme="dark"] .car.tone[data-tone="forest"] { --fg: #ffffff; }
+:root[data-theme="dark"] .car.tone[data-tone="wheat"],
+:root[data-theme="dark"] .car.tone[data-tone="forest"] { --g-bg: #ffffff; --g-fg: #1f1f1f; --g-line: transparent; }
 .car.tone .dots i { background: var(--fg); }
 
 /* Picture colours belong to each page, so a page keeps its look while it slides away. */
@@ -296,7 +297,6 @@ textarea.input { resize: none; display: block; }
 .car-slide[data-tone="forest"] { --ext: #0d5a26; --tint: #188038; }
 :root[data-theme="dark"] .car-slide:not([data-tone="wheat"]) { --slab: #282a2c; --slab-ink: #e3e3e3; --slab-ink2: #a8abaf; --slot-on: #131314; }
 :root[data-theme="dark"] .car-slide[data-tone="blue"] { --ext: #10213f; --tint: #8ab4f8; --mic-bg: #8ab4f8; --mic-fg: #062e6f; --line: #d3e3fd; }
-:root[data-theme="dark"] .car-slide[data-tone="forest"] { --ext: #06180c; --tint: #81c995; }
 
 /* A: app pieces as solid 3D slabs */
 .art { position: absolute; inset: 0; perspective: 1100px; }
@@ -335,6 +335,9 @@ textarea.input { resize: none; display: block; }
 .s1-mic .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--line); opacity: 0; }
 .s1-wave { position: absolute; left: calc(50% - 64px); top: 282px; display: flex; align-items: center; gap: 4px; height: 40px; }
 .s1-wave i { width: 4px; height: 100%; border-radius: 4px; background: var(--line); opacity: .9; }
+
+/* Page 3: Lottie picture */
+.lot { position: absolute; left: 50%; top: 50%; width: 360px; height: 360px; margin: -180px 0 0 -180px; }
 </style>
 </head>
 <body>
@@ -354,7 +357,7 @@ textarea.input { resize: none; display: block; }
   <section class="col">
     <div class="col-head"><h2><span class="tag new">Live</span> Whole flow</h2><button class="replay" data-replay="0">Replay</button></div>
     <ul class="why">
-      <li>Blue: your words and the voice wave. Wheat: a draft fills, Save, the tick drops. Green: the book gets its lock.</li>
+      <li>Blue: your words and the voice wave. Wheat: a draft fills, Save, the tick drops. Green: the phone Lottie.</li>
     </ul>
     <div class="phone"><div class="mount"></div></div>
   </section>
