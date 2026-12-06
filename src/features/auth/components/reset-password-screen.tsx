@@ -21,7 +21,7 @@ export function ResetPasswordScreen() {
   const params = useLocalSearchParams<{ token?: string; error?: string }>();
   const [expired, setExpired] = React.useState(() => isExpiredResetLink(params));
   const [error, setError] = React.useState<string | null>(null);
-  const toSignIn = React.useCallback(() => router.replace('/auth'), [router]);
+  const toSignIn = React.useCallback(() => router.replace('/email-sign-in'), [router]);
   const schema = React.useMemo(() => createResetPasswordSchema({
     passwordRequired: t('auth.errors.passwordRequired'),
     passwordMinLength: t('auth.errors.passwordMinLength'),
@@ -54,7 +54,7 @@ export function ResetPasswordScreen() {
         catch {}
       }
       setSessionNotice(t('auth.reset.updated'));
-      router.replace('/auth');
+      router.replace('/email-sign-in');
     },
   });
 

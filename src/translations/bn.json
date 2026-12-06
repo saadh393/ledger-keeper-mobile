@@ -992,6 +992,30 @@
   "offline": {
     "banner": "আপনি অফলাইনে আছেন"
   },
+  "onboarding": {
+    "draftNew": "নতুন খরচ",
+    "draftOn": "বাবদ",
+    "draftSlotAmount": "৳ কত",
+    "draftSlotVerb": "খরচ",
+    "draftSlotWhat": "কী?",
+    "draftSub": "AI একটি খসড়া লেখে। আপনি দেখে নিয়ে সেভ করেন। না চাইলে করেন না।",
+    "draftTitle": "আপনার ট্যাপ ছাড়া কিছুই সেভ হয় না।",
+    "draftValueAmount": "৳৩২০",
+    "draftValueVerb": "খরচ",
+    "draftValueWhat": "দুপুরের খাবার",
+    "legalAfter": " মেনে নিচ্ছেন।",
+    "legalBefore": "চালিয়ে গেলে আপনি ",
+    "next": "পরবর্তী",
+    "page": "পৃষ্ঠা {{n}} / {{count}}",
+    "safeSub": "ব্যাংক লগইন নেই। বিজ্ঞাপন নেই। আমরা কখনো আপনার ডেটা বিক্রি করি না।",
+    "safeTitle": "আপনার টাকা আপনারই থাকে।",
+    "save": "সেভ",
+    "sayItExample": "দুপুরের খাবারে ৩২০ খরচ",
+    "sayItSub": "যেভাবে কথা বলেন, সেভাবে বলুন বা লিখুন। Ledger Keeper আপনার হয়ে লিখে রাখে।",
+    "sayItTitle": "বলুন। হিসাবে উঠে যাবে।",
+    "skip": "এড়িয়ে যান",
+    "useEmail": "ইমেইল দিয়ে চালিয়ে যান"
+  },
   "receipts": {
     "draft": {
       "add": "আইটেম যোগ করুন",

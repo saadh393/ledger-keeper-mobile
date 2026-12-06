@@ -8,6 +8,7 @@ export const DEVICE_PREFERENCE_KEYS = new Set<string>([
   'theme',
   'local',
   'language',
+  'onboarding_seen',
 ]);
 
 const KNOWN_USER_KEYS = [

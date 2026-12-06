@@ -18,6 +18,7 @@ jest.mock('expo-router', () => ({
     replace: mockReplace,
     push: jest.fn(),
     back: jest.fn(),
+    canGoBack: jest.fn(() => false),
   })),
 }));
 
@@ -568,27 +569,16 @@ describe('authScreen and EmailPasswordForm', () => {
       );
     });
 
-    it('closes the app via BackHandler on Android back press', () => {
-      const exitAppSpy = jest.spyOn(BackHandler, 'exitApp').mockImplementation(() => {});
+    it('goes back to the onboarding on Android back press', () => {
       const addListenerSpy = jest.spyOn(BackHandler, 'addEventListener').mockReturnValue({ remove: jest.fn() });
 
       render(<AuthScreen />);
 
-      const backCalls = addListenerSpy.mock.calls.filter(
-        call => call[0] === 'hardwareBackPress',
-      );
-      expect(backCalls.length).toBeGreaterThan(0);
-
-      const authHandler = backCalls.map(c => c[1]).find((h) => {
-        exitAppSpy.mockClear();
-        const res = h();
-        return res === true && exitAppSpy.mock.calls.length > 0;
-      });
-
-      expect(authHandler).toBeDefined();
+      const handler = addListenerSpy.mock.calls.find(call => call[0] === 'hardwareBackPress')?.[1];
+      expect(handler?.()).toBe(true);
+      expect(mockReplace).toHaveBeenCalledWith('/auth');
 
       addListenerSpy.mockRestore();
-      exitAppSpy.mockRestore();
     });
   });
 });

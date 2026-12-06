@@ -992,6 +992,30 @@
   "offline": {
     "banner": "You're offline"
   },
+  "onboarding": {
+    "draftNew": "New expense",
+    "draftOn": "on",
+    "draftSlotAmount": "৳ how much",
+    "draftSlotVerb": "spent",
+    "draftSlotWhat": "what?",
+    "draftSub": "The AI writes a draft. You check it, then you save it. Or you do not.",
+    "draftTitle": "Nothing saves without your tap.",
+    "draftValueAmount": "৳320",
+    "draftValueVerb": "Spent",
+    "draftValueWhat": "Lunch",
+    "legalAfter": ".",
+    "legalBefore": "By continuing you agree to the ",
+    "next": "Next",
+    "page": "Page {{n}} of {{count}}",
+    "safeSub": "No bank login. No ads. We never sell your data.",
+    "safeTitle": "Your money stays yours.",
+    "save": "Save",
+    "sayItExample": "spent 320 on lunch",
+    "sayItSub": "Speak or type like you talk. Ledger Keeper writes it down for you.",
+    "sayItTitle": "Say it. It is in your books.",
+    "skip": "Skip",
+    "useEmail": "Use email instead"
+  },
   "receipts": {
     "draft": {
       "add": "Add item",

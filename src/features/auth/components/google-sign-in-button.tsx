@@ -18,7 +18,7 @@ export type GoogleSignInButtonProps = {
   onPendingChange?: (isPending: boolean) => void;
 };
 
-function GoogleAuthErrorMessage({ error }: { error: string }) {
+export function GoogleAuthErrorMessage({ error }: { error: string }) {
   return (
     <View
       testID="google-auth-error"
@@ -60,7 +60,7 @@ function GoogleButtonContent({
   );
 }
 
-function useGoogleSignIn({
+export function useGoogleSignIn({
   disabled,
   onSuccess,
   onPendingChange,

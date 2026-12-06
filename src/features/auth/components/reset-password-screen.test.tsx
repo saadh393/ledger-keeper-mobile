@@ -59,7 +59,7 @@ describe('resetPasswordScreen', () => {
     jest.spyOn(authClient, 'signInWithEmail').mockRejectedValue(new Error('network'));
     render(<ResetPasswordScreen />);
     fill('secret123', 'secret123');
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/auth'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/email-sign-in'));
     expect(mockReplace).not.toHaveBeenCalledWith('/');
     expect(signIn).not.toHaveBeenCalled();
     expect(useAuthStore.getState().sessionNotice).toBe('Your password was changed. Sign in with your new password.');
@@ -97,7 +97,7 @@ describe('resetPasswordScreen', () => {
     mock.onPost('/auth/reset-password').reply(200, { status: true });
     render(<ResetPasswordScreen />);
     fill('secret123', 'secret123');
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/auth'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/email-sign-in'));
     expect(JSON.parse(mock.history.post[0].data)).toEqual({ token: 'reset-token', newPassword: 'secret123' });
     expect(useAuthStore.getState().sessionNotice).toBe('Your password was changed. Sign in with your new password.');
   });

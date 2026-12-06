@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackHandler, View } from 'react-native';
@@ -12,20 +13,25 @@ import { PrivacyPolicyLink } from '@/features/legal/components/privacy-policy-li
 
 export function AuthScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const sessionNotice = useAuthSessionNotice();
   const [isGooglePending, setIsGooglePending] = React.useState(false);
   const [isEmailSubmitting, setIsEmailSubmitting] = React.useState(false);
 
+  // Email sign-in opens from the onboarding: back returns there.
   React.useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      BackHandler.exitApp();
+      if (router.canGoBack())
+        router.back();
+      else
+        router.replace('/auth');
       return true;
     });
 
     return () => {
       subscription.remove();
     };
-  }, []);
+  }, [router]);
 
   return (
     <SafeAreaView

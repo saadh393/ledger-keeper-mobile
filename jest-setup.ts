@@ -48,6 +48,7 @@ jest.mock('react-native-reanimated', () => {
     __esModule: true,
     default: {
       View,
+      Text: require('react-native').Text,
       ScrollView: View,
       FlatList: require('react-native').FlatList,
       createAnimatedComponent: (component: any) => component,
