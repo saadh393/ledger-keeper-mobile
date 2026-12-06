@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import { randomUUID } from 'expo-crypto';
 import * as React from 'react';
+import { forgetMonthChat, rememberMonthChat } from '@/features/assistant/api/find-month-chat';
 import { openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
 import { useSendMessage } from '@/features/assistant/api/use-send-message';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
@@ -42,11 +43,13 @@ describe('voice upload', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    forgetMonthChat();
     mock = new MockAdapter(apiClient);
     mockDelete.mockClear();
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     queryClient.setQueryData(['books'], [book]);
     queryClient.setQueryData(openConversationQueryKey('b1'), conversation);
+    rememberMonthChat('b1', conversation.id);
     mock.onGet('/conversations/c1').reply(200, conversation);
     let count = 0;
     jest.mocked(randomUUID).mockImplementation(() => `key-${++count}` as ReturnType<typeof randomUUID>);

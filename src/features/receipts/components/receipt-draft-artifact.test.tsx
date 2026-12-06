@@ -2,6 +2,7 @@ import type { ReceiptDraftArtifactData } from '@/features/receipts/schemas/recei
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
+import { forgetMonthChat, rememberMonthChat } from '@/features/assistant/api/find-month-chat';
 import { openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
 import { ArtifactRenderer } from '@/features/assistant/components/artifacts/artifact-renderer';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
@@ -46,6 +47,7 @@ describe('receiptDraftArtifact', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    forgetMonthChat();
     mock = new MockAdapter(apiClient);
     mock.onGet('/categories').reply(200, categories);
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
@@ -61,6 +63,7 @@ describe('receiptDraftArtifact', () => {
   function renderReceipt(data: ReceiptDraftArtifactData) {
     const conversation = { id: 'c1', bookId: 'b1', title: 'Chat', currency: 'BDT', hasMore: false, messages: [{ id: 'm1', role: 'ai', createdAt: data.dateIso, artifacts: [{ id: 'art1', type: 'receipt-draft', data }] }] };
     queryClient.setQueryData(openConversationQueryKey('b1'), conversation);
+    rememberMonthChat('b1', conversation.id);
     function Live() {
       const [current, setCurrent] = React.useState<unknown>(data);
       React.useEffect(() => queryClient.getQueryCache().subscribe((event) => {

@@ -230,7 +230,6 @@
       "empty": "No chats yet in this book",
       "error": "Couldn't load your chats",
       "loadingOlder": "Loading…",
-      "newChat": "New chat",
       "olderError": "Couldn't load older chats.",
       "open": "Chat history",
       "retry": "Retry",

@@ -2,6 +2,7 @@ import type { TransactionDraftArtifactData } from '@/features/assistant/schemas/
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
+import { forgetMonthChat, rememberMonthChat } from '@/features/assistant/api/find-month-chat';
 import { openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
 import { ArtifactRenderer } from '@/features/assistant/components/artifacts/artifact-renderer';
 import { useActiveBookStore } from '@/features/books/store/use-active-book-store';
@@ -30,6 +31,7 @@ describe('transactionDraftArtifact', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    forgetMonthChat();
     mock = new MockAdapter(apiClient);
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
     queryClient.setQueryData(['books'], [book]);
@@ -44,6 +46,7 @@ describe('transactionDraftArtifact', () => {
   function renderDraft(data: TransactionDraftArtifactData = draft) {
     const conversation = { id: 'c1', bookId: 'b1', title: 'Chat', currency: 'BDT', hasMore: false, messages: [{ id: 'm1', role: 'ai', createdAt: draft.dateIso, artifacts: [{ id: 'art1', type: 'transaction-draft', data }] }] };
     queryClient.setQueryData(openConversationQueryKey('b1'), conversation);
+    rememberMonthChat('b1', conversation.id);
     function Live() {
       const [current, setCurrent] = React.useState<unknown>(data);
       React.useEffect(() => queryClient.getQueryCache().subscribe(() => {

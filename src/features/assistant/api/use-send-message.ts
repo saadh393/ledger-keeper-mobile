@@ -6,8 +6,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { createConversation } from '@/features/assistant/api/create-conversation';
 import { fetchConversation } from '@/features/assistant/api/fetch-conversation';
+import { findMonthChat, rememberMonthChat } from '@/features/assistant/api/find-month-chat';
 import { AI_TIMEOUT_MS, sendMessage } from '@/features/assistant/api/send-message';
-import { openConversationQuery, openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
+import { openConversationQueryKey } from '@/features/assistant/api/use-open-conversation';
 import { useOpenAssistant } from '@/features/assistant/hooks/use-open-assistant';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { releasePending } from '@/features/assistant/utils/release-pending';
@@ -57,6 +58,19 @@ function deliver(conversationId: string, { text, key, voice, receipt }: Attempt)
   if (receipt)
     return sendReceipt(conversationId, receipt, key);
   return sendMessage(conversationId, text, key);
+}
+
+/**
+ * Every input goes to this month's chat, even when an older chat is open from history.
+ * The first input of a month makes the chat; the backend names it after the month.
+ */
+async function resolveMonthConversation(bookId: string, open: Conversation | null | undefined): Promise<Conversation> {
+  const monthId = await findMonthChat(bookId);
+  if (monthId)
+    return open?.id === monthId ? open : fetchConversation(monthId);
+  const created = await createConversation(bookId);
+  rememberMonthChat(bookId, created.id);
+  return created;
 }
 
 export function useSendMessage() {
@@ -109,13 +123,11 @@ export function useSendMessage() {
   const attempt = async (current: Attempt) => {
     const { bookId: id, text, key, voice, receipt } = current;
     setPending({ text, key, voice, receipt, failure: null });
-    const query = openConversationQuery(id);
-    const queryKey = query.queryKey;
+    const queryKey = openConversationQueryKey(id);
     let anchor: Anchor | undefined;
     try {
-      const existing = await queryClient.ensureQueryData(query);
-      const conversation = existing ?? await createConversation(id);
-      if (!existing)
+      const conversation = await resolveMonthConversation(id, queryClient.getQueryData<Conversation | null>(queryKey));
+      if (useAssistantStore.getState().selection?.conversationId !== conversation.id)
         select({ bookId: id, conversationId: conversation.id });
       queryClient.setQueryData(queryKey, conversation);
       anchor = { conversationId: conversation.id, sinceId: conversation.messages.at(-1)?.id ?? null };
