@@ -18,7 +18,10 @@ export function LanguageSheet({ onDismiss }: LanguageSheetProps) {
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
   const modal = useBottomSheetModalRef();
-  const choice = useLanguageStore(state => state.choice);
+  const saved = useLanguageStore(state => state.choice);
+  const [picked, setPicked] = React.useState<LanguageChoice | null>(null);
+  const pickedRef = React.useRef<LanguageChoice | null>(null);
+  const choice = picked ?? saved;
   const changeLanguage = useChangeLanguage();
   const options: { value: LanguageChoice; label: string }[] = [
     { value: 'system', label: t('settings.language.system') },
@@ -30,13 +33,22 @@ export function LanguageSheet({ onDismiss }: LanguageSheetProps) {
     modal.present();
   }, [modal]);
 
+  // The tick moves at once and the sheet closes first. The language changes after the sheet is gone,
+  // so re-rendering every screen in the new language never stalls the close animation.
   const choose = (value: LanguageChoice) => {
-    changeLanguage(value);
+    pickedRef.current = value;
+    setPicked(value);
     modal.dismiss();
+  };
+  const finish = () => {
+    const next = pickedRef.current;
+    if (next && next !== saved)
+      React.startTransition(() => changeLanguage(next));
+    onDismiss();
   };
 
   return (
-    <BottomSheet ref={modal.ref} title={t('settings.language.label')} onDismiss={onDismiss} testID="language-sheet">
+    <BottomSheet ref={modal.ref} title={t('settings.language.label')} onDismiss={finish} testID="language-sheet">
       <BottomSheetView className="px-2" style={{ paddingBottom: insets.bottom + 16 }}>
         {options.map(option => (
           <SettingsRow key={option.value} testID={`language-option-${option.value}`} label={option.label} onPress={() => choose(option.value)}>

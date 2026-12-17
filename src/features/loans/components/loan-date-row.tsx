@@ -9,6 +9,7 @@ import { Text } from '@/components/ui';
 import { useDatePickerTheme } from '@/components/ui/date-picker-theme';
 import { FormRow } from '@/components/ui/form-row';
 import { toDayKey } from '@/lib/format/day-key';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { timeZone } from '@/lib/format/locale';
 import { useFormMotion } from '@/lib/theme/use-form-motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -80,7 +81,7 @@ export function LoanDateRow({ testID, label, hint, value, placeholder, locale, e
   const motion = useFormMotion();
   const active = Boolean(value) || open;
   const text = value
-    ? new Intl.DateTimeFormat(locale === 'bn' ? 'bn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone }).format(new Date(value))
+    ? dateTimeFormat(locale === 'bn' ? 'bn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone }).format(new Date(value))
     : placeholder ?? '';
 
   return (

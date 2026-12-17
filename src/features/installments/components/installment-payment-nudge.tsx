@@ -9,6 +9,7 @@ import { Text } from '@/components/ui';
 import { useInstallment } from '@/features/installments/api/use-installment';
 import { isSameMonth } from '@/features/installments/utils/get-installment-schedule';
 import { formatCurrency } from '@/lib/format/currency';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { timeZone } from '@/lib/format/locale';
 import { useFormMotion } from '@/lib/theme/use-form-motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -39,8 +40,8 @@ export function InstallmentPaymentNudge({ bookId, installment, date, locale }: I
   if (!earlier)
     return null;
   const intl = locale === 'bn' ? 'bn' : 'en-GB';
-  const month = new Intl.DateTimeFormat(intl, { month: 'long', timeZone }).format(new Date(date));
-  const paidOn = new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone }).format(new Date(earlier.dateIso));
+  const month = dateTimeFormat(intl, { month: 'long', timeZone }).format(new Date(date));
+  const paidOn = dateTimeFormat(intl, { day: 'numeric', month: 'short', timeZone }).format(new Date(earlier.dateIso));
 
   return (
     <Animated.View testID="installment-payment-nudge" entering={motion.entering} accessibilityRole="alert" className="mb-4 flex-row gap-3 rounded-[16px] bg-wheat-200 p-3">

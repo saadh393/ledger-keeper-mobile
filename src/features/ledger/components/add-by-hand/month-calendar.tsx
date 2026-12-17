@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
 import { formatMonthLabel } from '@/features/ledger/utils/month';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { formatNumber } from '@/lib/format/number';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -26,7 +27,7 @@ export function MonthCalendar({ selected, today, onSelect, onCancel }: MonthCale
   const first = new Date(view.year, view.month, 1).getDay();
   const count = new Date(view.year, view.month + 1, 0).getDate();
   const atToday = view.year === today.getFullYear() && view.month === today.getMonth();
-  const weekdays = Array.from({ length: 7 }, (_, day) => new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(new Date(2026, 1, day + 1)));
+  const weekdays = Array.from({ length: 7 }, (_, day) => dateTimeFormat(locale, { weekday: 'narrow' }).format(new Date(2026, 1, day + 1)));
   const shift = (by: number) => setView(({ year, month }) => {
     const next = new Date(year, month + by, 1);
     return { year: next.getFullYear(), month: next.getMonth() };

@@ -27,7 +27,7 @@ export function getOrderedCurrencies(
   const rest = allCurrencies
     .filter(c => c.code !== 'BDT' && (!currentItem || c.code !== currentItem.code))
     .slice()
-    .sort((a, b) => a.code.localeCompare(b.code));
+    .sort((a, b) => (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)); // ISO codes are A–Z; localeCompare is slow on Android.
 
   return [
     bdt,

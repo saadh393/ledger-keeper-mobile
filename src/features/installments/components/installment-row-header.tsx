@@ -10,6 +10,7 @@ import { ExpandChevron } from '@/components/ui/expandable';
 import { parseReminderTime, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { getInstallmentSchedule } from '@/features/installments/utils/get-installment-schedule';
 import { formatCurrency } from '@/lib/format/currency';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { timeZone } from '@/lib/format/locale';
 import { formatNumber } from '@/lib/format/number';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
@@ -35,9 +36,9 @@ export function InstallmentRowHeader({ installment, locale, progress }: Installm
   const status = completed
     ? { icon: CheckCircle2, color: colors['ink-500'], text: t('installments.card.completed') }
     : paidThisMonth
-      ? { icon: CheckCircle2, color: colors['forest-500'], text: t('installments.card.paidFor', { month: new Intl.DateTimeFormat(intlLocale(locale), { month: 'long', timeZone }).format(now) }) }
+      ? { icon: CheckCircle2, color: colors['forest-500'], text: t('installments.card.paidFor', { month: dateTimeFormat(intlLocale(locale), { month: 'long', timeZone }).format(now) }) }
       : nextDue
-        ? { icon: CalendarClock, color: colors['ink-500'], text: t('installments.card.due', { date: new Intl.DateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', timeZone }).format(nextDue) }) }
+        ? { icon: CalendarClock, color: colors['ink-500'], text: t('installments.card.due', { date: dateTimeFormat(intlLocale(locale), { day: 'numeric', month: 'short', timeZone }).format(nextDue) }) }
         : null;
   const percent = installment.totalCount ? Math.min(100, (installment.paidCount / installment.totalCount) * 100) : null;
   const count = installment.totalCount === null

@@ -24,6 +24,7 @@ import { groupCategories, resolveQuick } from '@/features/ledger/utils/category-
 import { getTransactionError } from '@/features/ledger/utils/get-transaction-error';
 import { formatMonthLabel } from '@/features/ledger/utils/month';
 import { currencySymbol } from '@/lib/format/currency';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { formatNumber } from '@/lib/format/number';
 import { formatSignedCurrency } from '@/lib/format/signed-currency';
 import { resolveLanguage } from '@/lib/i18n/resolve-language';
@@ -276,7 +277,7 @@ export function AddByHandSheet({ bookId, currency, viewedMonth, onDismiss }: Add
                       <Pressable testID="by-hand-pick-date" accessibilityRole="button" accessibilityState={{ selected: isOtherDay, expanded: zone === 'calendar' }} onPress={() => setZone(zone === 'calendar' ? 'pad' : 'calendar')} className={`min-h-10 flex-1 flex-row items-center justify-center gap-1.5 rounded-full border px-2 ${isOtherDay ? 'border-transparent bg-selected' : 'border-border bg-paper-100'}`}>
                         <CalendarDays size={16} strokeWidth={2} color={colors[isOtherDay ? 'on-selected' : 'ink-700']} />
                         <Text numberOfLines={1} className={`shrink text-label font-semibold ${isOtherDay ? 'text-on-selected' : 'text-ink-700'}`}>
-                          {isOtherDay ? new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(date) : t('ledger.byHand.pickDate')}
+                          {isOtherDay ? dateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(date) : t('ledger.byHand.pickDate')}
                         </Text>
                       </Pressable>
                     </View>

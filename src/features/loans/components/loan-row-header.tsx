@@ -9,6 +9,7 @@ import { Meter, Text, ToneTile } from '@/components/ui';
 import { ExpandChevron } from '@/components/ui/expandable';
 import { isDebtOverdue } from '@/features/loans/utils/is-debt-overdue';
 import { formatCurrency } from '@/lib/format/currency';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { timeZone } from '@/lib/format/locale';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
@@ -32,7 +33,7 @@ export function LoanRowHeader({ debt, locale, progress }: LoanRowHeaderProps) {
     : overdue
       ? { text: t('loans.row.overdue'), color: colors['clay-500'] }
       : debt.dueDateIso
-        ? { text: t('loans.row.due', { date: new Intl.DateTimeFormat(locale === 'bn' ? 'bn' : 'en-GB', { day: 'numeric', month: 'short', timeZone }).format(new Date(debt.dueDateIso)) }), color: colors['ink-500'] }
+        ? { text: t('loans.row.due', { date: dateTimeFormat(locale === 'bn' ? 'bn' : 'en-GB', { day: 'numeric', month: 'short', timeZone }).format(new Date(debt.dueDateIso)) }), color: colors['ink-500'] }
         : null;
 
   return (

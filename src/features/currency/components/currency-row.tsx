@@ -12,7 +12,8 @@ export type CurrencyRowProps = {
   testID?: string;
 };
 
-export function CurrencyRow({ item, isSelected, onSelect, testID }: CurrencyRowProps) {
+// Memoised: picking a currency re-renders only the two rows whose selection changed.
+export const CurrencyRow = React.memo(({ item, isSelected, onSelect, testID }: CurrencyRowProps) => {
   const themeColors = useThemeColors();
 
   return (
@@ -57,4 +58,5 @@ export function CurrencyRow({ item, isSelected, onSelect, testID }: CurrencyRowP
       </View>
     </Pressable>
   );
-}
+});
+CurrencyRow.displayName = 'CurrencyRow';

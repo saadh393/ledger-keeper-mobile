@@ -148,9 +148,9 @@ function useIndicatorAnimation(
 }
 
 /**
- * The thumb must read as raised above the track. Light: white thumb with
- * elevation on a paper-200 track. Dark: elevation shadows don't show, so the
- * track is a translucent groove and the thumb is a lighter fill with a hairline edge.
+ * Flat thumb, no elevation and no edge line: on Android an elevation shadow or hairline draws a grey
+ * outline around the pill while it moves. The thumb reads by fill contrast alone.
+ * Light: white thumb on a paper-200 track. Dark: a lighter fill in a translucent groove.
  */
 function useSegmentColors() {
   const { theme } = useUniwind();
@@ -160,12 +160,12 @@ function useSegmentColors() {
       return {
         // A dark groove one step below whatever it sits on (screen, card or sheet).
         track: withAlpha('#000000', 0.28),
-        thumb: { backgroundColor: colors['paper-200'], borderWidth: StyleSheet.hairlineWidth, borderColor: colors['border-strong'] } as ViewStyle,
+        thumb: { backgroundColor: colors['paper-200'] } as ViewStyle,
       };
     }
     return {
       track: colors['paper-200'],
-      thumb: { backgroundColor: colors.surface, elevation: 1 } as ViewStyle,
+      thumb: { backgroundColor: colors.surface } as ViewStyle,
     };
   }, [theme, colors]);
 }

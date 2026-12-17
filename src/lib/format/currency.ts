@@ -1,5 +1,6 @@
 import type { Language } from '@/lib/i18n/resources';
 import { ISO_4217_CURRENCIES } from '@/features/currency/data/currencies';
+import { numberFormat } from '@/lib/format/intl-cache';
 import { resolveLocale } from '@/lib/format/locale';
 import { formatNumber } from '@/lib/format/number';
 
@@ -9,7 +10,7 @@ function knownSymbol(currency: string) {
 
 function intlSymbol(currency: string, locale: Language) {
   try {
-    const parts = new Intl.NumberFormat(resolveLocale(locale), {
+    const parts = numberFormat(resolveLocale(locale), {
       style: 'currency',
       currency,
       currencyDisplay: 'narrowSymbol',
@@ -22,9 +23,17 @@ function intlSymbol(currency: string, locale: Language) {
   }
 }
 
+const symbols = new Map<string, string>();
+
 export function currencySymbol(currency: string, locale: Language) {
-  const symbol = intlSymbol(currency, locale);
-  return /\p{L}$/u.test(symbol) ? `${symbol} ` : symbol;
+  const key = `${locale}|${currency}`;
+  let shown = symbols.get(key);
+  if (shown === undefined) {
+    const symbol = intlSymbol(currency, locale);
+    shown = /\p{L}$/u.test(symbol) ? `${symbol} ` : symbol;
+    symbols.set(key, shown);
+  }
+  return shown;
 }
 
 export function formatCurrency(value: number, locale: Language, currency = 'BDT') {

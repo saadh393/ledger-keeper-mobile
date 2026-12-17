@@ -1,4 +1,5 @@
 import type { Language } from '@/lib/i18n/resources';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { resolveLocale, timeZone } from '@/lib/format/locale';
 import { toLocaleDigits } from '@/lib/format/locale-digits';
 
@@ -14,7 +15,7 @@ export function resolveDate(value: DateInput) {
 }
 
 function formatOrderedDate(value: DateInput, locale: Language, { month, includeYear }: OrderedDateOptions) {
-  const parts = new Intl.DateTimeFormat(resolveLocale(locale), {
+  const parts = dateTimeFormat(resolveLocale(locale), {
     day: 'numeric',
     month,
     ...(includeYear ? { year: 'numeric' } : {}),
@@ -33,7 +34,7 @@ export function formatDate(value: DateInput, locale: Language) {
 }
 
 export function formatTime(value: DateInput, locale: Language) {
-  return toLocaleDigits(new Intl.DateTimeFormat(resolveLocale(locale), {
+  return toLocaleDigits(dateTimeFormat(resolveLocale(locale), {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
@@ -50,7 +51,7 @@ export function formatMonthDay(value: DateInput, locale: Language) {
 }
 
 export function formatMonthYear(value: DateInput, locale: Language) {
-  return toLocaleDigits(new Intl.DateTimeFormat(resolveLocale(locale), {
+  return toLocaleDigits(dateTimeFormat(resolveLocale(locale), {
     month: 'long',
     year: 'numeric',
     timeZone,

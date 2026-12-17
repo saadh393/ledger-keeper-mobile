@@ -11,6 +11,7 @@ import { ExpandItem } from '@/components/ui/expandable';
 import { InstallmentPaymentHistory } from '@/features/installments/components/installment-payment-history';
 import { parseReminderTime, useReminderTimesStore } from '@/features/installments/store/use-reminder-times-store';
 import { formatCurrency } from '@/lib/format/currency';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { formatNumber } from '@/lib/format/number';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
@@ -35,7 +36,7 @@ export function InstallmentRowDetails({ bookId, installment, locale, onEdit, onP
   const reminder = installment.reminderDay && active
     ? (() => {
         const { hour, minute } = parseReminderTime(time);
-        const clock = new Intl.DateTimeFormat(locale === 'bn' ? 'bn' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, 0, 1, hour, minute)));
+        const clock = dateTimeFormat(locale === 'bn' ? 'bn' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, 0, 1, hour, minute)));
         return t('installments.details.reminderAt', { day: formatNumber(installment.reminderDay, locale), time: clock });
       })()
     : null;

@@ -23,18 +23,20 @@ import {
   BackHandler,
   Keyboard,
   Pressable,
+  StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
 import Animated, {
-  Easing,
-  FadeIn,
-  FadeOut,
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
   useReducedMotion,
 } from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/ui/text';
+import { durations, easeSmoothOut } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 export type BottomSheetRef = BottomSheetModal;
@@ -96,43 +98,39 @@ export function useBottomSheetModalRef() {
 
 export const useModal = useBottomSheetModalRef;
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 type CustomBackdropProps = BottomSheetBackdropProps & {
   dismissible?: boolean;
   onClose: () => void;
-  reducedMotion?: boolean;
   testID?: string;
 };
 
-function CustomBackdrop({
-  style,
-  dismissible = true,
-  onClose,
-  reducedMotion = false,
-  testID,
-}: CustomBackdropProps) {
-  const entering = reducedMotion ? FadeIn.duration(0) : FadeIn.duration(240);
-  const exiting = reducedMotion ? FadeOut.duration(0) : FadeOut.duration(240);
+/**
+ * The scrim follows the sheet's own position on the UI thread: it is fully dark when the sheet is
+ * open and fully gone the moment the sheet is closed. No mount/unmount fade, so it can never linger
+ * after the sheet, and a busy JS thread cannot hold it on screen.
+ */
+function CustomBackdrop({ animatedIndex, style, dismissible = true, onClose, testID }: CustomBackdropProps) {
+  const scrimStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animatedIndex.value, [-1, 0], [0, 1], Extrapolation.CLAMP),
+  }));
 
   return (
-    <AnimatedPressable
-      testID={testID ? `${testID}-scrim` : 'bottom-sheet-scrim'}
-      accessibilityRole="button"
-      accessibilityLabel="Close bottom sheet"
-      disabled={!dismissible}
-      onPress={dismissible ? onClose : undefined}
-      entering={entering}
-      exiting={exiting}
-      style={[
-        style,
-        {
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        },
-      ]}
-    />
+    <Animated.View style={[style, scrimStyle]}>
+      <Pressable
+        testID={testID ? `${testID}-scrim` : 'bottom-sheet-scrim'}
+        accessibilityRole="button"
+        accessibilityLabel="Close bottom sheet"
+        disabled={!dismissible}
+        onPress={dismissible ? onClose : undefined}
+        style={scrimStyles.scrim}
+      />
+    </Animated.View>
   );
 }
+
+const scrimStyles = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+});
 
 type BottomSheetHeaderProps = {
   title?: string;
@@ -201,10 +199,14 @@ function BottomSheetHeader({
   );
 }
 
+/** Closing is quicker than opening and never overshoots, so a dismissed sheet gets out of the way. */
+type CloseConfig = { duration: number; easing: typeof easeSmoothOut } | undefined;
+const sheetClose = { duration: 200, easing: easeSmoothOut };
+
 function useSheetImperativeRef(
   ref: React.Ref<BottomSheetModal> | undefined,
   internalRef: React.RefObject<BottomSheetModal | null>,
-  setIsOpen: React.Dispatch<React.SetStateAction<boolean>>,
+  { setIsOpen, closeConfig }: { setIsOpen: React.Dispatch<React.SetStateAction<boolean>>; closeConfig: CloseConfig },
 ) {
   React.useImperativeHandle(
     ref,
@@ -218,11 +220,11 @@ function useSheetImperativeRef(
           },
           dismiss: () => {
             setIsOpen(false);
-            internalRef.current?.dismiss();
+            internalRef.current?.dismiss(closeConfig);
           },
           close: () => {
             setIsOpen(false);
-            internalRef.current?.close();
+            internalRef.current?.close(closeConfig);
           },
           snapToIndex: (idx: number) => {
             internalRef.current?.snapToIndex(idx);
@@ -254,20 +256,20 @@ function useSheetImperativeRef(
           if (prop === 'dismiss') {
             return (...args: any[]) => {
               setIsOpen(false);
-              return (target as any).dismiss(...args);
+              return (target as any).dismiss(...(args.length ? args : [closeConfig]));
             };
           }
           if (prop === 'close') {
             return (...args: any[]) => {
               setIsOpen(false);
-              return (target as any).close(...args);
+              return (target as any).close(...(args.length ? args : [closeConfig]));
             };
           }
           return Reflect.get(target, prop, receiver);
         },
       });
     },
-    [internalRef, setIsOpen],
+    [internalRef, setIsOpen, closeConfig],
   );
 }
 
@@ -341,7 +343,6 @@ type SheetBackdropRendererOptions = {
   backdropComponent: React.FC<BottomSheetBackdropProps> | undefined;
   dismissible: boolean;
   handleClose: () => void;
-  shouldReduceMotion: boolean;
   testID: string | undefined;
 };
 
@@ -349,7 +350,6 @@ function useSheetBackdropRenderer({
   backdropComponent,
   dismissible,
   handleClose,
-  shouldReduceMotion,
   testID,
 }: SheetBackdropRendererOptions) {
   return React.useCallback(
@@ -361,12 +361,11 @@ function useSheetBackdropRenderer({
           {...backdropProps}
           dismissible={dismissible}
           onClose={handleClose}
-          reducedMotion={shouldReduceMotion}
           testID={testID}
         />
       );
     },
-    [backdropComponent, dismissible, handleClose, shouldReduceMotion, testID],
+    [backdropComponent, dismissible, handleClose, testID],
   );
 }
 
@@ -443,10 +442,12 @@ export function BottomSheet({
   const reanimatedReducedMotion = useReducedMotion();
   const shouldReduceMotion = systemReducedMotion || Boolean(reanimatedReducedMotion);
 
+  // Open on the fast token with the smooth-out curve; close quicker (see sheetClose).
   const defaultAnimationConfigs = useBottomSheetTimingConfigs({
-    duration: shouldReduceMotion ? 0 : 240,
-    easing: Easing.bezier(0.2, 0, 0, 1),
+    duration: shouldReduceMotion ? 0 : durations.fast,
+    easing: easeSmoothOut,
   });
+  const closeConfig = shouldReduceMotion ? undefined : sheetClose;
 
   const handleClose = React.useCallback(() => {
     if (!dismissible)
@@ -454,10 +455,10 @@ export function BottomSheet({
     if (onRequestClose)
       return onRequestClose();
     setIsOpen(false);
-    internalRef.current?.dismiss();
-  }, [dismissible, onRequestClose]);
+    internalRef.current?.dismiss(closeConfig);
+  }, [dismissible, onRequestClose, closeConfig]);
 
-  useSheetImperativeRef(ref, internalRef, setIsOpen);
+  useSheetImperativeRef(ref, internalRef, { setIsOpen, closeConfig });
   useSheetBackHandler(isOpen, dismissible, handleClose);
 
   const renderHandle = useSheetHandleRenderer({
@@ -473,7 +474,6 @@ export function BottomSheet({
     backdropComponent,
     dismissible,
     handleClose,
-    shouldReduceMotion,
     testID,
   });
 

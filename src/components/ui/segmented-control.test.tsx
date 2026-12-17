@@ -51,7 +51,7 @@ describe('segmentedControl rendering and track', () => {
     expect(screen.getByText('Year')).toBeOnTheScreen();
   });
 
-  it('renders active segment in surface with elevation 1 and 13/500 text-label', () => {
+  it('renders active segment as a flat surface pill (no outline) with 13/500 text-label', () => {
     render(
       <SegmentedControl
         options={['All', 'Income', 'Expense']}
@@ -67,7 +67,8 @@ describe('segmentedControl rendering and track', () => {
     const flattened = Array.isArray(activeSegment.props.style)
       ? Object.assign({}, ...activeSegment.props.style)
       : activeSegment.props.style;
-    expect(flattened?.elevation).toBe(1);
+    expect(flattened?.elevation).toBeUndefined();
+    expect(flattened?.borderWidth).toBeUndefined();
 
     const activeLabel = screen.getByText('Income');
     expect(activeLabel.props.className).toContain('text-label');
@@ -281,6 +282,6 @@ describe('segmentedControl drawing order', () => {
     expect(layer).not.toContainElement(screen.getByText('Expense'));
 
     const pillStyle = Object.assign({}, ...[pill.props.style].flat(Infinity).filter(Boolean));
-    expect(pillStyle.elevation).toBe(1);
+    expect(pillStyle.elevation).toBeUndefined();
   });
 });

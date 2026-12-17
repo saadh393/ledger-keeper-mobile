@@ -1,5 +1,6 @@
 import type { Language } from '@/lib/i18n/resources';
 import { DEFAULT_DAILY_REMINDER_TIME } from '@/features/daily-reminder/store/use-daily-reminder-store';
+import { dateTimeFormat } from '@/lib/format/intl-cache';
 import { resolveLocale } from '@/lib/format/locale';
 import { toLocaleDigits } from '@/lib/format/locale-digits';
 
@@ -28,6 +29,6 @@ export function clockToDate({ hour, minute }: ClockTime, now = new Date()) {
 
 /** "9:00 PM" / "৯:০০ PM". Phone time zone, because the daily trigger fires on phone time. */
 export function formatClockTime(value: string, locale: Language) {
-  const formatter = new Intl.DateTimeFormat(resolveLocale(locale), { hour: 'numeric', minute: '2-digit', hour12: true });
+  const formatter = dateTimeFormat(resolveLocale(locale), { hour: 'numeric', minute: '2-digit', hour12: true });
   return toLocaleDigits(formatter.format(clockToDate(parseClockTime(value))), locale);
 }
