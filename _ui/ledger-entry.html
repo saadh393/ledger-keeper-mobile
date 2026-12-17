@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ledger entry · round 2</title>
+<title>Ledger entry · round 3</title>
 <meta name="claude:search" content="Clickable phone mock-ups for an Android money tracker's ledger screen: a one-line voice button, starter chips above the text field with three ideas for showing AI result cards, a caret fix for editing voice text, and a number-pad sheet for adding a transaction by hand with coloured category icons and an easy date picker. Tabs switch between the four changes; controls change phone width, text size, theme and credits. A design review board of side-by-side phone prototypes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
@@ -98,7 +98,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .strip { overflow-x: auto; padding: 16px 24px 40px; display: flex; gap: 20px; scroll-snap-type: x proximity; }
 .col { flex: 0 0 calc(var(--pw) * 1px + 16px); min-width: 320px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px; }
 .col-head { display: flex; gap: 8px; align-items: center; }
-.col-head h2 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; flex: 1; display: flex; gap: 8px; align-items: center; }
+.col-head h2 { white-space: nowrap; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; flex: 1; display: flex; gap: 8px; align-items: center; }
 .tag { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--paper-200); color: var(--ink-500); }
 .tag.new { background: var(--selected); color: var(--on-selected); }
 .tag.bug { background: var(--clay-100); color: var(--clay-500); }
@@ -122,6 +122,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .t-row { font-size: calc(15px * var(--fs)); line-height: calc(20px * var(--fs)); }
 .t-bodyl { font-size: calc(16px * var(--fs)); line-height: calc(24px * var(--fs)); }
 .t-title { font-size: calc(18px * var(--fs)); line-height: calc(24px * var(--fs)); }
+.t-hero { font-size: calc(20px * var(--fs)); line-height: calc(28px * var(--fs)); }
 .t-head { font-size: calc(24px * var(--fs)); line-height: calc(32px * var(--fs)); }
 .t-display { font-size: calc(32px * var(--fs)); line-height: calc(40px * var(--fs)); }
 .ink5 { color: var(--ink-500); } .ink7 { color: var(--ink-700); }
@@ -177,6 +178,8 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .dinput { position: relative; flex: 1; min-width: 0; min-height: 48px; border-radius: 24px; border: 1px solid var(--border-strong); background: var(--surface-container); display: flex; align-items: center; }
 .dinput textarea { position: relative; z-index: 1; display: block; width: 100%; border: 0; outline: 0; background: transparent; resize: none; padding: 11px 16px; color: var(--ink-900); max-height: 136px; caret-color: var(--accent); }
 .dinput textarea::placeholder { color: var(--ink-500); }
+/* Narrow phones: body text (14/20) in the field, padding keeps the 48 dp row. */
+.dinput textarea.t-body, .ghost.t-body { padding-top: 13px; padding-bottom: 13px; }
 .ghost { position: absolute; inset: 0; z-index: 2; padding: 11px 16px; white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
 .ghost .gt { color: transparent; }
 .ghost .gs { pointer-events: auto; color: var(--ink-500); display: inline; text-align: left; padding: 0; }
@@ -192,6 +195,9 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .starters { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); padding-right: 16px; }
 .chip { min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--surface-container); border: 1px solid transparent; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-900); white-space: nowrap; flex: none; }
 .chip svg { color: var(--ink-700); }
+.chip.sm { min-height: 32px; padding: 0 10px; }
+.chip.set { background: var(--selected); color: var(--on-selected); }
+.chip.set svg { color: inherit; }
 .hidebtn { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink-500); }
 .snack { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 6px 6px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-container); color: var(--ink-900); box-shadow: 0 4px 12px var(--shadow); z-index: 5; }
 .snack span { flex: 1; min-width: 0; }
@@ -211,27 +217,14 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .slot.empty { color: var(--wheat-700); background: var(--wheat-200); border-style: dashed; border-color: color-mix(in srgb, var(--wheat-700) 55%, transparent); font-weight: 500; }
 .slot.active { border-style: solid; border-color: var(--accent); background: var(--selected); color: var(--on-selected); }
 
-/* 2B preview */
-.pv { background: var(--surface-container); border-radius: 20px; padding: 8px 14px 4px; margin-bottom: 8px; }
-.pv-cap { margin: 0; color: var(--ink-500); font-weight: 600; display: flex; gap: 6px; align-items: center; }
-.pv.ghosted .pv-body { opacity: .55; }
-.pv .lrow { min-height: 48px; padding: 6px 0; }
-.debt { display: flex; align-items: center; gap: 12px; padding: 8px 0 10px; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 800; background: var(--selected); color: var(--on-selected); }
-.bars { display: flex; align-items: flex-end; gap: 5px; height: 44px; padding: 6px 0 10px; }
-.bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
-.bars i:last-child { background: var(--accent); }
-.qtitle { padding-top: 6px; font-weight: 600; }
-
-/* 2C mini artifact starters */
-.mcard { flex: none; width: calc(150px * var(--fs)); text-align: left; border-radius: 16px; background: var(--surface-container); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
-.mcard .cap { color: var(--ink-500); font-weight: 700; display: flex; align-items: center; gap: 4px; }
-.mbody { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.mbody .mt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
-.mbody b { flex: none; font-weight: 700; }
-.mbody .avatar { width: 28px; height: 28px; font-size: 12px; }
-.mbars { display: flex; align-items: flex-end; gap: 3px; height: 28px; width: 44px; flex: none; }
-.mbars i { flex: 1; border-radius: 2px; background: var(--accent); opacity: .6; }
+/* 2A: several entries in one message. Finished ones fold into a row. */
+.sentence.plain { color: var(--ink-900); font-weight: 600; }
+.sfoot { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 12px 6px; }
+.sfoot .chip { background: var(--paper-100); }
+.srow { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 10px; margin-bottom: 6px; border-radius: 16px; background: var(--surface-container); text-align: left; color: var(--ink-500); }
+.srow .stext { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--ink-900); }
+.opts { display: flex; gap: 8px; padding-bottom: 8px; }
+.opts:empty { display: none; }
 
 /* Settings */
 .set-h { margin: 8px 16px 12px; font-weight: 700; }
@@ -347,13 +340,28 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .cal button.today { color: var(--accent); }
 .cal button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .cal button:disabled { color: var(--ink-500); opacity: .4; }
+/* 4: quick categories the user arranges (kept on the phone) */
+.ctile { position: relative; }
+.badge { position: absolute; top: 0; left: calc(50% + 10px); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--surface-container); }
+.badge.minus { background: var(--clay-500); color: var(--paper-100); }
+.badge.plus { background: var(--accent); color: var(--on-accent); }
+.cgrid.editing .cdot { outline: 1.5px dashed var(--border-strong); outline-offset: 3px; }
+.cgrid.editing .ctile, .morecats .ctile { touch-action: none; cursor: grab; }
+.ctile.ph { opacity: .25; }
+.drag-ghost { position: fixed; z-index: 1000; pointer-events: none; transform: scale(1.08); filter: drop-shadow(0 6px 12px var(--shadow)); }
+.secrow .zbtn { height: 28px; }
+.qhelp { margin: 0 2px 6px; color: var(--ink-500); }
+.morecats { position: relative; max-height: 188px; overflow-y: auto; scrollbar-width: none; border-radius: 16px; transition: background-color var(--t-color) var(--ease-color); }
+.morecats.drop { background: var(--clay-100); }
+.dropnote { display: none; position: sticky; bottom: 0; justify-content: center; align-items: center; gap: 6px; padding: 8px; color: var(--clay-500); font-weight: 700; }
+.morecats.drop .dropnote { display: flex; }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Ledger entry <span class="tag new">Round 2</span></h1>
-    <p>Your round 1 picks are applied. Approved parts are marked green. Tab 2 has three ideas for result cards on the starters, and tab 4 has the reworked number pad. All phones are live, and the keyboard keys work too.</p>
+    <h1>Ledger entry <span class="tag new">Round 3</span></h1>
+    <p>Your round 2 picks are applied. Approved parts are marked green. Tab 2: sentence cards now take several entries in one message, and text sizes follow the screen width. Tab 4: you can arrange the quick categories. All phones are live, and the keyboard keys work too.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
@@ -367,9 +375,9 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 
 <nav class="tabs" role="tablist">
   <button class="tab" role="tab" data-tab="1" aria-selected="true"><b>1</b>“Tap to speak” on one line <i>Approved</i></button>
-  <button class="tab" role="tab" data-tab="2" aria-selected="false"><b>2</b>Starters + result cards</button>
+  <button class="tab" role="tab" data-tab="2" aria-selected="false"><b>2</b>Starters + sentence cards</button>
   <button class="tab" role="tab" data-tab="3" aria-selected="false"><b>3</b>Fix voice words <i>Approved</i></button>
-  <button class="tab" role="tab" data-tab="4" aria-selected="false"><b>4</b>Add by hand</button>
+  <button class="tab" role="tab" data-tab="4" aria-selected="false"><b>4</b>Add by hand <i>Approved</i></button>
 </nav>
 
 <section id="s1" role="tabpanel">
@@ -379,7 +387,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 <section id="s2" role="tabpanel" hidden>
   <div class="ask">
     <p><b>Approved: starters.</b> The × at the end of the chips hides them and you can undo. Settings has a switch that turns them on or off. The first two phones are linked.</p>
-    <p><b>New: result cards (“artifacts”) on the same field.</b> A turns a starter into the approved fill-the-sentence card. B shows a live preview of the card you will get. C makes each starter a small copy of its result card. Pick one, or none.</p>
+    <p><b>A · Fill the sentence, round 3.</b> Pick Spent, fill the blanks, then choose: send now, “Edit as text” to change the whole sentence, or “Add another” (for example a Got paid). Finished entries fold into rows. Send sends them all in one message.</p>
   </div>
   <div class="strip"></div>
 </section>
@@ -388,7 +396,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
   <div class="strip"></div>
 </section>
 <section id="s4" role="tabpanel" hidden>
-  <div class="ask"><p><b>Number pad, round 2.</b> Categories are in groups, and each group has its own colour. The most-used ones show first, and “All” opens the full list. The date has Today, Yesterday and a calendar. You can close the note. The sheet does not say “free” anywhere. Set Credits to <b>0</b> and tap “Tap to speak” to see the out-of-credits path.</p></div>
+  <div class="ask"><p><b>Approved, plus arrange categories.</b> Open the sheet with +, tap “Edit” next to Category. Drag to reorder, drag down or tap − to remove, tap + to add. The order is kept on this device (local storage), not on the server.</p></div>
   <div class="strip"></div>
 </section>
 
@@ -413,6 +421,8 @@ const P = {
   chevR: '<path d="m9 18 6-6-6-6"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  minus: '<path d="M5 12h14"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
   pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
   utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
   basket: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
@@ -654,7 +664,7 @@ function r1(v) {
   };
 }
 
-/* ── 2: Starters + result cards ─────────────────────────── */
+/* ── 2: Starters + sentence cards ─────────────────────────── */
 const STARTERS = [
   { l: 'Spent', i: 'upRight', t: 'Spent ', g: '250 on lunch', tpl: 'spent' },
   { l: 'Got paid', i: 'downLeft', t: 'Got ', g: 'salary 50,000', tpl: 'paid' },
@@ -663,60 +673,55 @@ const STARTERS = [
   { l: 'Ask', i: 'help', t: 'How much did I spend on ', g: 'food this month?', tpl: 'ask' },
 ];
 const AMT = { k: 'amount', q: 'how much?', num: true };
-const WHEN = { k: 'when', v: 'today' };
+const WHEN = { k: 'when', v: 'today', opts: ['today', 'yesterday'] };
 const TPL = {
   spent: { label: 'New expense', parts: ['Spent ', AMT, ' on ', { k: 'what', q: 'what for?' }, ' ', WHEN] },
   paid: { label: 'New income', parts: ['Got ', { k: 'what', q: 'what?' }, ' ', AMT, ' ', WHEN] },
   lent: { label: 'New loan', parts: ['Lent ', AMT, ' to ', { k: 'who', q: 'who?' }, ' ', WHEN] },
   borrowed: { label: 'New loan', parts: ['Borrowed ', AMT, ' from ', { k: 'who', q: 'who?' }, ' ', WHEN] },
-  ask: { label: 'Question', parts: ['How much did I spend on ', { k: 'what', q: 'what?' }, ' ', { k: 'when', v: 'this month' }, '?'] },
+  ask: { label: 'Question', parts: ['How much did I spend on ', { k: 'what', q: 'what?' }, ' ', { k: 'when', v: 'this month', opts: ['this month', 'last month', 'this week'] }, '?'] },
 };
-const MINI = [
-  `<span class="ttile sm expense">${ic('utensils', 14)}</span><span class="mt t-label">Lunch</span><b class="t-label clay num">−৳250</b>`,
-  `<span class="ttile sm income">${ic('briefcase', 14)}</span><span class="mt t-label">Salary</span><b class="t-label forest num">+৳50K</b>`,
-  '<span class="avatar">R</span><span class="mt t-label">Rahim owes</span><b class="t-label forest num">৳2,000</b>',
-  '<span class="avatar">K</span><span class="mt t-label">You owe Karim</span><b class="t-label clay num">৳5K</b>',
-  '<span class="mbars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:100%;opacity:1"></i></span><span class="mt t-label">Food, this month</span>',
-];
-function startersHTML(v) {
-  const items = v === 'C'
-    ? STARTERS.map((s, i) => `<button class="mcard" data-i="${i}"><span class="cap t-cap">${ic(s.i, 12, 2.5)}${s.l}</span><span class="mbody">${MINI[i]}</span></button>`).join('')
-    : STARTERS.map((s, i) => `<button class="chip t-label" data-i="${i}">${ic(s.i, 16)}${s.l}</button>`).join('');
-  return `<div class="strow"><div class="starters">${items}</div><button class="hidebtn js-hide" aria-label="Hide starters">${ic('x', 18)}</button></div>`;
+// The field uses the app's body-l (16/24), one step down to body (14/20) under 340 dp.
+// The sentence card uses hero 20 on wide phones, title 18 on usual ones, body-l 16 under 340 dp.
+const fieldType = () => S.pw < 340 ? 't-body' : 't-bodyl';
+const sentenceType = () => S.pw >= 400 ? 't-hero' : S.pw < 340 ? 't-bodyl' : 't-title';
+function startersHTML() {
+  return `<div class="strow"><div class="starters">${STARTERS.map((st, i) => `<button class="chip t-label" data-i="${i}">${ic(st.i, 16)}${st.l}</button>`).join('')}</div><button class="hidebtn js-hide" aria-label="Hide starters">${ic('x', 18)}</button></div>`;
 }
 const REG = {};
 function r2(v) {
   return ph => {
     ph._hide = v === 'base' ? !S.starters : false;
-    ph._starter = null;
-    ph._sc = null;
+    Object.assign(ph, { _starter: null, _items: [], _cur: -1 });
+    const ft = fieldType();
     ph.innerHTML = shell({
       content: ledgerHTML(ROWS),
-      bar: `<div class="bar"><div class="js-top"></div><div class="coll js-help${ph._hide ? ' off' : ''}"><div>${startersHTML(v)}</div></div><div class="dock"><button class="dslot js-back" aria-label="Back to voice">${ic('chevDown')}</button><div class="dinput"><div class="ghost t-bodyl"></div><textarea rows="1" class="t-bodyl" placeholder="Type a transaction" aria-label="Message the assistant"></textarea></div><button class="dslot js-right" aria-label="Record a voice note">${ic('mic')}</button></div></div>`,
+      bar: `<div class="bar"><div class="js-top"></div><div class="coll js-help${ph._hide ? ' off' : ''}"><div>${startersHTML()}</div></div><div class="opts js-opts"></div><div class="dock"><button class="dslot js-back" aria-label="Back to voice">${ic('chevDown')}</button><div class="dinput"><div class="ghost ${ft}"></div><textarea rows="1" class="${ft}" placeholder="Type a transaction" aria-label="Message the assistant"></textarea></div><button class="dslot js-right" aria-label="Record a voice note">${ic('mic')}</button></div></div>`,
       kb: true,
     });
     wire2(ph, v);
   };
 }
-function missing(ph) {
-  return TPL[ph._sc.key].parts.filter(x => typeof x === 'object' && x.q && !ph._sc.vals[x.k]).map(x => x.k);
-}
+const partOf = (it, k) => TPL[it.key].parts.find(x => x.k === k);
+const gapsOf = it => it.text != null ? [] : TPL[it.key].parts.filter(x => typeof x === 'object' && x.q && !it.vals[x.k]).map(x => x.k);
 const slotValue = (x, val) => x.num && val && !Number.isNaN(+val.replace(/,/g, '')) ? money(+val.replace(/,/g, '')) : val;
-function sentenceText(sc) {
-  return TPL[sc.key].parts.map(x => typeof x === 'string' ? x : slotValue(x, sc.vals[x.k] || x.v || '')).join('').replace(/\s+/g, ' ').replace(/\s+\?/, '?').trim();
-}
-function paintCard(ph) {
-  const sc = ph._sc, gaps = missing(ph).length;
-  $('.js-sent', ph).innerHTML = TPL[sc.key].parts.map(x => typeof x === 'string'
-    ? esc(x)
-    : `<button class="slot${sc.vals[x.k] ? '' : ' empty'}${sc.active === x.k ? ' active' : ''}" data-k="${x.k}">${esc(slotValue(x, sc.vals[x.k]) || x.q || x.v)}</button>`).join('');
-  const count = $('.js-count', ph);
-  count.className = `count t-meta js-count${gaps ? '' : ' ready'}`;
-  count.textContent = gaps ? `${gaps} left` : 'Ready';
-  $('.scard .tile', ph).className = `tile${gaps ? '' : ' done'}`;
+const textOf = it => it.text ?? TPL[it.key].parts.map(x => typeof x === 'string' ? x : slotValue(x, it.vals[x.k] || x.v || '')).join('').replace(/\s+/g, ' ').replace(/\s+\?/, '?').trim();
+/* Each entry is the approved sentence card. The open one shows its blanks; the others fold into one row. */
+function stackHTML(ph) {
+  const type = sentenceType();
+  return ph._items.map((it, i) => {
+    const t = TPL[it.key], gaps = gapsOf(it).length;
+    const tile = `<span class="tile${gaps ? '' : ' done'}">${ic(gaps ? 'pencil' : 'check', 16)}</span>`;
+    if (i !== ph._cur) return `<button class="srow js-open" data-n="${i}" aria-label="Open entry ${i + 1}">${tile}<span class="stext t-body">${esc(textOf(it))}</span>${gaps ? `<span class="count t-meta">${gaps} left</span>` : ''}${ic('chevDown', 18)}</button>`;
+    const body = it.text != null
+      ? `<p class="sentence plain ${type}">${esc(it.text || '…')}</p>`
+      : `<p class="sentence ${type}">${t.parts.map(x => typeof x === 'string' ? esc(x) : `<button class="slot${it.vals[x.k] ? '' : ' empty'}${it.active === x.k ? ' active' : ''}" data-k="${x.k}">${esc(slotValue(x, it.vals[x.k]) || x.q || x.v)}</button>`).join('')}</p>`;
+    const foot = gaps ? '' : `<div class="sfoot">${it.text == null ? `<button class="chip sm t-label js-astext">${ic('pencil', 14)}Edit as text</button>` : ''}<button class="chip sm t-label js-another">${ic('plus', 14)}Add another</button></div>`;
+    return `<div class="scard"><div class="card-head">${tile}<span class="label t-label">${t.label}${it.text != null ? ' · edited' : ''}</span><span class="count t-meta${gaps ? '' : ' ready'}">${gaps ? `${gaps} left` : 'Ready'}</span><button class="cx js-remove" data-n="${i}" aria-label="Remove entry">${ic('x', 16)}</button></div>${body}${foot}</div>`;
+  }).join('');
 }
 function wire2(ph, v) {
-  const ta = $('textarea', ph), right = $('.js-right', ph), box = $('.dinput', ph), help = $('.js-help', ph), top = $('.js-top', ph);
+  const ta = $('textarea', ph), right = $('.js-right', ph), box = $('.dinput', ph), help = $('.js-help', ph), top = $('.js-top', ph), opts = $('.js-opts', ph), ghost = $('.ghost', ph);
   let mode = 'mic';
   const setRight = next => {
     if (next === mode) return;
@@ -727,104 +732,162 @@ function wire2(ph, v) {
     right.animate([{ transform: 'scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: ms(380), easing: SPR.ind });
   };
   const showHelp = on => help.classList.toggle('off', !on || ph._hide);
+  const cur = () => ph._items[ph._cur];
+  const allReady = () => ph._items.every(it => !gapsOf(it).length);
+  // The field grows with its text, and with the grey rest of a starter when that wraps.
+  const fit = () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(Math.max(ta.scrollHeight, ghost.innerHTML ? ghost.scrollHeight : 0), 136) + 'px';
+  };
+  const paint = () => {
+    top.innerHTML = stackHTML(ph);
+    // The "when" blank always offers one-tap answers while its card is open.
+    const it = cur(), part = it && it.text == null && TPL[it.key].parts.find(x => x.opts);
+    opts.innerHTML = part ? part.opts.map(o => `<button class="chip sm t-label js-opt${it.vals[part.k] === o ? ' set' : ''}" data-k="${part.k}" data-o="${o}">${cap(o)}</button>`).join('') : '';
+  };
   const update = () => {
-    autosize(ta, 136);
     box.classList.toggle('filled', ta.value.length > 0);
-    if (ph._sc) {
-      ph._sc.vals[ph._sc.active] = ta.value.trim();
-      paintCard(ph);
-      setRight(missing(ph).length ? 'next' : 'send');
+    if (ph._items.length) {
+      const it = cur();
+      if (it && it.text != null) it.text = ta.value;
+      else if (it) it.vals[it.active] = ta.value.trim();
+      paint();
+      fit();
+      setRight((it && gapsOf(it).length) || !allReady() ? 'next' : 'send');
       return;
     }
     setRight(ta.value.trim() ? 'send' : 'mic');
     showHelp(!ta.value);
     const st = ph._starter;
-    $('.ghost', ph).innerHTML = st && ta.value === st.t ? `<span class="gt">${esc(ta.value)}</span><button class="gs js-gs">${esc(st.g)}</button>` : '';
+    ghost.innerHTML = st && ta.value === st.t ? `<span class="gt">${esc(ta.value)}</span><button class="gs js-gs">${esc(st.g)}</button>` : '';
     if (!ta.value) ph._starter = null;
-    if (v === 'B') {
-      const had = top.innerHTML !== '';
-      top.innerHTML = previewHTML(ta.value, ph._starter);
-      if (!had) enter(top.firstElementChild);
-    }
+    fit();
   };
-  /* A: the card owns the field. The field edits the active blank; Enter or › moves to the next one. */
   const focusSlot = k => {
-    const sc = ph._sc, part = TPL[sc.key].parts.find(x => x.k === k);
-    sc.active = k;
-    ta.value = sc.vals[k] || '';
+    const it = cur(), part = partOf(it, k);
+    it.active = k;
+    ta.value = it.vals[k] || '';
     ta.placeholder = cap(part.q || part.v);
     ta.inputMode = part.num ? 'decimal' : 'text';
     ta.focus();
     ta.select();
     update();
   };
-  const openCard = key => {
-    const t = TPL[key];
-    ph._sc = { key, vals: {}, active: null };
-    t.parts.forEach(x => { if (x.v) ph._sc.vals[x.k] = x.v; });
-    top.innerHTML = `<div class="scard"><div class="card-head"><span class="tile">${ic('pencil', 16)}</span><span class="label t-label">${t.label}</span><span class="count t-meta js-count"></span><button class="cx js-sclose" aria-label="Close">${ic('x', 16)}</button></div><p class="sentence t-title js-sent"></p></div>`;
-    enter(top.firstElementChild);
+  const openItem = i => {
+    ph._cur = i;
     showHelp(false);
-    focusSlot(missing(ph)[0]);
+    const it = cur();
+    if (it.text != null) {
+      ta.value = it.text;
+      ta.placeholder = 'Edit the sentence';
+      ta.inputMode = 'text';
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      return update();
+    }
+    focusSlot(gapsOf(it)[0] || it.active);
   };
-  const nextSlot = () => {
-    const sc = ph._sc, part = TPL[sc.key].parts.find(x => x.k === sc.active);
-    if (part.q && !sc.vals[sc.active]) return shake($(`.slot[data-k="${sc.active}"]`, ph));
-    const gaps = missing(ph);
-    if (gaps.length) focusSlot(gaps[0]);
+  const addItem = key => {
+    const it = { key, vals: {}, active: null, text: null };
+    TPL[key].parts.forEach(x => { if (x.v) it.vals[x.k] = x.v; });
+    ph._items.push(it);
+    openItem(ph._items.length - 1);
+    enter($('.scard', top));
+  };
+  const nextGap = () => {
+    const it = cur();
+    if (it && it.text == null && partOf(it, it.active).q && !it.vals[it.active]) return shake($(`.slot[data-k="${it.active}"]`, ph));
+    const gaps = it ? gapsOf(it) : [];
+    if (gaps.length) return focusSlot(gaps[0]);
+    const other = ph._items.findIndex(x => gapsOf(x).length);
+    if (other >= 0) openItem(other);
   };
   const reset = () => {
-    ph._sc = null;
-    ph._starter = null;
+    Object.assign(ph, { _starter: null, _items: [], _cur: -1 });
     top.innerHTML = '';
+    opts.innerHTML = '';
     ta.value = '';
     ta.placeholder = 'Type a transaction';
     ta.inputMode = 'text';
     update();
   };
-  const pick = i => {
-    const st = STARTERS[i];
-    if (v === 'A') return openCard(st.tpl);
-    ph._starter = st;
-    ta.value = st.t;
-    ta.focus();
-    ta.setSelectionRange(ta.value.length, ta.value.length);
+  const another = () => {
+    ph._cur = -1;
+    ta.value = '';
+    ta.placeholder = 'Pick what to add next';
+    ta.inputMode = 'text';
+    showHelp(true);
+    update();
+  };
+  const remove = i => {
+    ph._items.splice(i, 1);
+    if (!ph._items.length) return reset();
+    if (ph._cur === i) return another();
+    if (ph._cur > i) ph._cur -= 1;
     update();
   };
   ta.addEventListener('input', update);
   ta.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     e.preventDefault();
-    if (ph._sc) return missing(ph).length ? nextSlot() : right.click();
-    if (ta.value.trim()) right.click();
+    const it = cur();
+    if (it && it.text == null) return nextGap();
+    if (!ph._items.length && ta.value.trim()) right.click();
   });
   ph.onclick = e => {
-    const chip = e.target.closest('.starters [data-i]');
-    if (chip) return pick(+chip.dataset.i);
-    if (e.target.closest('.js-gs')) {
+    const t = e.target;
+    const chip = t.closest('.starters [data-i]');
+    if (chip) {
+      const st = STARTERS[+chip.dataset.i];
+      if (v === 'A') return addItem(st.tpl);
+      ph._starter = st;
+      ta.value = st.t;
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+      return update();
+    }
+    if (t.closest('.js-gs')) {
       ta.value = ph._starter.t + ph._starter.g;
       ta.focus();
       ta.setSelectionRange(ta.value.length, ta.value.length);
       return update();
     }
-    const slot = e.target.closest('.slot');
+    const slot = t.closest('.slot');
     if (slot) return focusSlot(slot.dataset.k);
-    if (e.target.closest('.js-sclose')) return reset();
-    if (e.target.closest('.js-hide')) {
+    const opt = t.closest('.js-opt');
+    if (opt) {
+      const it = cur();
+      it.vals[opt.dataset.k] = opt.dataset.o;
+      if (it.active === opt.dataset.k) ta.value = opt.dataset.o;
+      return update();
+    }
+    const row = t.closest('.js-open');
+    if (row) return openItem(+row.dataset.n);
+    const rm = t.closest('.js-remove');
+    if (rm) return remove(+rm.dataset.n);
+    if (t.closest('.js-astext')) {
+      const it = cur();
+      it.text = textOf(it);
+      return openItem(ph._cur);
+    }
+    if (t.closest('.js-another')) return another();
+    if (t.closest('.js-hide')) {
       ph._hide = true;
       showHelp(false);
       if (v === 'base') setStarters(false);
       snack(ph, v === 'base' ? 'Starters hidden. Turn them on again in Settings.' : 'Starters hidden.', 'Undo', () => {
         ph._hide = false;
-        showHelp(!ta.value && !ph._sc);
+        showHelp((!ta.value && !ph._items.length) || (ph._items.length > 0 && ph._cur < 0));
         if (v === 'base') setStarters(true);
       });
     }
   };
   right.onclick = () => {
-    if (ph._sc) {
-      if (missing(ph).length) return nextSlot();
-      toast(ph, `Sent: “${sentenceText(ph._sc)}”`);
+    if (ph._items.length) {
+      if (mode === 'next') return nextGap();
+      const texts = ph._items.map(textOf).filter(Boolean);
+      if (ph._cur < 0 && ta.value.trim()) texts.push(ta.value.trim());
+      toast(ph, `Sent ${texts.length === 1 ? '1 entry' : `${texts.length} entries`}: “${texts.join(' · ')}”`);
       return reset();
     }
     if (!ta.value.trim()) return toast(ph, 'Voice starts here (not in this demo)');
@@ -832,33 +895,6 @@ function wire2(ph, v) {
     reset();
   };
   $('.js-back', ph).onclick = () => toast(ph, 'Closes the keyboard (as today)');
-}
-/* B: what the assistant will make, drawn from the text on the phone. The assistant still does the real reading. */
-const FILLER = /^(on|for|at|to|from|the|and|in|of|a|an|tk|taka|bdt|spent|paid|got|received|lent|borrowed|today|yesterday)$/i;
-function previewHTML(text, st) {
-  const ghosted = Boolean(st) && text === st.t;
-  const full = ghosted ? st.t + st.g : text;
-  if (!full.trim()) return '';
-  const kind = /^\s*(how|what|show|which|when)\b/i.test(full) ? 'ask' : /^\s*lent\b/i.test(full) ? 'lent' : /^\s*borrow/i.test(full) ? 'borrowed' : /^\s*(got|received|earned|salary)\b/i.test(full) ? 'income' : /\d/.test(full) ? 'expense' : null;
-  if (!kind) return '';
-  const amtM = full.match(/\d[\d,]*(\.\d+)?/);
-  const amt = amtM ? money(+amtM[0].replace(/,/g, '')) : '৳ ?';
-  const words = (full.replace(amtM?.[0] ?? '', ' ').match(/[A-Za-z\u0980-\u09FF]{2,}/g) || []).filter(w => !FILLER.test(w));
-  let body;
-  if (kind === 'expense' || kind === 'income') {
-    const title = cap(words.slice(0, 3).join(' ')) || (kind === 'income' ? 'Income' : 'Expense');
-    body = `<div class="lrow"><span class="ttile ${kind}">${ic(iconFor(title), 20)}</span><div class="lr-mid"><div class="lr-title t-row">${esc(title)}</div><div class="lr-meta t-meta">Today</div></div><span class="lr-amt t-bodyl num ${kind}">${kind === 'income' ? '+' : '−'}${amt}</span></div>`;
-  } else if (kind === 'lent' || kind === 'borrowed') {
-    const who = cap((full.match(kind === 'lent' ? /\bto\s+([A-Za-z\u0980-\u09FF]+)/i : /\bfrom\s+([A-Za-z\u0980-\u09FF]+)/i) || [])[1] || '');
-    const line = kind === 'lent' ? `${who || 'Someone'} owes you` : `You owe ${who || 'someone'}`;
-    body = `<div class="debt"><span class="avatar">${esc((who || '?')[0])}</span><div class="lr-mid"><div class="lr-title t-row">${esc(line)}</div><div class="lr-meta t-meta">New loan · Today</div></div><span class="lr-amt t-bodyl num ${kind === 'lent' ? 'income' : 'expense'}">${amt}</span></div>`;
-  } else {
-    const topic = cap((full.match(/\bon\s+([A-Za-z\u0980-\u09FF ]+?)(\s+(this|last)\b|\?|$)/i) || [])[1] || 'everything');
-    const period = (full.match(/\b(this|last)\s+(week|month|year)\b/i) || ['this month'])[0];
-    body = `<div class="qtitle t-row">Spending on ${esc(topic)}, ${esc(period)}</div><div class="bars"><i style="height:35%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:100%"></i></div>`;
-  }
-  const what = { expense: 'Expense row', income: 'Income row', lent: 'Loan card', borrowed: 'Loan card', ask: 'Chart' }[kind];
-  return `<div class="pv${ghosted ? ' ghosted' : ''}"><p class="pv-cap t-cap">${ic('sparkles', 12)} You’ll get: ${what}</p><div class="pv-body">${body}</div></div>`;
 }
 /* Settings phone: the switch that brings starters back. */
 function setStarters(on) {
@@ -990,29 +1026,54 @@ function creditsSheet(ph, v) {
   $('.js-get', o.el).onclick = () => toast(ph, 'Buy credits (not in this demo)');
   $('.js-hand', o.el)?.addEventListener('click', () => { o.close(); setTimeout(() => padSheet(ph), ms(180)); });
 }
-const tileHTML = (name, set) => {
+/* Quick categories: the user's own list and order, kept on the phone only (MMKV in the app). */
+const QMAX = 11;
+const qKey = k => `ledger-entry.quick-categories.${k}`;
+function loadQuick(k) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(qKey(k)) || 'null');
+    const known = Array.isArray(saved) ? saved.filter(n => CATS[k].some(g => g.items.some(c => c[0] === n))) : [];
+    if (known.length) return known.slice(0, QMAX);
+  } catch { /* storage blocked: use the default order */ }
+  return FREQ[k].slice();
+}
+function saveQuick(k, list) {
+  try { localStorage.setItem(qKey(k), JSON.stringify(list)); } catch { /* storage blocked: kept until the sheet closes */ }
+}
+const tileHTML = (name, set, o = {}) => {
   const [, icon, tone] = CAT[name];
-  return `<button class="ctile js-cat${set ? ' set' : ''}" data-c="${esc(name)}" style="--bg:var(--${tone}-bg);--fg:var(--${tone}-fg)" aria-pressed="${set}"><span class="cdot">${ic(icon, 20)}</span><span class="cname t-cap">${esc(name)}</span></button>`;
+  const badge = o.badge ? `<span class="badge ${o.badge} js-q${o.badge}" data-c="${esc(name)}" role="button" aria-label="${o.badge === 'minus' ? 'Remove' : 'Add'} ${esc(name)}">${ic(o.badge, 12, 3)}</span>` : '';
+  return `<button class="ctile js-cat${set ? ' set' : ''}${o.ph ? ' ph' : ''}" data-c="${esc(name)}" style="--bg:var(--${tone}-bg);--fg:var(--${tone}-fg)" aria-pressed="${set}">${badge}<span class="cdot">${ic(icon, 20)}</span><span class="cname t-cap">${esc(name)}</span></button>`;
 };
-/* 4B: amount first, own number pad, grouped categories, Today / Yesterday / calendar, closable note. */
+/* 4B: amount first, own number pad, your quick categories, Today / Yesterday / calendar, closable note. */
 function padSheet(ph) {
-  const st = { kind: 'expense', cat: null, extra: null, date: TODAY, amt: '', note: '', noteOpen: false, zone: 'pad', calY: TODAY.getFullYear(), calM: TODAY.getMonth() };
+  const st = { kind: 'expense', cat: null, date: TODAY, amt: '', note: '', noteOpen: false, zone: 'pad', calY: TODAY.getFullYear(), calM: TODAY.getMonth(), editing: false, drag: null, quick: { expense: loadQuick('expense'), income: loadQuick('income') } };
   const o = overlay(ph, `<div class="handle"></div>
     <div class="segc js-kind"><button class="t-label" data-k="expense" aria-pressed="true">Expense</button><button class="t-label" data-k="income" aria-pressed="false">Income</button></div>
     <div class="padamt js-amtbox"><span class="cur t-head">৳</span><span class="v zero t-display num js-amtv">0</span></div>
     <div class="notewrap js-note"></div>
-    <div class="secrow t-label"><span class="js-catlabel">Category</span></div>
+    <div class="secrow t-label js-secrow"></div>
     <div class="cgrid js-grid"></div>
     <div class="dsel js-dsel"></div>
     <div class="zone js-zone"></div>
     <button class="btn primary block t-row js-save">Save</button>`);
   const el = o.el;
+  const quick = () => st.quick[st.kind];
   const grid = () => {
-    const names = FREQ[st.kind].slice(0, 7);
-    if (st.extra && !names.includes(st.extra)) names[6] = st.extra;
-    $('.js-grid', el).innerHTML = names.map(n => tileHTML(n, st.cat === n)).join('')
-      + `<button class="ctile all js-all" aria-label="All categories"><span class="cdot">${ic('grid', 20)}</span><span class="cname t-cap">All</span></button>`;
-    $('.js-catlabel', el).innerHTML = st.cat ? `Category · <b>${esc(st.cat)}</b>` : 'Category';
+    const g = $('.js-grid', el), d = st.drag;
+    g.classList.toggle('editing', st.editing);
+    if (st.editing) {
+      const names = quick().slice();
+      if (d && d.from === 'more' && d.at != null) names.splice(d.at, 0, d.name);
+      g.innerHTML = names.map(n => tileHTML(n, false, { badge: 'minus', ph: d && d.started && n === d.name })).join('');
+    } else {
+      // A category picked from All that is not in the quick list shows at the end until the sheet closes.
+      const names = quick().slice();
+      if (st.cat && !names.includes(st.cat)) names.push(st.cat);
+      g.innerHTML = names.map(n => tileHTML(n, st.cat === n)).join('')
+        + `<button class="ctile all js-all" aria-label="All categories"><span class="cdot">${ic('grid', 20)}</span><span class="cname t-cap">All</span></button>`;
+    }
+    $('.js-secrow', el).innerHTML = `<span>${st.editing ? 'Your quick categories' : st.cat ? `Category · <b>${esc(st.cat)}</b>` : 'Category'}</span><button class="zbtn t-label js-qedit">${st.editing ? 'Done' : 'Edit'}</button>`;
   };
   const dates = () => {
     const other = !sameDay(st.date, TODAY) && !sameDay(st.date, daysAgo(1));
@@ -1038,7 +1099,16 @@ function padSheet(ph) {
   $('.js-note', el).addEventListener('mousedown', e => { if (e.target.closest('.js-noteclose')) e.preventDefault(); });
   const zone = () => {
     const z = $('.js-zone', el);
-    if (st.zone === 'pad') {
+    if (st.zone === 'edit') {
+      const q = quick();
+      const rest = CATS[st.kind].map(g => {
+        const left = g.items.filter(([n]) => !q.includes(n));
+        return left.length ? `<div class="grp t-meta">${g.g}</div><div class="cgrid">${left.map(([n]) => tileHTML(n, false, { badge: 'plus' })).join('')}</div>` : '';
+      }).join('');
+      z.innerHTML = `<div class="zhead"><span class="zt t-row">More categories</span><button class="zbtn t-label js-qreset">Reset</button></div>
+        <p class="qhelp t-meta">Drag to reorder. Drag a tile down here or tap − to remove it. Tap + to add. Up to ${QMAX}. Kept on this phone.</p>
+        <div class="morecats js-more">${rest || '<p class="t-meta ink5 center">Every category is in your quick list.</p>'}<div class="dropnote t-label">${ic('minus', 16)} Drop to remove</div></div>`;
+    } else if (st.zone === 'pad') {
       z.innerHTML = `<div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => `<button class="t-title num" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k === '⌫' ? ic('backspace', 20) : k}</button>`).join('')}</div>`;
     } else if (st.zone === 'cats') {
       z.innerHTML = `<div class="zhead"><span class="zt t-row">All categories</span><button class="zbtn t-label js-zback">Done</button></div>
@@ -1055,6 +1125,23 @@ function padSheet(ph) {
     }
   };
   const setZone = z => { st.zone = z; zone(); enter($('.js-zone', el).firstElementChild); };
+  const setEditing = on => {
+    st.editing = on;
+    grid();
+    setZone(on ? 'edit' : 'pad');
+  };
+  const removeQuick = name => {
+    const q = quick();
+    if (q.length <= 1) return toast(ph, 'Keep at least one quick category.');
+    q.splice(q.indexOf(name), 1);
+    saveQuick(st.kind, q);
+  };
+  const addQuick = (name, at = quick().length) => {
+    const q = quick();
+    if (q.length >= QMAX) return toast(ph, `Up to ${QMAX} quick categories. Remove one first.`);
+    q.splice(at, 0, name);
+    saveQuick(st.kind, q);
+  };
   const showAmt = () => {
     const out = $('.js-amtv', el), [i, d] = st.amt.split('.');
     out.textContent = st.amt ? Number(i || 0).toLocaleString('en-US') + (d !== undefined ? '.' + d : '') : '0';
@@ -1062,16 +1149,87 @@ function padSheet(ph) {
     const n = parseFloat(st.amt);
     $('.js-save', el).textContent = n > 0 ? `Save ${money(n)}` : 'Save';
   };
+  /* Drag and drop in edit mode: grid → grid reorders, More → grid adds, grid → More removes. */
+  el.addEventListener('pointerdown', e => {
+    if (!st.editing || e.button > 0) return;
+    const tile = e.target.closest('.ctile[data-c]');
+    if (!tile || e.target.closest('.badge')) return;
+    st.drag = { name: tile.dataset.c, from: tile.closest('.js-grid') ? 'grid' : 'more', x0: e.clientX, y0: e.clientY, id: e.pointerId, tile, started: false, at: null, remove: false };
+  });
+  el.addEventListener('pointermove', e => {
+    const d = st.drag;
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.started) {
+      if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
+      d.started = true;
+      el.setPointerCapture(e.pointerId);
+      const r = d.tile.getBoundingClientRect();
+      d.dx = e.clientX - r.left;
+      d.dy = e.clientY - r.top;
+      d.ghost = d.tile.cloneNode(true);
+      d.ghost.classList.add('drag-ghost');
+      d.ghost.style.width = `${r.width}px`;
+      $('.badge', d.ghost)?.remove();
+      document.body.append(d.ghost);
+      if (d.from === 'grid') grid();
+    }
+    e.preventDefault();
+    d.ghost.style.left = `${e.clientX - d.dx}px`;
+    d.ghost.style.top = `${e.clientY - d.dy}px`;
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const overGrid = under && under.closest('.js-grid');
+    const q = quick();
+    if (overGrid) {
+      const t = under.closest('.ctile[data-c]');
+      if (d.from === 'grid') {
+        const from = q.indexOf(d.name), to = t ? q.indexOf(t.dataset.c) : from;
+        if (to >= 0 && to !== from) { q.splice(from, 1); q.splice(to, 0, d.name); grid(); }
+      } else {
+        const at = t && t.dataset.c !== d.name ? Math.min(q.indexOf(t.dataset.c), q.length) : (d.at ?? q.length);
+        if (at !== d.at) { d.at = at; grid(); }
+      }
+    } else if (d.from === 'more' && d.at != null) {
+      d.at = null;
+      grid();
+    }
+    d.remove = d.from === 'grid' && Boolean(under && under.closest('.js-more'));
+    $('.js-more', el)?.classList.toggle('drop', d.remove);
+  });
+  const endDrag = () => {
+    const d = st.drag;
+    st.drag = null;
+    if (!d || !d.started) return;
+    d.ghost.remove();
+    if (d.remove) removeQuick(d.name);
+    else if (d.from === 'more' && d.at != null) addQuick(d.name, d.at);
+    else saveQuick(st.kind, quick());
+    grid();
+    zone();
+  };
+  el.addEventListener('pointerup', endDrag);
+  el.addEventListener('pointercancel', endDrag);
   el.addEventListener('click', e => {
     const t = e.target;
+    if (t.closest('.js-qedit')) return setEditing(!st.editing);
+    const minus = t.closest('.js-qminus'), plus = t.closest('.js-qplus');
+    if (minus || plus) {
+      if (minus) removeQuick(minus.dataset.c); else addQuick(plus.dataset.c);
+      grid();
+      return zone();
+    }
+    if (t.closest('.js-qreset')) {
+      st.quick[st.kind] = FREQ[st.kind].slice();
+      saveQuick(st.kind, quick());
+      grid();
+      return zone();
+    }
     const kind = t.closest('.js-kind button');
     if (kind) {
       st.kind = kind.dataset.k;
       st.cat = null;
-      st.extra = null;
       $$('.js-kind button', el).forEach(x => x.setAttribute('aria-pressed', x === kind));
       grid();
-      if (st.zone === 'cats') zone();
+      if (st.zone === 'cats' || st.zone === 'edit') zone();
       return;
     }
     const key = t.closest('.keypad button');
@@ -1084,8 +1242,8 @@ function padSheet(ph) {
     }
     const cat = t.closest('.js-cat');
     if (cat) {
+      if (st.editing) return;
       st.cat = cat.dataset.c;
-      if (!FREQ[st.kind].slice(0, 6).includes(st.cat)) st.extra = st.cat;
       grid();
       if (st.zone === 'cats') setZone('pad');
       return;
@@ -1106,6 +1264,7 @@ function padSheet(ph) {
     if (t.closest('.js-noteclose')) { st.note = ''; st.noteOpen = false; return note(); }
     if (t.closest('.js-noteedit')) { st.noteOpen = true; return note(true); }
     if (t.closest('.js-save')) {
+      if (st.editing) setEditing(false);
       const n = parseFloat(st.amt);
       if (!(n > 0)) return shake($('.js-amtbox', el));
       if (!st.cat) return shake($('.js-grid', el));
@@ -1126,11 +1285,9 @@ const SECTIONS = {
     { name: 'Label first', tag: 'Approved', render: r1('A'), try: true, why: ['“Tap to speak” never wraps and never shrinks.', 'The example shows only when it has 56 dp or more. Otherwise it hides.', 'RN: <code>numberOfLines={1}</code> on the label + measure the pill with onLayout. The text shrinks only when the label alone cannot fit (300 dp at 130%).'] },
   ],
   2: [
-    { id: '2base', name: 'Starters', tag: 'Approved', render: r2('base'), why: ['Chips over the field: Spent, Got paid, Lent, Borrowed, Ask. A chip writes the start and shows the rest in grey; tap the grey text to use it.', '× hides them, with Undo. Shown to every user until hidden.', 'Linked to the Settings phone.'] },
-    { id: '2set', name: 'Settings switch', tag: 'New', render: r2set, why: ['Settings › Assistant › Starter ideas turns the chips on or off.', 'On by default. Hiding with × turns this off, and the row lights up here.'] },
-    { name: 'A · Fill the sentence', tag: 'A', render: r2('A'), why: ['A starter opens the approved sentence card above the field: “Spent [how much?] on [what for?] today”.', 'The field fills one blank at a time; Enter or › moves on. Tap any blank to change it.', 'Send when Ready. The AI gets a complete sentence, so fewer follow-up questions.'] },
-    { name: 'B · Preview the result', tag: 'B', render: r2('B'), why: ['Starters work as approved. Above the field, a small card shows what you will get: an expense row, a loan card or a chart.', 'It changes as you type. Faded while the grey example is showing.', 'Built on the phone from your words; the assistant makes the real card.'] },
-    { name: 'C · Starters as mini cards', tag: 'C', render: r2('C'), why: ['Each starter is a small copy of the card it makes: a red expense row, a green salary row, a loan, a chart.', 'Tap works like the approved chips (text + grey rest).', 'Teaches what the assistant can make before the first message.'] },
+    { id: '2base', name: 'Starters', tag: 'Approved', render: r2('base'), why: ['Chips over the field: Spent, Got paid, Lent, Borrowed, Ask. A chip writes the start and shows the rest in grey; tap the grey text to use it.', '× hides them, with Undo. Linked to the Settings phone.', 'Field text: body-l 16 from 340 dp, body 14 below. Try width 300 and 412.'] },
+    { id: '2set', name: 'Settings switch', tag: 'Approved', render: r2set, why: ['Settings › Assistant › Starter ideas turns the chips on or off.', 'On by default. Hiding with × turns this off, and the row lights up here.'] },
+    { name: 'Fill the sentence', tag: 'Round 3', render: r2('A'), why: ['Pick a starter and fill the blanks. Today / Yesterday chips sit over the field while the card is open.', 'When Ready: send it now (blue button), “Edit as text” to change the whole sentence freely, or “Add another” to pick the next starter.', 'Finished entries fold into one row each; tap a row to open it again. Send sends every entry in one message.', 'Sentence size follows the width: 20 / 18 / 16.'] },
   ],
   3: [
     { name: 'Current', tag: 'Bug', render: r3('cur'), why: ['“Tap to edit” opens the text with the caret at the end.', 'Tapping a word does not move the caret, so 405 cannot be fixed without deleting back to it.'] },
@@ -1138,7 +1295,7 @@ const SECTIONS = {
   ],
   4: [
     { name: 'Current', tag: 'Now', render: r4('cur'), why: ['No way to add a transaction without AI.', 'With 0 credits, the sheet points to adding by hand but gives no way to do it. That line is removed in the new design.'] },
-    { name: '+ button, number pad · round 2', tag: 'B', render: r4('pad'), why: ['Categories: 7 most-used + All. All shows every category in groups (Daily, Getting around, Home, Health, Lifestyle, Payments). Each group has its own colour.', 'Date: Today, Yesterday, or the calendar for any past day.', 'Note: “Add note” opens a field with ×. When you leave the field, the note becomes a chip with ×.'] },
+    { name: '+ button, number pad', tag: 'Approved', render: r4('pad'), why: ['Approved: grouped, coloured categories; Today / Yesterday / calendar; closable note.', 'New: “Edit” next to Category. Drag tiles to reorder, drag one down to “More categories” or tap − to remove, tap + (or drag up) to add. Up to 11.', 'The list and order are kept on this phone only, one for Expense and one for Income. Close and reopen the sheet, or reload the page: it stays.'] },
   ],
 };
 
@@ -1169,7 +1326,11 @@ toggle('pw', v => { S.pw = +v; root.style.setProperty('--pw', v); build(); });
 toggle('fs', v => { S.fs = +v; root.style.setProperty('--fs', v); build(); });
 toggle('slow', v => { S.slow = +v; root.style.setProperty('--slow', v); startRotation(); });
 toggle('credits', v => { S.credits = +v; build(); });
-$('#resetAll').onclick = () => { S.starters = true; build(); };
+$('#resetAll').onclick = () => {
+  S.starters = true;
+  try { ['expense', 'income'].forEach(k => localStorage.removeItem(qKey(k))); } catch { /* nothing kept */ }
+  build();
+};
 function showTab(n) {
   $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === n));
   $$('section[role="tabpanel"]').forEach(s => { s.hidden = s.id !== `s${n}`; });
