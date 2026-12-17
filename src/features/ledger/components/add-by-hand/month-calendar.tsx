@@ -14,12 +14,14 @@ export type MonthCalendarProps = {
   today: Date;
   onSelect: (date: Date) => void;
   onCancel: () => void;
+  /** Height of the keypad zone it replaces. */
+  height: number;
 };
 
 const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /** One month of days in the number pad's place. Future days are off; the next month opens only up to this one. */
-export function MonthCalendar({ selected, today, onSelect, onCancel }: MonthCalendarProps) {
+export function MonthCalendar({ selected, today, onSelect, onCancel, height }: MonthCalendarProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const colors = useThemeColors();
@@ -32,11 +34,13 @@ export function MonthCalendar({ selected, today, onSelect, onCancel }: MonthCale
     const next = new Date(year, month + by, 1);
     return { year: next.getFullYear(), month: next.getMonth() };
   });
+  // Fits the keypad zone: header 40, weekday row 24, then up to 6 week rows share the rest.
+  const day = Math.max(28, Math.min(36, Math.floor((height - 64) / 6)));
   const cells: (number | null)[] = [...Array.from({ length: first }, () => null), ...Array.from({ length: count }, (_, i) => i + 1)];
 
   return (
     <View testID="by-hand-calendar">
-      <View className="mb-1 min-h-10 flex-row items-center gap-1.5">
+      <View className="h-10 flex-row items-center gap-1.5">
         <Pressable testID="by-hand-month-prev" accessibilityRole="button" accessibilityLabel={t('ledger.byHand.prevMonth')} onPress={() => shift(-1)} className="size-9 items-center justify-center rounded-full bg-paper-100 active:opacity-70">
           <ChevronLeft size={18} strokeWidth={2} color={colors['ink-900']} />
         </Pressable>
@@ -51,29 +55,30 @@ export function MonthCalendar({ selected, today, onSelect, onCancel }: MonthCale
       <View className="flex-row">
         {weekdays.map((day, i) => (
           // eslint-disable-next-line react/no-array-index-key -- narrow weekday letters repeat (T, S)
-          <Text key={i} className="flex-1 py-1 text-center text-meta font-semibold text-ink-500">{day}</Text>
+          <Text key={i} className="h-6 flex-1 text-center text-meta leading-6 font-semibold text-ink-500">{day}</Text>
         ))}
       </View>
       <View className="flex-row flex-wrap">
-        {cells.map((day, i) => {
-          if (day === null)
+        {cells.map((dayNumber, i) => {
+          if (dayNumber === null)
             // eslint-disable-next-line react/no-array-index-key -- blank lead-in cells have no identity
-            return <View key={`blank-${i}`} className="h-9 w-[14.2857%]" />;
-          const date = new Date(view.year, view.month, day);
+            return <View key={`blank-${i}`} className="w-[14.2857%]" style={{ height: day }} />;
+          const date = new Date(view.year, view.month, dayNumber);
           const isFuture = date > today;
           const isSelected = sameDay(date, selected);
           return (
-            <View key={day} className="h-9 w-[14.2857%] items-center justify-center">
+            <View key={dayNumber} className="w-[14.2857%] items-center justify-center" style={{ height: day }}>
               <Pressable
-                testID={`by-hand-day-${day}`}
+                testID={`by-hand-day-${dayNumber}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected: isSelected, disabled: isFuture }}
                 disabled={isFuture}
                 onPress={() => onSelect(date)}
-                className={`size-9 items-center justify-center rounded-full ${isSelected ? 'bg-accent' : 'active:bg-paper-200'} ${isFuture ? 'opacity-35' : ''}`}
+                style={{ width: day, height: day }}
+                className={`items-center justify-center rounded-full ${isSelected ? 'bg-accent' : 'active:bg-paper-200'} ${isFuture ? 'opacity-35' : ''}`}
               >
                 <Text className={`text-label font-semibold tabular-nums ${isSelected ? 'text-on-accent' : sameDay(date, today) ? 'text-link' : 'text-ink-900'}`}>
-                  {formatNumber(day, locale)}
+                  {formatNumber(dayNumber, locale)}
                 </Text>
               </Pressable>
             </View>

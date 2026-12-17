@@ -3,6 +3,7 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ThemeProvider } from '@react-navigation/native';
 import { Stack, useNavigationContainerRef } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import * as React from 'react';
 import { StyleSheet } from 'react-native';
 import FlashMessage from 'react-native-flash-message';
@@ -108,6 +109,8 @@ function Providers({ children }: { children: React.ReactNode }) {
           <APIProvider>
             <BottomSheetModalProvider>
               {children}
+              {/* App-wide default: icons follow the app theme, not the phone's. Screens may override it. */}
+              <StatusBar style={theme.dark ? 'light' : 'dark'} />
               <FlashMessage position="top" />
               <ConfirmDialog />
             </BottomSheetModalProvider>

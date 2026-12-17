@@ -11,3 +11,4 @@ export const useAudioRecorderState = jest.fn(() => ({ isRecording: false, durati
 export const RecordingPresets = { HIGH_QUALITY: {} };
 export const AudioQuality = { MIN: 0, LOW: 32, MEDIUM: 64, HIGH: 96, MAX: 127 };
 export const IOSOutputFormat = { MPEG4AAC: 'aac ' };
+export const createAudioPlayer = jest.fn(() => ({ volume: 1, play: jest.fn(), seekTo: jest.fn(async () => undefined), remove: jest.fn() }));

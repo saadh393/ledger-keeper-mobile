@@ -53,6 +53,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: {
     typedRoutes: true,
   },
+  // Transparent status bar; the app sets its icon colour from the app theme (light/dark).
+  androidStatusBar: {
+    backgroundColor: '#00000000',
+    translucent: true,
+  },
   android: {
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',

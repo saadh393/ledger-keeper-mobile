@@ -19,7 +19,7 @@ import { NoteField } from '@/features/ledger/components/add-by-hand/note-field';
 import { NumberPad } from '@/features/ledger/components/add-by-hand/number-pad';
 import { QuickCategoryEditor } from '@/features/ledger/components/add-by-hand/quick-category-editor';
 import { useQuickCategoriesStore } from '@/features/ledger/store/use-quick-categories-store';
-import { applyPadKey, getPadKeyHeight } from '@/features/ledger/utils/by-hand';
+import { applyPadKey, fitByHand, tileHeight, visibleQuick } from '@/features/ledger/utils/by-hand';
 import { groupCategories, resolveQuick } from '@/features/ledger/utils/category-style';
 import { getTransactionError } from '@/features/ledger/utils/get-transaction-error';
 import { formatMonthLabel } from '@/features/ledger/utils/month';
@@ -94,7 +94,22 @@ export function AddByHandSheet({ bookId, currency, viewedMonth, onDismiss }: Add
   const value = Number.parseFloat(amount) || 0;
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   const isOtherDay = !sameDay(date, today) && !sameDay(date, yesterday);
-  const zoneHeight = 4 * getPadKeyHeight(window.height) + 3 * 8;
+
+  // Fit the screen with no scrolling: measure the screen and everything that is not the grid or the
+  // keypad zone, then give the grid 2 rows (3 if roomy) and the keypad what is left.
+  const [screenHeight, setScreenHeight] = React.useState(window.height);
+  const [fixed, setFixed] = React.useState(430);
+  const available = screenHeight - insets.top - 8;
+  const fit = fitByHand(available, fixed);
+  const { rows, zoneHeight, keyHeight } = fit;
+  // The keyboard (note field) can shrink the window; keep the tallest height so the layout stays put.
+  const onScreenLayout = (height: number) => setScreenHeight(current => Math.max(current, Math.round(height)));
+  const onContentLayout = (height: number) => {
+    if (editing)
+      return;
+    const next = Math.round(height) - zoneHeight - shownRows * tileHeight;
+    setFixed(current => (Math.abs(current - next) > 1 ? next : current));
+  };
 
   // Sheet motion on the UI thread: opens on the surface spring, closes quicker with no overshoot.
   const shown = useSharedValue(0);
@@ -176,11 +191,12 @@ export function AddByHandSheet({ bookId, currency, viewedMonth, onDismiss }: Add
 
   const [whole, fraction] = amount.split('.');
   const shownAmount = amount ? formatNumber(Number(whole || 0), locale) + (fraction !== undefined ? `.${fraction}` : '') : formatNumber(0, locale);
-  const gridNames = category && !quick.includes(category) ? [...quick, category] : quick;
+  const gridNames = visibleQuick(quick, rows, category);
+  const shownRows = categories.isPending ? rows : Math.ceil((gridNames.length + 1) / 4);
 
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (editing ? setEditing(false) : zone !== 'pad' ? setZone('pad') : close())}>
-      <GestureHandlerRootView style={styles.fill}>
+      <GestureHandlerRootView style={styles.fill} onLayout={event => onScreenLayout(event.nativeEvent.layout.height)}>
         <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]}>
           <Pressable testID="by-hand-scrim" accessibilityRole="button" accessibilityLabel={t('ledger.byHand.cancel')} style={styles.fill} onPress={() => close()} />
         </Animated.View>
@@ -189,9 +205,10 @@ export function AddByHandSheet({ bookId, currency, viewedMonth, onDismiss }: Add
           accessibilityViewIsModal
           onLayout={event => setSheetHeight(event.nativeEvent.layout.height)}
           className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-surface-container"
-          style={[sheetStyle, { maxHeight: window.height - insets.top - 8 }]}
+          style={[sheetStyle, { maxHeight: available }]}
         >
-          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="px-4 pt-2" contentContainerStyle={{ paddingBottom: insets.bottom + 12 }}>
+          {/* Scrolls only on screens too short even for the smallest keypad. */}
+          <ScrollView scrollEnabled={!fit.fits} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerClassName="px-4 pt-2" contentContainerStyle={{ paddingBottom: insets.bottom + 12 }} onContentSizeChange={(_, height) => onContentLayout(height)}>
             <View className="mt-1 mb-3 h-1 w-8 self-center rounded-full bg-border-strong" />
             <SegmentedControl<CategoryKind>
               testID="by-hand-kind"
@@ -234,13 +251,16 @@ export function AddByHandSheet({ bookId, currency, viewedMonth, onDismiss }: Add
               : editing
                 ? (
                     <Animated.View key="editor" entering={textSwapIn} exiting={zoneOut}>
-                      <QuickCategoryEditor kind={kind} items={items} quick={quick} onChange={names => setQuick(kind, names)} />
+                      {/* The editor takes the grid, date and keypad space; its "More" list scrolls inside it. */}
+                      <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ maxHeight: rows * tileHeight + 52 + 20 + zoneHeight }}>
+                        <QuickCategoryEditor kind={kind} items={items} quick={quick} onChange={names => setQuick(kind, names)} />
+                      </ScrollView>
                     </Animated.View>
                   )
                 : (
                     <Animated.View key="grid" entering={textSwapIn} exiting={zoneOut} style={gridShakeStyle} testID="by-hand-grid" className="flex-row flex-wrap">
                       {categories.isPending
-                        ? Array.from({ length: 8 }, (_, i) => <View key={i} className="h-[74px] w-1/4 items-center pt-1.5"><View className="size-11 rounded-full bg-paper-200" /></View>)
+                        ? Array.from({ length: rows * 4 }, (_, i) => <View key={i} className="h-[74px] w-1/4 items-center pt-1.5"><View className="size-11 rounded-full bg-paper-200" /></View>)
                         : (
                             <>
                               {gridNames.map(name => (
@@ -282,17 +302,17 @@ export function AddByHandSheet({ bookId, currency, viewedMonth, onDismiss }: Add
                       </Pressable>
                     </View>
 
-                    <View className="mt-2 mb-3" style={{ minHeight: zoneHeight }}>
+                    <View className="mt-2 mb-3" style={{ height: zoneHeight }}>
                       {zone === 'pad'
                         ? (
                             <Animated.View key="pad" entering={textSwapIn} exiting={zoneOut}>
-                              <NumberPad onKey={pressKey} />
+                              <NumberPad onKey={pressKey} keyHeight={keyHeight} />
                             </Animated.View>
                           )
                         : zone === 'calendar'
                           ? (
                               <Animated.View key="calendar" entering={textSwapIn} exiting={zoneOut}>
-                                <MonthCalendar selected={date} today={today} onSelect={pickDay} onCancel={() => setZone('pad')} />
+                                <MonthCalendar selected={date} today={today} onSelect={pickDay} onCancel={() => setZone('pad')} height={zoneHeight} />
                               </Animated.View>
                             )
                           : (

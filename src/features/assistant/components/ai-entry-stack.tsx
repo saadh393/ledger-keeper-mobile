@@ -12,8 +12,12 @@ import { Sentence } from '@/features/assistant/components/artifacts/sentence';
 import { SentenceSlot } from '@/features/assistant/components/artifacts/sentence-slot';
 import { getDockSentenceClass } from '@/features/assistant/utils/dock-type';
 import { getGaps, starterSlots } from '@/features/assistant/utils/starter-entries';
+import { tapFeedback } from '@/lib/feedback/tap-feedback';
 import { durations } from '@/lib/theme/motion';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
+
+/** Cards float over the screen with no dock behind them; a soft shadow lifts them in light mode. */
+const floating = { elevation: 3 };
 
 /** The stack scrolls past this share of the screen, so the field and keyboard always fit. */
 const maxStackShare = 0.4;
@@ -53,14 +57,17 @@ function EntryCard({ entries, item, index }: { entries: StarterEntries; item: St
         numeric={spec.slot === 'amount'}
         textClassName={textClass}
         accessibilityLabel={value ? entries.label(spec.slot, value) : question}
-        onPress={() => entries.pressSlot(index, spec.slot)}
+        onPress={() => {
+          tapFeedback();
+          entries.pressSlot(index, spec.slot);
+        }}
       />
     );
   };
   const parts = Object.fromEntries(starterSlots[item.starter].map(spec => [spec.slot, slot(spec)]));
 
   return (
-    <Animated.View testID="ai-entry-card" entering={cardEnter} exiting={quickExit} layout={morphLayout} className="mb-2 rounded-3xl bg-surface-container pb-2">
+    <Animated.View testID="ai-entry-card" entering={cardEnter} exiting={quickExit} layout={morphLayout} className="mb-2 rounded-3xl bg-surface-container pb-2" style={floating}>
       <View className="min-h-11 flex-row items-center gap-2.5 pt-2.5 pr-2 pl-3.5">
         <StatusTile done={!gaps} />
         <Text numberOfLines={1} className="flex-1 text-label font-medium text-ink-700">
@@ -104,6 +111,7 @@ function EntryRow({ entries, item, index }: { entries: StarterEntries; item: Sta
         accessibilityLabel={t('assistant.starters.open', { text })}
         onPress={() => entries.open(index)}
         className="min-h-12 flex-row items-center gap-2.5 rounded-2xl bg-surface-container py-1.5 pr-3 pl-2.5 active:opacity-80"
+        style={floating}
       >
         <StatusTile done={!gaps} />
         <Text numberOfLines={1} className="flex-1 text-body font-semibold text-ink-900">{text}</Text>
@@ -123,7 +131,7 @@ function WhenOptions({ entries }: { entries: StarterEntries }) {
     return null;
   const chosen = item.values[spec.slot];
   return (
-    <Animated.View testID="ai-entry-options" entering={cardEnter} exiting={quickExit} className="flex-row gap-2 pb-2">
+    <Animated.View testID="ai-entry-options" entering={cardEnter} exiting={quickExit} className="flex-row gap-2 px-3 pb-2">
       {spec.options.map(option => (
         <Chip
           key={option}
@@ -145,7 +153,7 @@ export function AiEntryStack({ entries }: { entries: StarterEntries }) {
     return null;
   return (
     <>
-      <ScrollView testID="ai-entry-stack" style={{ maxHeight }} keyboardShouldPersistTaps="always" showsVerticalScrollIndicator={false}>
+      <ScrollView testID="ai-entry-stack" style={{ maxHeight }} contentContainerClassName="px-3 pt-1" keyboardShouldPersistTaps="always" showsVerticalScrollIndicator={false}>
         {entries.entries.map((item, index) => index === entries.current
           ? <EntryCard key={item.id} entries={entries} item={item} index={index} />
           : <EntryRow key={item.id} entries={entries} item={item} index={index} />)}

@@ -3,8 +3,7 @@ import type { VoiceRecording } from '@/features/voice/utils/voice-recorder-reduc
 import { ArrowUp, Camera, ChevronDown, ChevronRight, Keyboard as KeyboardIcon, Mic, X } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useWindowDimensions, View } from 'react-native';
-import { KeyboardStickyView } from 'react-native-keyboard-controller';
+import { BackHandler, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUniwind } from 'uniwind';
 import { AiBarNotice, AiDockNotice } from '@/features/assistant/components/ai-bar-notice';
@@ -16,6 +15,7 @@ import { AiEntryStack } from '@/features/assistant/components/ai-entry-stack';
 import { AiSpeakContent } from '@/features/assistant/components/ai-speak-content';
 import { AiStarters } from '@/features/assistant/components/ai-starters';
 import { AiThinkingContent } from '@/features/assistant/components/ai-thinking-content';
+import { SmoothKeyboardStickyView } from '@/features/assistant/components/smooth-keyboard-sticky-view';
 import { useAiBar } from '@/features/assistant/hooks/use-ai-bar';
 import { getVoiceCredits } from '@/features/credits';
 import { OutOfCreditsSheet } from '@/features/credits/components/out-of-credits-sheet';
@@ -68,6 +68,22 @@ export function AiBar({ onSend, onReceipt, onRecording, onAddByHand }: AiBarProp
   const { mode, layout, voice, receipt } = bar;
   const glassTone = glass[theme === 'dark' ? 'dark' : 'light'];
   const isRecording = mode === 'recording';
+  // Android back first closes what the dock has open, like its own buttons, before it can leave the app:
+  // recording → stop and discard (with Undo); typing → back to the idle dock (text and cards are kept).
+  const backRef = React.useRef<() => void>(() => {});
+  React.useEffect(() => {
+    backRef.current = isRecording ? voice.discard : bar.closeKeyboard;
+  });
+  const isOpen = isRecording || mode === 'typing';
+  React.useEffect(() => {
+    if (!isOpen)
+      return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      backRef.current();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [isOpen]);
   const voicePhase = voice.isReviewing ? 'review' : voice.isFinishing ? 'finishing' : voice.liveStatus;
   const showSend = mode === 'typing' && Boolean(bar.trimmed);
   const showNext = mode === 'typing' && bar.needsNext;
@@ -78,90 +94,99 @@ export function AiBar({ onSend, onReceipt, onRecording, onAddByHand }: AiBarProp
   const notices = { voiceNotice: bar.voiceNotice, receiptNotice: bar.receiptNotice };
 
   return (
-    <KeyboardStickyView offset={{ closed: 0, opened: insets.bottom }} pointerEvents="box-none" style={isRecording ? { marginTop: -panelRoom, paddingTop: panelRoom } : undefined}>
-      <View testID="ai-bar" onLayout={event => setBarHeight(event.nativeEvent.layout.height)} className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + (isRecording ? recordingGap : 8) }}>
+    <SmoothKeyboardStickyView openedOffset={insets.bottom} pointerEvents="box-none" style={isRecording ? { marginTop: -panelRoom, paddingTop: panelRoom } : undefined}>
+      <View testID="ai-bar" onLayout={event => setBarHeight(event.nativeEvent.layout.height)}>
         {voice.canUndoDiscard && !isRecording ? <VoiceUndoSnackbar barHeight={barHeight} onUndo={voice.undoDiscard} /> : null}
         {starters.canUndo && !isRecording ? <UndoSnackbar testID="ai-starters-undo" message={t('assistant.starters.hidden')} action={t('assistant.starters.undo')} barHeight={barHeight} onUndo={starters.undo} /> : null}
         {isRecording ? null : <AiDockNotice {...notices} bottom={barHeight + (voice.canUndoDiscard ? undoClearance : 8)} />}
         {onAddByHand && mode === 'idle' && barHeight > 0 && !voice.canUndoDiscard ? <AddByHandButton bottom={barHeight + 12} onPress={onAddByHand} /> : null}
-        {mode === 'typing' ? <AiEntryStack entries={entries} /> : null}
-        {starters.visible ? <AiStarters onPick={entries.start} onHide={starters.hide} /> : null}
-        {isRecording ? <VoicePanelGlow voice={voice} panelHeight={panelHeight} /> : null}
-        <View testID="ai-dock-row" onLayout={event => bar.setRowWidth(event.nativeEvent.layout.width)} style={{ height: layout.height }}>
-          {bar.rowWidth
-            ? (
-                <>
-                  {voice.status === 'recording' ? <VoiceOrbHalo frame={layout.center} level={voice.level} color={themeColors.accent} /> : null}
-                  <AiDockSlot frame={layout.left} color={isRecording ? glassTone.fill : surface} borderColor={isRecording ? glassTone.edge : transparent}>
-                    <AiDockSwap key={isRecording || mode === 'typing' ? mode : 'camera'}>
-                      {isRecording
-                        ? <AiDockIcon testID="voice-discard" icon={X} label={t(voice.isAppending ? 'voice.stopAdding' : 'voice.discard')} color={themeColors['ink-900']} onPress={voice.discard} />
-                        : mode === 'typing'
-                          ? <AiDockIcon testID="ai-bar-close-keyboard" icon={ChevronDown} label={t('assistant.bar.closeKeyboard')} color={ink} onPress={bar.closeKeyboard} />
-                          : (
-                              <AiDockIcon
-                                testID="ai-bar-camera"
-                                icon={Camera}
-                                label={t(bar.isReceiptOff ? 'receipts.unavailable' : 'assistant.bar.camera')}
-                                color={ink}
-                                onPress={receipt.open}
-                                disabled={bar.receiptLimit === null || receipt.step !== 'idle' || bar.isSending}
-                              />
-                            )}
-                    </AiDockSwap>
-                  </AiDockSlot>
-                  <AiDockSlot
-                    frame={layout.center}
-                    gesture={bar.holdToTalk}
-                    color={mode === 'idle' ? themeColors.accent : isRecording ? glassTone.fill : surface}
-                    borderColor={mode === 'typing' ? themeColors['border-strong'] : isRecording ? glassTone.edge : transparent}
-                  >
-                    <AiDockSwap key={voice.isReviewing ? (voice.canAddMore ? 'add-more' : 'record-again') : mode}>
-                      {mode === 'idle'
-                        ? <AiSpeakContent label={t(bar.isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')} disabled={bar.isMicOff} onPress={bar.voiceTap} />
-                        : mode === 'typing'
-                          ? (
-                              <AiDockInput
-                                value={entries.field ? entries.field.value : bar.text}
-                                editable={!bar.isChatOff}
-                                onChangeText={entries.field ? entries.field.onChange : bar.setText}
-                                onHeightChange={bar.setInputHeight}
-                                onBlur={() => !bar.trimmed && !entries.hasEntries && bar.setIsTyping(false)}
-                                placeholder={entries.field ? entries.field.placeholder : entries.hasEntries ? t('assistant.starters.nextPlaceholder') : undefined}
-                                numeric={entries.field?.numeric}
-                                onSubmit={entries.field && entries.entry?.text === null ? entries.next : undefined}
-                              />
-                            )
-                          : voice.isReviewing
-                            ? <AiDockIcon testID="voice-record-again" icon={Mic} plusMark={voice.canAddMore} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} />
-                            : isRecording
-                              ? (
-                                  <>
-                                    <VoiceLiquid progress={voice.silenceProgress} size={layout.center.width} color={themeColors.accent} />
-                                    <VoiceWaveform level={voice.level} color={themeColors.accent} />
-                                  </>
-                                )
-                              : <AiThinkingContent />}
-                    </AiDockSwap>
-                  </AiDockSlot>
-                  <AiDockSlot frame={layout.right} color={isRecording || showSend || showNext ? themeColors.accent : surface} borderColor={transparent}>
-                    <AiDockSwap key={isRecording ? 'send-voice' : showNext ? 'next' : showSend ? 'send' : mode === 'typing' ? 'mic' : 'keyboard'}>
-                      {isRecording
-                        ? <AiDockIcon testID="voice-send" icon={ArrowUp} label={t('voice.send')} color={onAccent} onPress={voice.send} disabled={!bar.canSendVoice} />
-                        : showNext
-                          ? <AiDockIcon testID="ai-bar-next" icon={ChevronRight} label={t('assistant.starters.next')} color={onAccent} onPress={entries.next} />
-                          : showSend
-                            ? <AiDockIcon testID="ai-bar-send" icon={ArrowUp} label={t('assistant.bar.send')} color={onAccent} onPress={bar.send} disabled={!bar.canSend} />
-                            : mode === 'typing'
-                              ? <AiDockIcon testID="ai-bar-voice" icon={Mic} label={t('assistant.bar.mic')} color={ink} onPress={bar.voiceTap} disabled={bar.isMicOff} />
-                              : <AiDockIcon testID="ai-bar-keyboard" icon={KeyboardIcon} label={t('assistant.bar.keyboard')} color={ink} onPress={() => bar.setIsTyping(true)} disabled={bar.isChatOff || bar.isSending} />}
-                    </AiDockSwap>
-                  </AiDockSlot>
-                </>
-              )
-            : null}
+        {/* Cards and starters float over the screen: no dock background behind them. */}
+        {mode === 'typing'
+          ? (
+              <View>
+                <AiEntryStack entries={entries} />
+                {starters.visible ? <View className="px-3"><AiStarters onPick={entries.start} onHide={starters.hide} /></View> : null}
+              </View>
+            )
+          : null}
+        <View testID="ai-dock" className="bg-paper-100 px-3 pt-2" style={{ paddingBottom: insets.bottom + (isRecording ? recordingGap : 8) }}>
+          {isRecording ? <VoicePanelGlow voice={voice} panelHeight={panelHeight} /> : null}
+          <View testID="ai-dock-row" onLayout={event => bar.setRowWidth(event.nativeEvent.layout.width)} style={{ height: layout.height }}>
+            {bar.rowWidth
+              ? (
+                  <>
+                    {voice.status === 'recording' ? <VoiceOrbHalo frame={layout.center} level={voice.level} color={themeColors.accent} /> : null}
+                    <AiDockSlot frame={layout.left} color={isRecording ? glassTone.fill : surface} borderColor={isRecording ? glassTone.edge : transparent}>
+                      <AiDockSwap key={isRecording || mode === 'typing' ? mode : 'camera'}>
+                        {isRecording
+                          ? <AiDockIcon testID="voice-discard" icon={X} label={t(voice.isAppending ? 'voice.stopAdding' : 'voice.discard')} color={themeColors['ink-900']} onPress={voice.discard} />
+                          : mode === 'typing'
+                            ? <AiDockIcon testID="ai-bar-close-keyboard" icon={ChevronDown} label={t('assistant.bar.closeKeyboard')} color={ink} onPress={bar.closeKeyboard} />
+                            : (
+                                <AiDockIcon
+                                  testID="ai-bar-camera"
+                                  icon={Camera}
+                                  label={t(bar.isReceiptOff ? 'receipts.unavailable' : 'assistant.bar.camera')}
+                                  color={ink}
+                                  onPress={receipt.open}
+                                  disabled={bar.receiptLimit === null || receipt.step !== 'idle' || bar.isSending}
+                                />
+                              )}
+                      </AiDockSwap>
+                    </AiDockSlot>
+                    <AiDockSlot
+                      frame={layout.center}
+                      gesture={bar.holdToTalk}
+                      color={mode === 'idle' ? themeColors.accent : isRecording ? glassTone.fill : surface}
+                      borderColor={mode === 'typing' ? themeColors['border-strong'] : isRecording ? glassTone.edge : transparent}
+                    >
+                      <AiDockSwap key={voice.isReviewing ? (voice.canAddMore ? 'add-more' : 'record-again') : mode}>
+                        {mode === 'idle'
+                          ? <AiSpeakContent label={t(bar.isVoiceOff ? 'voice.unavailable' : 'assistant.bar.mic')} disabled={bar.isMicOff} onPress={bar.voiceTap} />
+                          : mode === 'typing'
+                            ? (
+                                <AiDockInput
+                                  value={entries.field ? entries.field.value : bar.text}
+                                  editable={!bar.isChatOff}
+                                  onChangeText={entries.field ? entries.field.onChange : bar.setText}
+                                  onHeightChange={bar.setInputHeight}
+                                  onBlur={() => !bar.trimmed && !entries.hasEntries && bar.setIsTyping(false)}
+                                  placeholder={entries.field ? entries.field.placeholder : entries.hasEntries ? t('assistant.starters.nextPlaceholder') : undefined}
+                                  numeric={entries.field?.numeric}
+                                  onSubmit={entries.field && entries.entry?.text === null ? entries.next : undefined}
+                                />
+                              )
+                            : voice.isReviewing
+                              ? <AiDockIcon testID="voice-record-again" icon={Mic} plusMark={voice.canAddMore} label={t(voice.canAddMore ? 'voice.addMore' : 'voice.recordAgain')} color={themeColors['ink-900']} onPress={bar.voiceTap} />
+                              : isRecording
+                                ? (
+                                    <>
+                                      <VoiceLiquid progress={voice.silenceProgress} size={layout.center.width} color={themeColors.accent} />
+                                      <VoiceWaveform level={voice.level} color={themeColors.accent} />
+                                    </>
+                                  )
+                                : <AiThinkingContent />}
+                      </AiDockSwap>
+                    </AiDockSlot>
+                    <AiDockSlot frame={layout.right} color={isRecording || showSend || showNext ? themeColors.accent : surface} borderColor={transparent}>
+                      <AiDockSwap key={isRecording ? 'send-voice' : showNext ? 'next' : showSend ? 'send' : mode === 'typing' ? 'mic' : 'keyboard'}>
+                        {isRecording
+                          ? <AiDockIcon testID="voice-send" icon={ArrowUp} label={t('voice.send')} color={onAccent} onPress={voice.send} disabled={!bar.canSendVoice} />
+                          : showNext
+                            ? <AiDockIcon testID="ai-bar-next" icon={ChevronRight} label={t('assistant.starters.next')} color={onAccent} onPress={entries.next} />
+                            : showSend
+                              ? <AiDockIcon testID="ai-bar-send" icon={ArrowUp} label={t('assistant.bar.send')} color={onAccent} onPress={bar.send} disabled={!bar.canSend} />
+                              : mode === 'typing'
+                                ? <AiDockIcon testID="ai-bar-voice" icon={Mic} label={t('assistant.bar.mic')} color={ink} onPress={bar.voiceTap} disabled={bar.isMicOff} />
+                                : <AiDockIcon testID="ai-bar-keyboard" icon={KeyboardIcon} label={t('assistant.bar.keyboard')} color={ink} onPress={() => bar.setIsTyping(true)} disabled={bar.isChatOff || bar.isSending} />}
+                      </AiDockSwap>
+                    </AiDockSlot>
+                  </>
+                )
+              : null}
+          </View>
+          <AiBarNotice {...notices} chatCredits={bar.chatCredits} count={bar.noticeCount} max={bar.maxChars} showCounter={bar.limit.showCounter} isOverLimit={bar.limit.isOverLimit} />
         </View>
-        <AiBarNotice {...notices} chatCredits={bar.chatCredits} count={bar.noticeCount} max={bar.maxChars} showCounter={bar.limit.showCounter} isOverLimit={bar.limit.isOverLimit} />
       </View>
       {isRecording
         ? (
@@ -181,6 +206,6 @@ export function AiBar({ onSend, onReceipt, onRecording, onAddByHand }: AiBarProp
       {receipt.source && bar.receiptLimit !== null
         ? <ReceiptEditor source={receipt.source} maxBytes={bar.receiptLimit} onReady={receipt.finish} onCancel={receipt.cancel} />
         : null}
-    </KeyboardStickyView>
+    </SmoothKeyboardStickyView>
   );
 }

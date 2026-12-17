@@ -3,6 +3,7 @@ import { useAudioRecorder } from '@siteed/expo-audio-studio';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
+import { BackHandler } from 'react-native';
 import { AiBar } from '@/features/assistant/components/ai-bar';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
 import { apiClient } from '@/lib/api/client';
@@ -125,6 +126,24 @@ describe('aiBar voice and credits', () => {
     fireEvent.press(screen.getByTestId('ai-bar-mic'));
     expect(await screen.findByTestId('voice-discard')).toBeOnTheScreen();
     expect(screen.queryByTestId('paywall')).not.toBeOnTheScreen();
+  });
+
+  it('stops and discards the recording on Android back instead of leaving the app', async () => {
+    mock.onGet('/credits/me').reply(200, account(10));
+    const back = jest.spyOn(BackHandler, 'addEventListener');
+    await renderBar();
+
+    fireEvent.press(screen.getByTestId('ai-bar-mic'));
+    expect(await screen.findByTestId('voice-discard')).toBeOnTheScreen();
+    const handler = back.mock.calls.at(-1)![1] as () => boolean;
+    let handled = false;
+    await act(async () => {
+      handled = handler();
+    });
+
+    expect(handled).toBe(true);
+    await waitFor(() => expect(screen.queryByTestId('voice-discard')).not.toBeOnTheScreen());
+    back.mockRestore();
   });
 
   // BUG-6: the mic button is swapped out when recording starts. The lift must still stop it,

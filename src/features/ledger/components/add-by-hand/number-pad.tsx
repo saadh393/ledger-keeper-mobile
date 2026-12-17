@@ -2,18 +2,16 @@ import type { PadKey } from '@/features/ledger/utils/by-hand';
 import { Delete } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from '@/components/ui';
-import { getPadKeyHeight } from '@/features/ledger/utils/by-hand';
 import { useThemeColors } from '@/lib/theme/use-theme-colors';
 
 const rows: PadKey[][] = [['1', '2', '3'], ['4', '5', '6'], ['7', '8', '9'], ['.', '0', 'back']];
 
 /** The sheet's own number pad: no system keyboard, so the categories and date stay in view. */
-export function NumberPad({ onKey }: { onKey: (key: PadKey) => void }) {
+export function NumberPad({ onKey, keyHeight }: { onKey: (key: PadKey) => void; keyHeight: number }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const height = getPadKeyHeight(useWindowDimensions().height);
 
   return (
     <View testID="by-hand-pad" className="gap-2">
@@ -28,7 +26,7 @@ export function NumberPad({ onKey }: { onKey: (key: PadKey) => void }) {
               onPress={() => onKey(key)}
               onLongPress={key === 'back' ? () => onKey('back') : undefined}
               className="flex-1 items-center justify-center rounded-2xl bg-paper-100 active:bg-paper-200"
-              style={{ height }}
+              style={{ height: keyHeight }}
             >
               {key === 'back'
                 ? <Delete size={20} strokeWidth={2} color={colors['ink-900']} />

@@ -60,6 +60,7 @@ jest.mock('react-native-reanimated', () => {
       return shared;
     }),
     useAnimatedStyle: jest.fn(fn => fn()),
+    useAnimatedReaction: jest.fn(),
     cubicBezier: (...points: number[]) => ({ points }),
     useDerivedValue: jest.fn((fn: () => any) => ({ value: fn() })),
     useAnimatedProps: jest.fn((fn: () => any) => fn()),
