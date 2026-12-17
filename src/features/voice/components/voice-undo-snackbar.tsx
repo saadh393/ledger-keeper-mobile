@@ -28,35 +28,44 @@ function snackExiting() {
   };
 }
 
-export type VoiceUndoSnackbarProps = {
+export type UndoSnackbarProps = {
+  message: string;
+  action: string;
   /** Height of the AI bar. The snackbar floats just above it. */
   barHeight: number;
   onUndo: () => void;
+  testID: string;
+  actionTestID?: string;
 };
 
-/** "Note discarded · Undo", while a discarded voice note can still come back. */
-export function VoiceUndoSnackbar({ barHeight, onUndo }: VoiceUndoSnackbarProps) {
-  const { t } = useTranslation();
+/** "Something happened · Undo" above the AI bar. */
+export function UndoSnackbar({ message, action, barHeight, onUndo, testID, actionTestID = `${testID}-action` }: UndoSnackbarProps) {
   const reducedMotion = useReducedMotion();
 
   return (
     <Animated.View
-      testID="voice-undo-snackbar"
+      testID={testID}
       entering={reducedMotion ? FadeIn.duration(150) : snackEntering}
       exiting={reducedMotion ? FadeOut.duration(120) : snackExiting}
       accessibilityLiveRegion="polite"
       className="absolute inset-x-4 min-h-12 flex-row items-center justify-between gap-3 rounded-2xl border border-border bg-surface-container py-1 pr-1 pl-4"
       style={{ bottom: barHeight + 8, elevation: 4 }}
     >
-      <Text className="shrink text-body text-ink-900">{t('voice.discarded')}</Text>
+      <Text className="shrink text-body text-ink-900">{message}</Text>
       <Pressable
-        testID="voice-undo"
+        testID={actionTestID}
         accessibilityRole="button"
         onPress={onUndo}
         className="min-h-11 justify-center rounded-full px-4 active:bg-paper-200"
       >
-        <Text className="text-row-title text-link">{t('voice.undo')}</Text>
+        <Text className="text-row-title text-link">{action}</Text>
       </Pressable>
     </Animated.View>
   );
+}
+
+/** "Note discarded · Undo", while a discarded voice note can still come back. */
+export function VoiceUndoSnackbar({ barHeight, onUndo }: { barHeight: number; onUndo: () => void }) {
+  const { t } = useTranslation();
+  return <UndoSnackbar testID="voice-undo-snackbar" message={t('voice.discarded')} action={t('voice.undo')} barHeight={barHeight} onUndo={onUndo} actionTestID="voice-undo" />;
 }

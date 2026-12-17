@@ -1,4 +1,6 @@
+import type { GestureResponderEvent } from 'react-native';
 import type { LiveStatus } from '@/features/voice/utils/create-live-voice';
+import type { VoiceCaret } from '@/features/voice/utils/get-caret-offset';
 import type { LiveText } from '@/features/voice/utils/read-soniox-tokens';
 import { PencilLine } from 'lucide-react-native';
 import * as React from 'react';
@@ -43,7 +45,8 @@ export type VoiceLiveTranscriptProps = {
   status: LiveStatus;
   /** Example phrases for new users. Returning users get a clean, quiet panel. */
   showHint: boolean;
-  onEdit: () => void;
+  /** Opens edit. A tap on a word passes where it landed, so the caret starts there. */
+  onEdit: (caret?: VoiceCaret | null) => void;
   /** While adding more: the note so far. It stays in place, quieter, and the new words follow it. */
   earlier?: string | null;
 };
@@ -60,6 +63,12 @@ export function VoiceLiveTranscript({ text, status, showHint, onEdit, earlier = 
   const earlierCount = earlierWords.length;
   const finalCount = earlierCount + splitWords(text.final).length;
   const isEmpty = words.length === 0;
+  // Word widths from layout, kept in a ref: a tap reads them, nothing re-renders.
+  const wordWidths = React.useRef<number[]>([]);
+  const editAt = (index: number) => (event: GestureResponderEvent) => {
+    const width = wordWidths.current[index];
+    onEdit({ word: index, ratio: width ? event.nativeEvent.locationX / width : 1 });
+  };
 
   return (
     <Animated.View testID="voice-live-transcript" entering={FadeIn.duration(200)} exiting={FadeOut.duration(140)} className="min-h-[52px] justify-end px-6 pb-3">
@@ -77,7 +86,7 @@ export function VoiceLiveTranscript({ text, status, showHint, onEdit, earlier = 
               accessibilityRole="button"
               accessibilityLabel={t('voice.tapToEdit')}
               accessibilityHint={t('voice.editHint')}
-              onPress={onEdit}
+              onPress={() => onEdit(null)}
               className="items-center gap-2"
             >
               <View className="w-full justify-end overflow-hidden" style={{ maxHeight }}>
@@ -96,8 +105,11 @@ export function VoiceLiveTranscript({ text, status, showHint, onEdit, earlier = 
                       // Earlier words were already on screen in Review: only the new ones rise in.
                       entering={reducedMotion || index < earlierCount ? undefined : wordEntering}
                       layout={reducedMotion ? undefined : wordLayout}
+                      onLayout={(event) => {
+                        wordWidths.current[index] = event.nativeEvent.layout.width;
+                      }}
                     >
-                      <Text className={`text-body-l ${wordTone(index, earlierCount, finalCount)}`}>{word}</Text>
+                      <Text onPress={editAt(index)} suppressHighlighting className={`text-body-l ${wordTone(index, earlierCount, finalCount)}`}>{word}</Text>
                     </Animated.View>
                   ))}
                 </View>

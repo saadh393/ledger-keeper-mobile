@@ -9,6 +9,8 @@ export type SentenceProps = {
   /** Translated template with slot markers, e.g. "I [dir] [amount] [prep] [person]". */
   template: string;
   parts: Record<string, React.ReactNode>;
+  /** Type style of the words. Cards in chat use hero; the dock card follows the screen width. */
+  textClassName?: string;
   testID?: string;
 };
 
@@ -21,7 +23,7 @@ const marker = /(\[\w+\])/;
  * from one template per language, because the word order differs.
  * A new template (the loan direction changed) crossfades the sentence.
  */
-export function Sentence({ template, parts, testID }: SentenceProps) {
+export function Sentence({ template, parts, textClassName = 'text-hero/7', testID }: SentenceProps) {
   const reducedMotion = useReducedMotion();
   const [firstTemplate] = React.useState(template);
   const changed = template !== firstTemplate && !reducedMotion;
@@ -40,7 +42,7 @@ export function Sentence({ template, parts, testID }: SentenceProps) {
           const slot = /^\[(\w+)\]$/.exec(token);
           return slot
             ? <React.Fragment key={part}>{parts[slot[1]]}</React.Fragment>
-            : <Text key={part} className="text-hero/7 font-medium text-ink-700">{token}</Text>;
+            : <Text key={part} className={`${textClassName} font-medium text-ink-700`}>{token}</Text>;
         });
         return nodes.length === 1
           ? <React.Fragment key={index}>{nodes[0]}</React.Fragment>

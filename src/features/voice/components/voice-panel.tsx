@@ -19,6 +19,16 @@ const glowOverhang = 72;
  */
 const grow = springLayout(motion.morph);
 
+/** The glow behind the panel. It lives inside the bar, so it also tints the dock row. */
+export function VoicePanelGlow({ voice, panelHeight }: { voice: VoicePanelProps['voice']; panelHeight: number }) {
+  const layout = useReducedMotion() ? undefined : grow;
+  return (
+    <Animated.View layout={layout} pointerEvents="none" style={[StyleSheet.absoluteFill, { top: -(panelHeight + glowOverhang) }]}>
+      <VoiceGlow active={voice.status === 'recording'} level={voice.level} fadeHeight={glowOverhang} />
+    </Animated.View>
+  );
+}
+
 export type VoicePanelProps = {
   voice: ReturnType<typeof useVoiceInput>;
   /** Height of the AI bar. The panel sits right on top of it. */
@@ -29,25 +39,23 @@ export type VoicePanelProps = {
   onGetCredits: () => void;
   /** A tap notice ("Nothing new heard…"), shown at the top of the panel so the dock row never moves. */
   notice?: React.ReactNode;
+  onHeightChange: (height: number) => void;
 };
 
 /**
  * Transcript, review and status, floating over the screen above the dock.
- * Rendered inside the AI bar, which turns transparent, so the glow fades into whatever is behind.
+ * Its parent must contain it: Android sends touches only to views inside their parent's bounds,
+ * and the review field needs real touches to place the caret.
  */
-export function VoicePanel({ voice, barHeight, phase, credits, onGetCredits, notice }: VoicePanelProps) {
-  const [panelHeight, setPanelHeight] = React.useState(0);
+export function VoicePanel({ voice, barHeight, phase, credits, onGetCredits, notice, onHeightChange }: VoicePanelProps) {
   const layout = useReducedMotion() ? undefined : grow;
 
   return (
     <>
-      <Animated.View layout={layout} pointerEvents="none" style={[StyleSheet.absoluteFill, { top: -(panelHeight + glowOverhang) }]}>
-        <VoiceGlow active={voice.status === 'recording'} level={voice.level} fadeHeight={glowOverhang} />
-      </Animated.View>
-      <Animated.View layout={layout} testID="voice-panel" className="absolute inset-x-3" style={{ bottom: barHeight }} onLayout={event => setPanelHeight(event.nativeEvent.layout.height)}>
+      <Animated.View layout={layout} testID="voice-panel" className="absolute inset-x-3" style={{ bottom: barHeight }} onLayout={event => onHeightChange(event.nativeEvent.layout.height)}>
         {notice}
         {voice.isReviewing
-          ? <VoiceReview draft={voice.draft} onChangeDraft={voice.setDraft} autoFocus={voice.focusDraft} />
+          ? <VoiceReview draft={voice.draft} onChangeDraft={voice.setDraft} autoFocus={voice.focusDraft} caret={voice.editCaret} />
           : <VoiceLiveTranscript text={voice.liveText} status={voice.liveStatus} showHint={voice.showHint} onEdit={voice.edit} earlier={voice.isAppending ? voice.draft : null} />}
         <VoiceRecordingBar
           stopReason={voice.isReviewing ? voice.stopReason : null}

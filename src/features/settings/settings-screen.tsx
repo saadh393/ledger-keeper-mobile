@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SettingsStartersToggle } from '@/features/assistant/components/settings-starters-toggle';
 import { SettingsAutoCaptureRow } from '@/features/auto-capture/components/settings-auto-capture-row';
 import { useUserProfile } from '@/features/currency';
 import { SettingsDailyReminderSection } from '@/features/daily-reminder/components/settings-daily-reminder-section';
@@ -28,6 +29,9 @@ export function SettingsScreen() {
       </SettingsSection>
       <SettingsSection title={t('settings.sections.ledger')}>
         <LedgerSummaryToggle />
+      </SettingsSection>
+      <SettingsSection title={t('settings.sections.assistant')} testID="settings-assistant">
+        <SettingsStartersToggle />
       </SettingsSection>
       <SettingsMoneySection profile={profile} />
       <SettingsDailyReminderSection />

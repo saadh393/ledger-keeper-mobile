@@ -1,4 +1,5 @@
 import type { VoiceRecorderOptions } from '@/features/voice/hooks/use-voice-recorder';
+import type { VoiceCaret } from '@/features/voice/utils/get-caret-offset';
 import type { VoiceRecording } from '@/features/voice/utils/voice-recorder-reducer';
 import { useRef, useState } from 'react';
 import { useDiscardUndo } from '@/features/voice/hooks/use-discard-undo';
@@ -15,6 +16,8 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
   const holdAppends = useRef(false);
   const undo = useDiscardUndo();
   const [focusDraft, setFocusDraft] = useState(false);
+  // Where the finger was on the live text. Review opens with the caret there.
+  const [editCaret, setEditCaret] = useState<VoiceCaret | null>(null);
   // Read once per recording start, so the hint does not vanish mid-recording.
   const [showHint, setShowHint] = useState(shouldShowVoiceHint);
 
@@ -72,8 +75,9 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
       submit(toSendable(state));
   };
 
-  /** Stop listening and open the transcript for editing. */
-  const edit = () => {
+  /** Stop listening and open the transcript for editing, with the caret on the tapped word (or at the end). */
+  const edit = (caret: VoiceCaret | null = null) => {
+    setEditCaret(caret);
     setFocusDraft(true);
     void recorder.stop();
   };
@@ -111,6 +115,7 @@ export function useVoiceInput(onRecording: (recording: VoiceRecording) => boolea
   return {
     ...recorder,
     focusDraft,
+    editCaret,
     showHint,
     isReviewing,
     isFinishing,

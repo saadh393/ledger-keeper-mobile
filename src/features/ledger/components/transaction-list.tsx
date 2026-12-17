@@ -36,8 +36,9 @@ const placeholderKeys = Array.from({ length: 6 }, (_, index) => `placeholder-${i
 
 const searchDelayMs = 250;
 
-// The last row and the footer must clear the 48 dp bottom fade (LedgerListFade) with a 16 dp gap.
-const listBottomPadding = 48 + 16;
+// The last row and the footer must clear the + button (56 dp, 12 dp over the dock) with a 16 dp gap.
+// That also clears the 48 dp bottom fade (LedgerListFade).
+const listBottomPadding = 56 + 12 + 16;
 
 // The list is an Animated.FlatList, not FlashList: an opening row springs its
 // height on the UI thread, and rows in normal layout follow it every frame.

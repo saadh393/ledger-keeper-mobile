@@ -46,3 +46,12 @@ export const springs = {
 
 /** @deprecated Chat messages move to `motion.morph`. Kept for one batch. */
 export const messageMs = 200;
+
+/**
+ * Timed tokens for small, frequent swaps (transitions.dev scale). Snappy on old phones:
+ * opacity and transform only, run on the UI thread. Closes are quicker than opens.
+ */
+export const durations = { micro: 80, quick: 150, fast: 250 };
+export const easeSmoothOut = Easing.bezier(0.22, 1, 0.36, 1);
+/** Travel for in-place text swaps. */
+export const swapDistance = 4;

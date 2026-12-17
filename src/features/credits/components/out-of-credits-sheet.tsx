@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react-native';
-import { Clock, Mic, ScanLine, Sparkles, X } from 'lucide-react-native';
+import { Clock, Mic, PencilLine, ScanLine, Sparkles, X } from 'lucide-react-native';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -67,10 +67,12 @@ export type OutOfCreditsPaywallProps = {
   affordableSeconds?: number;
   cause?: CreditGateCause;
   onDismiss: () => void;
+  /** Opens the number pad to add a transaction by hand. Shown only where the ledger can take it (Home). */
+  onAddByHand?: () => void;
 };
 
 /** Full-screen paywall shown when the balance does not cover 10 seconds of voice. */
-export function OutOfCreditsPaywall({ balance, voiceCost, affordableSeconds, cause = 'start', onDismiss }: OutOfCreditsPaywallProps) {
+export function OutOfCreditsPaywall({ balance, voiceCost, affordableSeconds, cause = 'start', onDismiss, onAddByHand }: OutOfCreditsPaywallProps) {
   const { t, i18n } = useTranslation();
   const locale = resolveLanguage(i18n.language);
   const insets = useSafeAreaInsets();
@@ -146,12 +148,15 @@ export function OutOfCreditsPaywall({ balance, voiceCost, affordableSeconds, cau
               </Animated.View>
             ))}
           </View>
-          <Animated.View entering={enter(perks.length + 2)} className="mt-8">
-            <Text className="text-center text-meta text-ink-500">{t('credits.outOfCredits.free')}</Text>
-          </Animated.View>
         </ScrollView>
 
-        <PaywallActions onLater={close} />
+        <PaywallActions
+          onLater={close}
+          onAddByHand={onAddByHand && (() => {
+            close();
+            onAddByHand();
+          })}
+        />
 
         <Pressable
           testID="out-of-credits-close"
@@ -170,7 +175,7 @@ export function OutOfCreditsPaywall({ balance, voiceCost, affordableSeconds, cau
 }
 
 /** Pinned actions: visible from the first frame, so nobody waits for the button. */
-function PaywallActions({ onLater }: { onLater: () => void }) {
+function PaywallActions({ onLater, onAddByHand }: { onLater: () => void; onAddByHand?: () => void }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const themeColors = useThemeColors();
@@ -232,6 +237,16 @@ function PaywallActions({ onLater }: { onLater: () => void }) {
           </Text>
         </Animated.View>
       </Button>
+      {onAddByHand
+        ? (
+            <Button testID="out-of-credits-by-hand" variant="secondary" onPress={onAddByHand} accessibilityLabel={t('ledger.byHand.addByHand')} className="mt-2">
+              <View className="flex-row items-center gap-2">
+                <PencilLine size={18} strokeWidth={1.75} color={themeColors['ink-900']} />
+                <Text className="text-row-title text-ink-900">{t('ledger.byHand.addByHand')}</Text>
+              </View>
+            </Button>
+          )
+        : null}
       <Button testID="out-of-credits-later" variant="ghost" label={t('credits.outOfCredits.later')} onPress={onLater} className="mt-1" />
     </View>
   );

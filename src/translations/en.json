@@ -253,6 +253,62 @@
       "open": "Open Assistant",
       "retry": "Retry",
       "title": "Assistant"
+    },
+    "starters": {
+      "addAnother": "Add another",
+      "chips": {
+        "ask": "Ask",
+        "borrowed": "Borrowed",
+        "lent": "Lent",
+        "paid": "Got paid",
+        "spent": "Spent"
+      },
+      "editAsText": "Edit as text",
+      "editPlaceholder": "Edit the sentence",
+      "edited": "{{label}} · edited",
+      "hidden": "Starters hidden. Turn them on again in Settings.",
+      "hide": "Hide starter ideas",
+      "labels": {
+        "ask": "Question",
+        "borrowed": "New loan",
+        "lent": "New loan",
+        "paid": "New income",
+        "spent": "New expense"
+      },
+      "left": "{{count}} left",
+      "next": "Next blank",
+      "nextPlaceholder": "Pick what to add next",
+      "open": "Open: {{text}}",
+      "options": {
+        "lastMonth": "Last month",
+        "thisMonth": "This month",
+        "thisWeek": "This week",
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
+      "questions": {
+        "amount": "how much?",
+        "what": "what?",
+        "whatFor": "what for?",
+        "who": "who?"
+      },
+      "ready": "Ready",
+      "remove": "Remove this entry",
+      "templates": {
+        "ask": "How much did I spend on [what] [when]?",
+        "borrowed": "Borrowed [amount] from [who] [when]",
+        "lent": "Lent [amount] to [who] [when]",
+        "paid": "Got [what] [amount] [when]",
+        "spent": "Spent [amount] on [what] [when]"
+      },
+      "undo": "Undo",
+      "when": {
+        "lastMonth": "last month",
+        "thisMonth": "this month",
+        "thisWeek": "this week",
+        "today": "today",
+        "yesterday": "yesterday"
+      }
     }
   },
   "auth": {
@@ -517,7 +573,6 @@
       "comingSoon": "Coming soon",
       "comingSoonBody": "Buying credits isn't open yet. Nothing was charged.",
       "cta": "Get credits",
-      "free": "Adding transactions by hand is always free.",
       "later": "Not now",
       "noteAtCap": "This note used the rest of your credits. Send it as it is, or get more to keep talking.",
       "perks": {
@@ -724,6 +779,58 @@
       "edit": "Edit",
       "expand": "Show details",
       "menu": "Transaction actions"
+    },
+    "byHand": {
+      "addByHand": "Add by hand",
+      "addNote": "Add note",
+      "addQuick": "Add {{name}}",
+      "all": "All",
+      "allInQuick": "Every category is in your quick list.",
+      "allTitle": "All categories",
+      "amount": "Amount",
+      "cancel": "Cancel",
+      "category": "Category",
+      "categoryNamed": "Category · {{name}}",
+      "delete": "Delete",
+      "done": "Done",
+      "dropRemove": "Drop to remove",
+      "edit": "Edit",
+      "editHelp": "Hold and drag to reorder. Drag a tile down here or tap − to remove it. Tap + to add. Up to {{max}}. Kept on this phone.",
+      "editNote": "Edit note: {{note}}",
+      "groups": {
+        "daily": "Daily",
+        "gettingAround": "Getting around",
+        "health": "Health",
+        "home": "Home",
+        "lifestyle": "Lifestyle",
+        "moneyBack": "Money back",
+        "other": "Other",
+        "payments": "Payments",
+        "work": "Work"
+      },
+      "keepOne": "Keep at least one quick category.",
+      "loadError": "Couldn't load categories.",
+      "more": "More categories",
+      "needAmount": "Enter an amount",
+      "needCategory": "Pick a category",
+      "nextMonth": "Next month",
+      "notePlaceholder": "Note (optional)",
+      "open": "Add transaction",
+      "pickDate": "Pick date",
+      "prevMonth": "Previous month",
+      "removeNote": "Remove note",
+      "removeQuick": "Remove {{name}}",
+      "reset": "Reset",
+      "retry": "Try again",
+      "save": "Save",
+      "saveAmount": "Save {{amount}}",
+      "saved": "Saved {{amount}}",
+      "saving": "Saving…",
+      "title": "Add transaction",
+      "today": "Today",
+      "tooMany": "Up to {{max}} quick categories. Remove one first.",
+      "yesterday": "Yesterday",
+      "yourQuick": "Your quick categories"
     },
     "delete": {
       "cancel": "Cancel",
@@ -1160,6 +1267,7 @@
     "sections": {
       "account": "Account",
       "appearance": "Appearance",
+      "assistant": "Assistant",
       "automation": "Automation",
       "diagnostics": "Diagnostics",
       "ledger": "Ledger",
@@ -1171,6 +1279,10 @@
       "label": "Sign out",
       "pending": "Signing out…",
       "title": "Sign out of Ledger Keeper?"
+    },
+    "starters": {
+      "help": "Spent, Got paid, Lent… above the text field",
+      "label": "Starter ideas"
     },
     "theme": {
       "dark": "Dark",

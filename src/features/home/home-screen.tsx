@@ -4,6 +4,7 @@ import { BackHandler } from 'react-native';
 import { View } from '@/components/ui';
 import { useSendMessage } from '@/features/assistant/api/use-send-message';
 import { AiBar } from '@/features/assistant/components/ai-bar';
+import { useActiveBook } from '@/features/books/hooks/use-active-book';
 import { CurrencyPickerSheet } from '@/features/currency';
 import {
   LedgerStats,
@@ -12,12 +13,16 @@ import {
   useLedgerMonth,
   useLedgerMonthSync,
 } from '@/features/ledger';
+import { AddByHandSheet } from '@/features/ledger/components/add-by-hand/add-by-hand-sheet';
 import { LedgerListFade } from '@/features/ledger/components/ledger-list-fade';
 
 export function HomeScreen() {
   useLedgerMonthSync();
   const ledgerMonth = useLedgerMonth();
   const { send, sendRecording, sendReceipt } = useSendMessage();
+  const activeBook = useActiveBook();
+  const [isAddingByHand, setIsAddingByHand] = React.useState(false);
+  const bookId = activeBook.activeBookId;
 
   useFocusEffect(
     React.useCallback(() => {
@@ -42,7 +47,10 @@ export function HomeScreen() {
           <LedgerListFade />
         </View>
       </View>
-      <AiBar onSend={send} onReceipt={sendReceipt} onRecording={sendRecording} />
+      <AiBar onSend={send} onReceipt={sendReceipt} onRecording={sendRecording} onAddByHand={bookId ? () => setIsAddingByHand(true) : undefined} />
+      {isAddingByHand && bookId
+        ? <AddByHandSheet bookId={bookId} currency={activeBook.activeBook?.currency ?? 'BDT'} viewedMonth={ledgerMonth.month} onDismiss={() => setIsAddingByHand(false)} />
+        : null}
       <CurrencyPickerSheet />
     </View>
   );

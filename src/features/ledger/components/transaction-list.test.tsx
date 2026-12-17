@@ -172,7 +172,7 @@ describe('transactionList', () => {
     render(<TransactionList {...november} />);
 
     await screen.findByText('Lunch');
-    expect(screen.getByTestId('ledger-list').props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 64 }));
+    expect(screen.getByTestId('ledger-list').props.contentContainerStyle).toEqual(expect.objectContaining({ paddingBottom: 84 }));
   });
 
   it('shows 6 placeholder rows while loading the first time', async () => {

@@ -9,7 +9,7 @@ describe('outOfCreditsPaywall', () => {
     expect(screen.getByText('Keep talking to your ledger')).toBeOnTheScreen();
     expect(screen.getByTestId('out-of-credits-balance')).toHaveTextContent('You have 1 credit · voice needs ≈3 to start');
     expect(screen.getByText('Scan receipts in one tap')).toBeOnTheScreen();
-    expect(screen.getByText('Adding transactions by hand is always free.')).toBeOnTheScreen();
+    expect(screen.queryByText(/free/i)).toBeNull();
   });
 
   it('uses the plural for a zero balance', () => {

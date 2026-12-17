@@ -6,7 +6,9 @@ import { useIsFocused } from '@react-navigation/native';
 import * as React from 'react';
 import { Keyboard } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
+import { useStarterEntries } from '@/features/assistant/hooks/use-starter-entries';
 import { useAssistantStore } from '@/features/assistant/store/use-assistant-store';
+import { useStartersStore } from '@/features/assistant/store/use-starters-store';
 import { getDockLayout } from '@/features/assistant/utils/get-dock-layout';
 import { getDockMode } from '@/features/assistant/utils/get-dock-mode';
 import { getMessageLimit } from '@/features/assistant/utils/get-message-limit';
@@ -47,7 +49,12 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   const [isTyping, setIsTyping] = React.useState(false);
   const [rowWidth, setRowWidth] = React.useState(0);
   const [inputHeight, setInputHeight] = React.useState(48);
-  const trimmed = text.trim();
+  const entries = useStarterEntries();
+  const showStarters = useStartersStore(state => state.showStarters);
+  const setShowStarters = useStartersStore(state => state.setShowStarters);
+  const [canUndoHide, setCanUndoHide] = React.useState(false);
+  // With cards, the message is every card plus anything typed after "Add another".
+  const trimmed = entries.hasEntries ? entries.message(text) : text.trim();
   const maxChars = rateCard.data?.limits.maxMessageChars;
   const chatCredits = rateCard.data ? getChatCredits(rateCard.data) : undefined;
   const isChatOff = chatCredits === null;
@@ -85,7 +92,28 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
   const send = () => {
     onSend(trimmed);
     setText('');
+    entries.reset();
     closeKeyboard();
+  };
+
+  // × on the starters: off until turned on again (here with Undo, or in Settings).
+  React.useEffect(() => {
+    if (!canUndoHide)
+      return;
+    const timer = setTimeout(() => setCanUndoHide(false), 5000);
+    return () => clearTimeout(timer);
+  }, [canUndoHide]);
+  const starters = {
+    visible: mode === 'typing' && showStarters && !entries.entry && !text,
+    hide: () => {
+      setShowStarters(false);
+      setCanUndoHide(true);
+    },
+    canUndo: canUndoHide,
+    undo: () => {
+      setShowStarters(true);
+      setCanUndoHide(false);
+    },
   };
 
   // Home and Assistant both mount a bar; only the one on screen shows the paywall, once per refusal.
@@ -115,6 +143,10 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
       : null,
     text,
     trimmed,
+    entries,
+    starters,
+    /** A card still has blanks: the right button moves to the next one instead of sending. */
+    needsNext: entries.hasEntries && !entries.isReady,
     setText,
     isSending,
     voice,
@@ -129,7 +161,7 @@ export function useAiBar(onSend: (text: string) => void, onReceipt: (image: Rece
     isChatOff,
     maxChars,
     limit,
-    canSend: Boolean(trimmed) && !limit.isOverLimit && !isChatOff && !isSending,
+    canSend: Boolean(trimmed) && (!entries.hasEntries || entries.isReady) && !limit.isOverLimit && !isChatOff && !isSending,
     canSendVoice: voice.status === 'recording' || (voice.isReviewing && (voiceDraft === null || (Boolean(voiceDraft) && !limit.isOverLimit))),
     noticeCount: (voiceDraft ?? trimmed).length,
     isVoiceOff,

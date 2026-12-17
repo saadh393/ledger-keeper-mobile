@@ -24,6 +24,8 @@ export type SentenceSlotProps = {
   numeric?: boolean;
   /** Max lines before the value truncates. */
   lines?: number;
+  /** Type style of the value; see Sentence. */
+  textClassName?: string;
   disabled?: boolean;
   onPress?: () => void;
   accessibilityLabel: string;
@@ -41,7 +43,7 @@ const hitSlop = { top: 5, bottom: 5, left: 2, right: 2 };
  * with an accent border, bad = clay. Colours cross-fade in 160 ms; the value
  * swaps with a 4 dp rise, never while typing.
  */
-export function SentenceSlot({ text, state, wasEmpty = false, suffix, live, shake = 0, numeric, lines = 1, disabled, onPress, accessibilityLabel, accessibilityHint, testID }: SentenceSlotProps) {
+export function SentenceSlot({ text, state, wasEmpty = false, suffix, live, shake = 0, numeric, lines = 1, textClassName = 'text-hero/7', disabled, onPress, accessibilityLabel, accessibilityHint, testID }: SentenceSlotProps) {
   const colors = useThemeColors();
   const reducedMotion = useReducedMotion();
   const scale = useSharedValue(1);
@@ -86,7 +88,7 @@ export function SentenceSlot({ text, state, wasEmpty = false, suffix, live, shak
           live={live}
           numberOfLines={lines}
           containerStyle={{ flexShrink: 1 }}
-          className={`text-hero/7 ${light ? 'font-medium' : 'font-semibold'} ${numeric ? 'tabular-nums' : ''}`}
+          className={`${textClassName} ${light ? 'font-medium' : 'font-semibold'} ${numeric ? 'tabular-nums' : ''}`}
           style={{ color: tone.ink, fontVariant: numeric ? ['tabular-nums'] : undefined }}
         />
         {suffix
