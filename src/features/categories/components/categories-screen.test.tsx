@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import MockAdapter from 'axios-mock-adapter';
 import * as React from 'react';
 import { CategoriesScreen } from '@/features/categories/components/categories-screen';
+import { useHiddenCategoriesStore } from '@/features/categories/store/use-hidden-categories-store';
 import { TransactionCategoryPicker } from '@/features/ledger/components/transaction-category-picker';
 import { apiClient } from '@/lib/api/client';
 import { fireEvent, render, screen, waitFor, within } from '@/lib/test-utils';
@@ -24,6 +25,7 @@ describe('categoriesScreen', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
+    useHiddenCategoriesStore.setState({ hiddenIds: [] });
     mockApi = new MockAdapter(apiClient);
     queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false, networkMode: 'always' } },
@@ -66,12 +68,31 @@ describe('categoriesScreen', () => {
     expect(screen.queryByText('Salary')).toBeNull();
   });
 
-  it('marks built-in categories and hides their delete action', async () => {
+  it('shows each category with its icon and marks built-ins, which can be deleted but not renamed', async () => {
     renderScreen();
     expect(await screen.findByTestId('category-row-c-salary-built-in')).toHaveTextContent('Built-in');
-    expect(screen.queryByTestId('category-row-c-salary-delete')).toBeNull();
-    expect(screen.getByTestId('category-row-c-gifts-delete')).toBeOnTheScreen();
+    expect(screen.getByTestId('category-row-c-salary-icon')).toBeOnTheScreen();
+    expect(screen.getByTestId('category-row-c-salary-delete')).toBeOnTheScreen();
+    expect(screen.queryByTestId('category-row-c-salary-rename')).toBeNull();
+    expect(screen.getByTestId('category-row-c-gifts-rename')).toBeOnTheScreen();
     expect(screen.queryByTestId('category-row-c-gifts-built-in')).toBeNull();
+  });
+
+  it('deletes a built-in on this phone only: gone from the list and the picker, no server call', async () => {
+    renderScreen(undefined, true);
+    await screen.findByText('Salary');
+    showExpense();
+    expect(screen.getByTestId('category-item-Food')).toBeOnTheScreen();
+
+    fireEvent.press(screen.getByTestId('category-row-c-food-delete'));
+    expect(await screen.findByTestId('category-delete-sheet-body')).toHaveTextContent('You can’t undo this. Existing transactions keep this category name.');
+    fireEvent.press(screen.getByTestId('category-delete-sheet-confirm'));
+
+    await waitFor(() => expect(screen.queryByTestId('category-row-c-food')).toBeNull());
+    expect(screen.queryByTestId('category-item-Food')).toBeNull();
+    expect(screen.getByTestId('category-row-c-rent')).toBeOnTheScreen();
+    expect(mockApi.history.delete).toHaveLength(0);
+    expect(useHiddenCategoriesStore.getState().hiddenIds).toEqual(['c-food']);
   });
 
   it('shows placeholders while loading', () => {

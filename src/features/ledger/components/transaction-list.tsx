@@ -152,7 +152,7 @@ export function TransactionList({ month, firstDay, lastDay }: TransactionListPro
               />
             )}
         ListFooterComponent={items.length
-          ? <LedgerListFooter count={table.data.rows.length} shown={shownRows.length} stats={table.data.stats} locale={locale} currency={currency} />
+          ? <LedgerListFooter count={table.data.rows.length} shown={shownRows.length} locale={locale} />
           : null}
       />
       {actions.menuRow

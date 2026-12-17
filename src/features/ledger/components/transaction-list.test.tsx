@@ -154,17 +154,16 @@ describe('transactionList', () => {
     expect(title.props.ellipsizeMode).toBe('tail');
   });
 
-  it('shows a footer with the count and the month income and expense totals', async () => {
+  it('shows no totals footer under the list', async () => {
     mock.onGet('/books/book-1/table').reply(200, table([
       row({ id: 'Lunch', dateIso: today }),
       row({ id: 'Salary', dateIso: yesterday, kind: 'income' }),
     ], 25000, 18000));
     render(<TransactionList {...november} />);
 
-    expect(await screen.findByTestId('ledger-list-footer')).toBeOnTheScreen();
-    expect(screen.getByTestId('ledger-list-footer-count')).toHaveTextContent('Transactions2');
-    expect(screen.getByTestId('ledger-list-footer-income')).toHaveTextContent('Income৳25,000');
-    expect(screen.getByTestId('ledger-list-footer-expense')).toHaveTextContent('Expense৳18,000');
+    await screen.findByText('Lunch');
+    expect(screen.queryByTestId('ledger-list-footer-shown')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Transactions')).not.toBeOnTheScreen();
   });
 
   it('leaves room under the last row and footer', async () => {
@@ -193,7 +192,7 @@ describe('transactionList', () => {
     expect(await screen.findByTestId('ledger-list-empty')).toBeOnTheScreen();
     expect(screen.getByText('No transactions in November 2026')).toBeOnTheScreen();
     expect(screen.queryByRole('button')).not.toBeOnTheScreen();
-    expect(screen.queryByTestId('ledger-list-footer')).not.toBeOnTheScreen();
+    expect(screen.queryByTestId('ledger-list-footer-shown')).not.toBeOnTheScreen();
   });
 
   it('shows the empty state in Bangla', async () => {

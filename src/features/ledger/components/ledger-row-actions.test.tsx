@@ -276,7 +276,6 @@ describe('ledger row delete', () => {
     await waitFor(() => expect(screen.queryByText('Lunch')).not.toBeOnTheScreen());
     expect(api.mock.history.delete).toHaveLength(1);
     await waitFor(() => expect(api.mock.history.get.filter(request => request.url === tableUrl)).toHaveLength(2));
-    expect(screen.getByTestId('ledger-list-footer-count')).toHaveTextContent('Transactions1');
     expect(screen.queryByTestId('ledger-delete-sheet')).not.toBeOnTheScreen();
   });
 

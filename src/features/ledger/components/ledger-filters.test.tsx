@@ -295,7 +295,6 @@ describe('ledger search, filter and sort', () => {
     await waitFor(() => expect(rowTitles()).toEqual(['Lunch']));
 
     expect(statValues()).toEqual(before);
-    expect(screen.getByTestId('ledger-list-footer-income')).toHaveTextContent('Income৳50,300');
   });
 
   it('shows "No matching transactions" and Clear filters resets search and filter but not sort', async () => {
@@ -306,7 +305,7 @@ describe('ledger search, filter and sort', () => {
 
     expect(await screen.findByText('No matching transactions')).toBeOnTheScreen();
     expect(screen.queryByTestId('ledger-list-empty')).not.toBeOnTheScreen();
-    expect(screen.queryByTestId('ledger-list-footer')).not.toBeOnTheScreen();
+    expect(screen.queryByTestId('ledger-list-footer-shown')).not.toBeOnTheScreen();
 
     fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
 

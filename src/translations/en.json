@@ -498,6 +498,7 @@
     "delete": "Delete {{name}}",
     "deleteSheet": {
       "body": "Existing transactions keep this category name.",
+      "builtInBody": "You can’t undo this. Existing transactions keep this category name.",
       "cancel": "Cancel",
       "confirm": "Delete",
       "deleting": "Deleting…",
@@ -908,8 +909,7 @@
       "error": "Could not load transactions",
       "noMatches": "No matching transactions",
       "refreshError": "Could not refresh",
-      "shownOfTotal": "{{shown}} of {{total}} transactions",
-      "transactions": "Transactions"
+      "shownOfTotal": "{{shown}} of {{total}} transactions"
     },
     "monthPicker": {
       "nextYear": "Next year",
