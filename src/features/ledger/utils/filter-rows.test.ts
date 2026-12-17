@@ -70,7 +70,7 @@ describe('filterRows', () => {
   it('matches Bangla text in any field', () => {
     const bangla = [
       row({ id: 'bazar', name: 'বাজার', category: 'খাবার' }),
-      row({ id: 'rent', name: 'ভাড়া', note: 'বাসা' }),
+      row({ id: 'rent', name: 'ভাড়া', note: 'বাসাবাড়ি' }),
       row({ id: 'receipt', name: 'Receipt', items: [item('চাল')] }),
     ];
     expect(ids(bangla, { query: 'খাবার' })).toEqual(['bazar']);

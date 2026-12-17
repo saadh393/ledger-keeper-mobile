@@ -22,7 +22,7 @@ describe('sectionTopBar', () => {
   it('translates menu button label to Bangla', async () => {
     await act(() => i18n.changeLanguage('bn'));
     const onOpenMenu = jest.fn();
-    render(<SectionTopBar title="লেজার" onOpenMenu={onOpenMenu} />);
+    render(<SectionTopBar title="খাতা" onOpenMenu={onOpenMenu} />);
 
     const menuButton = screen.getByTestId('top-bar-menu-button');
     expect(menuButton.props.accessibilityLabel).toBe('মেনু খুলুন');

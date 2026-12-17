@@ -14,7 +14,7 @@ function loadI18n(languageTag: string) {
 
 describe('i18n', () => {
   it.each(['bn-BD', 'bn-IN'])('uses Bangla when the phone is set to %s', (tag) => {
-    expect(loadI18n(tag).t('home.title')).toBe('লেজার কিপার');
+    expect(loadI18n(tag).t('home.title')).toBe('Ledger Keeper');
   });
 
   it.each(['en-US', 'hi-IN', 'ar-SA'])('uses English when the phone is set to %s', (tag) => {

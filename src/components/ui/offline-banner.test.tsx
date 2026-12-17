@@ -257,7 +257,7 @@ describe('offlineBanner component', () => {
     const banner = screen.getByTestId('offline-banner');
     expect(banner.props.className).toContain('bg-wheat-200');
 
-    const text = screen.getByText('আপনি অফলাইনে আছেন');
+    const text = screen.getByText('ইন্টারনেট নেই');
     expect(text).toBeOnTheScreen();
     expect(text.props.className).toContain('text-ink-900');
     expect(text.props.className).toContain('text-label font-medium');

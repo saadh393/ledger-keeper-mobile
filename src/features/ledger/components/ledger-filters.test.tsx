@@ -162,7 +162,7 @@ describe('ledger search, filter and sort', () => {
   });
 
   it('searches Bangla text', async () => {
-    await renderLedger([row({ id: 'বাজার', category: 'খাবার' }), row({ id: 'ভাড়া', category: 'বাসা' })]);
+    await renderLedger([row({ id: 'বাজার', category: 'খাবার' }), row({ id: 'ভাড়া', category: 'বাসাবাড়ি' })]);
     await search('খাবার');
     await waitFor(() => expect(rowTitles()).toEqual(['বাজার']));
   });
@@ -281,7 +281,7 @@ describe('ledger search, filter and sort', () => {
     await renderLedger();
 
     fireEvent.press(screen.getByRole('tab', { name: 'আয়' }));
-    expect(screen.getByTestId('ledger-list-footer-shown')).toHaveTextContent('৪টির মধ্যে ২টি লেনদেন');
+    expect(screen.getByTestId('ledger-list-footer-shown')).toHaveTextContent('৪টার মধ্যে ২টা লেনদেন');
     fireEvent.press(screen.getByRole('button', { name: 'লেনদেন খুঁজুন' }));
     expect(screen.getByPlaceholderText('লেনদেন খুঁজুন')).toBeOnTheScreen();
   });

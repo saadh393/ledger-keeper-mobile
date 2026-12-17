@@ -63,8 +63,8 @@ describe('authScreen and EmailPasswordForm', () => {
       await i18n.changeLanguage('bn');
       try {
         render(<AuthScreen />);
-        expect(screen.getByTestId('auth-headline')).toHaveTextContent('আপনার টাকা, সহজ ভাষায়।');
-        expect(screen.getByText('গুগল দিয়ে চালিয়ে যান')).toBeOnTheScreen();
+        expect(screen.getByTestId('auth-headline')).toHaveTextContent('আপনার টাকার হিসাব, সহজ কথায়।');
+        expect(screen.getByText('Google দিয়ে চালু করুন')).toBeOnTheScreen();
         expect(screen.getByTestId('auth-divider-text')).toHaveTextContent('অথবা');
       }
       finally {

@@ -90,7 +90,7 @@ describe('text', () => {
     render(<Text testID="text" tx="home.title" />);
     expect(screen.getByTestId('text')).toHaveTextContent('Ledger Keeper');
     await act(() => i18n.changeLanguage('bn'));
-    expect(screen.getByTestId('text')).toHaveTextContent('লেজার কিপার');
+    expect(screen.getByTestId('text')).toHaveTextContent('Ledger Keeper');
   });
 
   it('falls back to the system font with the class weight when fonts fail to load', () => {

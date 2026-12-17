@@ -201,7 +201,7 @@ describe('transactionList', () => {
     await act(() => i18n.changeLanguage('bn'));
     render(<TransactionList {...november} />);
 
-    expect(await screen.findByText('নভেম্বর ২০২৬-এ কোনো লেনদেন নেই')).toBeOnTheScreen();
+    expect(await screen.findByText('নভেম্বর ২০২৬ মাসে কোনো লেনদেন নেই')).toBeOnTheScreen();
   });
 
   it('shows the error state with Retry, and Retry refetches', async () => {

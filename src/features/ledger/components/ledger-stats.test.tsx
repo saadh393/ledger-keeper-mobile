@@ -146,7 +146,7 @@ describe('ledgerStats', () => {
 
   it.each([
     { language: 'en', expected: ['৳12.3 Cr', '৳999 Cr', '+৳12.3 Cr'], netLabel: 'Net position, + ৳123,456,789' },
-    { language: 'bn', expected: ['৳১২.৩ কোটি', '৳৯৯৯ কোটি', '+৳১২.৩ কোটি'], netLabel: 'নিট অবস্থান, + ৳১২,৩৪,৫৬,৭৮৯' },
+    { language: 'bn', expected: ['৳১২.৩ কোটি', '৳৯৯৯ কোটি', '+৳১২.৩ কোটি'], netLabel: 'হাতে আছে, + ৳১২,৩৪,৫৬,৭৮৯' },
   ])('shows a large month compactly in $language with the exact value in the accessibility label', async ({ language, expected, netLabel }) => {
     mock.onGet('/books/book-1/table').reply(200, table([123456789, 9990000000, 123456789, 45.5]));
     await act(() => i18n.changeLanguage(language));
@@ -254,12 +254,12 @@ describe('ledgerStats', () => {
     expect(await screen.findByText('Savings rate')).toBeOnTheScreen();
     expect(screen.getByText('আয়')).toBeOnTheScreen();
     expect(screen.getByText('খরচ')).toBeOnTheScreen();
-    expect(screen.getByText('নিট')).toBeOnTheScreen();
-    expect(screen.queryByText('নিট অবস্থান')).not.toBeOnTheScreen();
+    expect(screen.getByText('হাতে')).toBeOnTheScreen();
+    expect(screen.queryByText('হাতে আছে')).not.toBeOnTheScreen();
     expect(cells().map(cell => cell.props.accessibilityLabel)).toEqual([
       'আয়, ৳১',
       'খরচ, ৳১',
-      'নিট অবস্থান, ৳০',
+      'হাতে আছে, ৳০',
       'Savings rate, ৳৫',
     ]);
   });

@@ -10,7 +10,7 @@ describe('sectionPlaceholder', () => {
   });
 
   it('renders section title in Bangla', () => {
-    render(<SectionPlaceholder title="ঋণ" />);
-    expect(screen.getByTestId('section-placeholder-title')).toHaveTextContent('ঋণ');
+    render(<SectionPlaceholder title="ধার-দেনা" />);
+    expect(screen.getByTestId('section-placeholder-title')).toHaveTextContent('ধার-দেনা');
   });
 });

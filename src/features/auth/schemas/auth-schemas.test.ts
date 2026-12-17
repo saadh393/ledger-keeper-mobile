@@ -112,21 +112,21 @@ describe('auth validation schemas', () => {
   describe('custom validation messages', () => {
     it('applies localized custom messages correctly', () => {
       const customSignIn = createSignInSchema({
-        emailRequired: 'ইমেইল আবশ্যক',
+        emailRequired: 'ইমেইল দিতে হবে',
         emailInvalid: 'বৈধ ইমেইল দিন',
-        passwordRequired: 'পাসওয়ার্ড আবশ্যক',
+        passwordRequired: 'পাসওয়ার্ড দিতে হবে',
       });
       const result = customSignIn.safeParse({ email: 'invalid', password: '' });
       expect(result.success).toBe(false);
       if (!result.success) {
         const issues = result.error.flatten().fieldErrors;
         expect(issues.email).toContain('বৈধ ইমেইল দিন');
-        expect(issues.password).toContain('পাসওয়ার্ড আবশ্যক');
+        expect(issues.password).toContain('পাসওয়ার্ড দিতে হবে');
       }
 
       const customSignUp = createSignUpSchema({
-        nameRequired: 'নাম আবশ্যক',
-        passwordMinLength: 'কমপক্ষে ৮ অক্ষর',
+        nameRequired: 'নাম দিতে হবে',
+        passwordMinLength: 'অন্তত ৮টা অক্ষর',
       });
       const signUpResult = customSignUp.safeParse({
         name: ' ',
@@ -136,8 +136,8 @@ describe('auth validation schemas', () => {
       expect(signUpResult.success).toBe(false);
       if (!signUpResult.success) {
         const issues = signUpResult.error.flatten().fieldErrors;
-        expect(issues.name?.[0]).toBe('নাম আবশ্যক');
-        expect(issues.password?.[0]).toBe('কমপক্ষে ৮ অক্ষর');
+        expect(issues.name?.[0]).toBe('নাম দিতে হবে');
+        expect(issues.password?.[0]).toBe('অন্তত ৮টা অক্ষর');
       }
     });
   });

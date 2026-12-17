@@ -115,7 +115,7 @@ describe('appDrawerContent', () => {
     it('translates app title to Bangla', async () => {
       await act(() => i18n.changeLanguage('bn'));
       renderDrawer();
-      expect(screen.getByTestId('drawer-app-title')).toHaveTextContent('লেজার কিপার');
+      expect(screen.getByTestId('drawer-app-title')).toHaveTextContent('Ledger Keeper');
     });
 
     it('renders book switcher with active book inside drawer slot and opens sheet on tap', async () => {
@@ -202,8 +202,8 @@ describe('appDrawerContent', () => {
       await act(() => i18n.changeLanguage('bn'));
       renderDrawer();
 
-      expect(screen.getByText('লেজার')).toBeOnTheScreen();
-      expect(screen.getByText('ঋণ')).toBeOnTheScreen();
+      expect(screen.getByText('খাতা')).toBeOnTheScreen();
+      expect(screen.getByText('ধার-দেনা')).toBeOnTheScreen();
       expect(screen.getByText('কিস্তি')).toBeOnTheScreen();
       expect(screen.getByText('ক্রেডিট')).toBeOnTheScreen();
       expect(screen.getByText('সেটিংস')).toBeOnTheScreen();

@@ -494,8 +494,8 @@ describe('bookSwitcher', () => {
 
       fireEvent.press(screen.getByTestId('book-switcher-trigger'));
 
-      expect(screen.getByTestId('book-switcher-sheet-title')).toHaveTextContent('বই পরিবর্তন');
-      expect(screen.getByTestId('book-item-default-b-personal')).toHaveTextContent('ডিফল্ট');
+      expect(screen.getByTestId('book-switcher-sheet-title')).toHaveTextContent('খাতা বদলান');
+      expect(screen.getByTestId('book-item-default-b-personal')).toHaveTextContent('মূল খাতা');
     });
 
     it('renders Bangla strings for error state and retry button', async () => {
@@ -509,7 +509,7 @@ describe('bookSwitcher', () => {
         expect(screen.getByTestId('book-switcher-error')).toBeOnTheScreen();
       });
 
-      expect(screen.getByTestId('book-switcher-error-message')).toHaveTextContent('বই লোড করা যায়নি');
+      expect(screen.getByTestId('book-switcher-error-message')).toHaveTextContent('খাতাগুলো আনা গেল না');
       expect(screen.getByTestId('book-switcher-retry')).toHaveTextContent('আবার চেষ্টা করুন');
     });
   });
