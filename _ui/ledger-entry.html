@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ledger entry · round 1</title>
-<meta name="claude:search" content="Clickable phone mock-ups comparing the current ledger screen of an Android money tracker with three design options for each of four changes: a one-line voice button, help for what to type, fixing voice transcript words, and adding transactions by hand for free. Tabs switch between the four changes; controls change phone width, text size, theme, user type and credits. A design review board of side-by-side phone prototypes.">
-
+<title>Ledger entry · round 2</title>
+<meta name="claude:search" content="Clickable phone mock-ups for an Android money tracker's ledger screen: a one-line voice button, starter chips above the text field with three ideas for showing AI result cards, a caret fix for editing voice text, and a number-pad sheet for adding a transaction by hand with coloured category icons and an easy date picker. Tabs switch between the four changes; controls change phone width, text size, theme and credits. A design review board of side-by-side phone prototypes.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 /* Tokens mirror src/lib/theme/colors.ts and src/global.css. Motion mirrors src/lib/theme/motion.ts (see _ui/DESIGN_SYSTEM.md). */
@@ -19,6 +18,15 @@
   --wheat-500: #f9ab00; --wheat-200: #fef7e0; --wheat-700: #b06000;
   --page: #e9edf2; --frame: #c9ced6; --shadow: rgba(0,0,0,.14);
   --glass: rgba(255,255,255,.7); --glass-edge: rgba(0,0,0,.08);
+  /* Proposed category tones (new): one hue per category group. */
+  --orange-bg: #fde7d9; --orange-fg: #c2410c;
+  --teal-bg: #d5f0f3; --teal-fg: #0e7490;
+  --violet-bg: #ece4fb; --violet-fg: #6d28d9;
+  --pink-bg: #fce4ec; --pink-fg: #be185d;
+  --amber-bg: #fdf0c4; --amber-fg: #a16207;
+  --slate-bg: #e2e8f0; --slate-fg: #475569;
+  --green-bg: #d9f2df; --green-fg: #15803d;
+  --gray-bg: #eceef1; --gray-fg: #5f6368;
   /* System keyboard mock only, not app colours. */
   --kb: #e3e6ea; --kbkey: #ffffff;
   --font: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -42,6 +50,14 @@
   --wheat-500: #fdd663; --wheat-200: #3a2f0b; --wheat-700: #fdd663;
   --page: #0b0b0c; --frame: #2a2c2f; --shadow: rgba(0,0,0,.6);
   --glass: rgba(255,255,255,.08); --glass-edge: rgba(255,255,255,.16);
+  --orange-bg: #3d2414; --orange-fg: #fdba8c;
+  --teal-bg: #0f2f35; --teal-fg: #7dd3e0;
+  --violet-bg: #2b2147; --violet-fg: #c4b5fd;
+  --pink-bg: #3d1828; --pink-fg: #f9a8d4;
+  --amber-bg: #3a2d0c; --amber-fg: #fcd34d;
+  --slate-bg: #263041; --slate-fg: #cbd5e1;
+  --green-bg: #12301b; --green-fg: #86efac;
+  --gray-bg: #2a2c2f; --gray-fg: #bdc1c6;
   --kb: #1b1c1e; --kbkey: #333538;
   color-scheme: dark;
 }
@@ -52,6 +68,7 @@ html, body { margin: 0; }
 body { background: var(--page); color: var(--ink-900); font-family: var(--font); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; transition: background-color var(--t-color) var(--ease-color); }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .num { font-variant-numeric: tabular-nums; }
 [hidden] { display: none !important; }
@@ -71,9 +88,12 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .tab { padding: 8px 16px; border-radius: 999px; background: var(--paper-200); font-size: 13px; font-weight: 600; color: var(--ink-700); display: inline-flex; gap: 8px; align-items: center; transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), transform var(--t-press) var(--spring-press); }
 .tab:active { transform: scale(.97); }
 .tab b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--paper-100); }
+.tab i { font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--forest-100); color: var(--forest-500); }
 .tab[aria-selected="true"] { background: var(--selected); color: var(--on-selected); }
-.ask { margin: 16px 24px 0; padding: 12px 16px; border-radius: 16px; background: var(--surface-container); color: var(--ink-700); max-width: 900px; font-size: 13px; line-height: 18px; }
+.ask { margin: 16px 24px 0; padding: 12px 16px; border-radius: 16px; background: var(--surface-container); color: var(--ink-700); max-width: 940px; font-size: 13px; line-height: 18px; }
 .ask b { color: var(--ink-900); }
+.ask p { margin: 0; }
+.ask p + p { margin-top: 6px; }
 
 .strip { overflow-x: auto; padding: 16px 24px 40px; display: flex; gap: 20px; scroll-snap-type: x proximity; }
 .col { flex: 0 0 calc(var(--pw) * 1px + 16px); min-width: 320px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 12px; }
@@ -82,6 +102,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .tag { font-size: 11px; line-height: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--paper-200); color: var(--ink-500); }
 .tag.new { background: var(--selected); color: var(--on-selected); }
 .tag.bug { background: var(--clay-100); color: var(--clay-500); }
+.tag.ok { background: var(--forest-100); color: var(--forest-500); }
 .replay { font-size: 12px; font-weight: 600; color: var(--accent); padding: 4px 8px; border-radius: 999px; }
 .why { margin: 0; padding-left: 18px; color: var(--ink-700); font-size: 13px; line-height: 18px; min-height: 110px; }
 .why li + li { margin-top: 2px; }
@@ -92,7 +113,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 /* Phone */
 .phone { position: relative; width: calc(var(--pw) * 1px + 16px); height: 760px; border-radius: 40px; border: 8px solid var(--frame); background: var(--paper-100); overflow: hidden; transition: background-color var(--t-color) var(--ease-color); }
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
-.screen button { transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), opacity var(--t-color) var(--ease-color); }
+.screen button { transition: transform var(--t-press) var(--spring-press), background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), opacity var(--t-color) var(--ease-color), box-shadow var(--t-color) var(--ease-color); }
 .screen button:active:not(:disabled) { transform: scale(.97); }
 .t-cap { font-size: calc(11px * var(--fs)); line-height: calc(14px * var(--fs)); }
 .t-meta { font-size: calc(12px * var(--fs)); line-height: calc(16px * var(--fs)); }
@@ -104,6 +125,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .t-head { font-size: calc(24px * var(--fs)); line-height: calc(32px * var(--fs)); }
 .t-display { font-size: calc(32px * var(--fs)); line-height: calc(40px * var(--fs)); }
 .ink5 { color: var(--ink-500); } .ink7 { color: var(--ink-700); }
+.clay { color: var(--clay-500); } .forest { color: var(--forest-500); }
 
 .sbar { flex: none; height: 28px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; color: var(--ink-700); font-weight: 600; }
 .sb-r { display: inline-flex; gap: 4px; align-items: center; }
@@ -128,6 +150,7 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .lrow.new { animation: rowIn calc(1400ms * var(--slow)) var(--ease-color) both; }
 @keyframes rowIn { 0% { opacity: 0; transform: translateY(8px) scale(.98); filter: blur(2px); background: var(--selected); } 25% { opacity: 1; transform: none; filter: none; background: var(--selected); } 100% { background: transparent; } }
 .ttile { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.ttile.sm { width: 28px; height: 28px; border-radius: 9px; }
 .ttile.expense { background: var(--clay-100); color: var(--clay-500); }
 .ttile.income { background: var(--forest-100); color: var(--forest-500); }
 .lr-mid { flex: 1; min-width: 0; }
@@ -143,65 +166,88 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .dock { position: relative; display: flex; align-items: flex-end; gap: 8px; }
 .dock.rec { justify-content: center; align-items: center; gap: 28px; height: 48px; }
 .dslot { width: 48px; height: 48px; border-radius: 24px; flex: none; display: grid; place-items: center; background: var(--surface-container); color: var(--ink-700); }
-.dslot.send, .dslot.save { background: var(--accent); color: var(--on-accent); }
+.dslot.send { background: var(--accent); color: var(--on-accent); }
 .dslot.glass { background: var(--glass); border: 1px solid var(--glass-edge); color: var(--ink-900); }
-.dslot.expense { background: var(--clay-100); color: var(--clay-500); }
-.dslot.income { background: var(--forest-100); color: var(--forest-500); }
 .dcenter { flex: 1; min-width: 0; height: 48px; overflow: hidden; border-radius: 24px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; gap: 10px; padding: 0 16px 0 6px; text-align: left; }
 .micdot { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--on-accent); color: var(--accent); }
 .speak { flex: 0 1 auto; min-width: 0; font-weight: 700; }
 .dcenter[data-fit] .speak { flex: none; white-space: nowrap; }
-.ex, .one { position: relative; flex: 1 1 0; min-width: 0; height: calc(20px * var(--fs)); overflow: hidden; }
-.ex { opacity: .75; }
-.ex > span, .one > span, .phx > span { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ex > span { top: calc(2px * var(--fs)); }
-.one b { font-weight: 700; }
-.one i { font-style: normal; font-weight: 500; opacity: .8; }
+.ex { position: relative; flex: 1 1 0; min-width: 0; height: calc(20px * var(--fs)); overflow: hidden; opacity: .75; }
+.ex > span { position: absolute; left: 0; right: 0; top: calc(2px * var(--fs)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dinput { position: relative; flex: 1; min-width: 0; min-height: 48px; border-radius: 24px; border: 1px solid var(--border-strong); background: var(--surface-container); display: flex; align-items: center; }
-.dinput textarea, .dinput input { position: relative; z-index: 1; display: block; width: 100%; border: 0; outline: 0; background: transparent; resize: none; padding: 11px 16px; color: var(--ink-900); max-height: 136px; caret-color: var(--accent); }
-.dinput textarea::placeholder, .dinput input::placeholder { color: var(--ink-500); }
-.dinput.amt input { padding-left: 4px; }
-.dinput.amt .cur { padding-left: 16px; }
-.phx { position: absolute; left: 16px; right: 16px; top: 11px; height: calc(24px * var(--fs)); overflow: hidden; color: var(--ink-500); pointer-events: none; transition: opacity var(--t-color) var(--ease-color); }
-.dinput.filled .phx { opacity: 0; }
+.dinput textarea { position: relative; z-index: 1; display: block; width: 100%; border: 0; outline: 0; background: transparent; resize: none; padding: 11px 16px; color: var(--ink-900); max-height: 136px; caret-color: var(--accent); }
+.dinput textarea::placeholder { color: var(--ink-500); }
 .ghost { position: absolute; inset: 0; z-index: 2; padding: 11px 16px; white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
 .ghost .gt { color: transparent; }
 .ghost .gs { pointer-events: auto; color: var(--ink-500); display: inline; text-align: left; padding: 0; }
 .ghost .gs:hover { text-decoration: underline dotted; }
-.dhint { margin-top: 6px; text-align: center; color: var(--ink-500); }
-.dhint.free { color: var(--forest-500); }
 
 /* Collapse (height on morph) */
 .coll { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--t-morph) var(--spring-morph), opacity calc(200ms * var(--slow)) var(--ease-color); }
 .coll.off { grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows calc(260ms * var(--slow)) var(--ease-color), opacity calc(120ms * var(--slow)) var(--ease-color); }
 .coll > div { overflow: hidden; min-height: 0; }
 
-/* 2B starters */
-.starters { display: flex; gap: 8px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; }
-.chip { min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--paper-100); border: 1px solid var(--border-strong); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-900); white-space: nowrap; flex: none; }
+/* 2: starters */
+.strow { display: flex; align-items: center; gap: 4px; padding-bottom: 8px; }
+.starters { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent); padding-right: 16px; }
+.chip { min-height: 36px; padding: 0 12px; border-radius: 999px; background: var(--surface-container); border: 1px solid transparent; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--ink-900); white-space: nowrap; flex: none; }
 .chip svg { color: var(--ink-700); }
-.chip.sm { min-height: 32px; padding: 0 10px; }
-.chip.set { background: var(--selected); border-color: transparent; color: var(--on-selected); }
-.chip.set svg { color: inherit; }
-.starters .chip { background: var(--surface-container); border-color: transparent; }
+.hidebtn { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink-500); }
+.snack { position: absolute; left: 12px; right: 12px; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 6px 6px 16px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-container); color: var(--ink-900); box-shadow: 0 4px 12px var(--shadow); z-index: 5; }
+.snack span { flex: 1; min-width: 0; }
+.snack button { padding: 8px 12px; border-radius: 999px; color: var(--accent); font-weight: 700; }
 
-/* 2C coach */
-.coach { background: var(--surface-container); border-radius: 20px; padding: 12px 12px 10px; margin-bottom: 8px; }
-.coach-h { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-.coach-h span { flex: 1; font-weight: 600; color: var(--ink-900); }
-.cx { width: 28px; height: 28px; margin: -4px -4px -4px 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-500); }
-.parts { display: flex; gap: 6px; }
-.part { flex: 1; min-width: 0; border-radius: 14px; padding: 8px 10px; background: var(--paper-100); transition: background-color var(--t-color) var(--ease-color); }
-.part b { display: flex; align-items: center; gap: 4px; font-weight: 600; color: var(--ink-500); }
-.part .pv { display: block; color: var(--ink-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-.part .pk { display: none; }
-.part.ok { background: var(--forest-100); }
-.part.ok b, .part.ok .pv { color: var(--forest-500); }
-.part.ok .pv { font-weight: 700; }
-.part.ok .pk { display: inline-grid; }
-.coach-f { margin-top: 8px; color: var(--ink-500); }
-.coach-f.ok { color: var(--forest-500); font-weight: 600; }
-.coach.q .part { opacity: .45; }
+/* 2A sentence card (approved fill-the-sentence pattern) */
+.scard { background: var(--surface-container); border-radius: 24px; margin-bottom: 8px; padding-bottom: 8px; }
+.card-head { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 10px 8px 0 14px; }
+.tile { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--wheat-200); color: var(--wheat-700); flex: none; }
+.tile.done { background: var(--forest-100); color: var(--forest-500); }
+.label { flex: 1; min-width: 0; font-weight: 500; color: var(--ink-700); }
+.count { flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px; border-radius: 999px; background: var(--wheat-200); color: var(--wheat-700); font-weight: 600; }
+.count.ready { background: var(--forest-100); color: var(--forest-500); }
+.cx { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-500); flex: none; }
+.sentence { margin: 6px 14px 4px; font-weight: 500; color: var(--ink-700); }
+.slot { display: inline-flex; align-items: center; min-height: calc(32px * var(--fs)); padding: 0 9px; margin: 2px 1px; border-radius: 12px; font-weight: 700; color: var(--ink-900); vertical-align: baseline; border: 1.5px solid transparent; background: var(--paper-100); }
+.slot.empty { color: var(--wheat-700); background: var(--wheat-200); border-style: dashed; border-color: color-mix(in srgb, var(--wheat-700) 55%, transparent); font-weight: 500; }
+.slot.active { border-style: solid; border-color: var(--accent); background: var(--selected); color: var(--on-selected); }
+
+/* 2B preview */
+.pv { background: var(--surface-container); border-radius: 20px; padding: 8px 14px 4px; margin-bottom: 8px; }
+.pv-cap { margin: 0; color: var(--ink-500); font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.pv.ghosted .pv-body { opacity: .55; }
+.pv .lrow { min-height: 48px; padding: 6px 0; }
+.debt { display: flex; align-items: center; gap: 12px; padding: 8px 0 10px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; font-weight: 800; background: var(--selected); color: var(--on-selected); }
+.bars { display: flex; align-items: flex-end; gap: 5px; height: 44px; padding: 6px 0 10px; }
+.bars i { flex: 1; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 55%, transparent); }
+.bars i:last-child { background: var(--accent); }
+.qtitle { padding-top: 6px; font-weight: 600; }
+
+/* 2C mini artifact starters */
+.mcard { flex: none; width: calc(150px * var(--fs)); text-align: left; border-radius: 16px; background: var(--surface-container); padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.mcard .cap { color: var(--ink-500); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.mbody { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mbody .mt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.mbody b { flex: none; font-weight: 700; }
+.mbody .avatar { width: 28px; height: 28px; font-size: 12px; }
+.mbars { display: flex; align-items: flex-end; gap: 3px; height: 28px; width: 44px; flex: none; }
+.mbars i { flex: 1; border-radius: 2px; background: var(--accent); opacity: .6; }
+
+/* Settings */
+.set-h { margin: 8px 16px 12px; font-weight: 700; }
+.set-sec { margin: 16px 16px 6px; color: var(--ink-500); font-weight: 600; }
+.set-card { margin: 0 16px; background: var(--surface-container); border-radius: 20px; overflow: hidden; }
+.set-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 16px; width: 100%; text-align: left; color: var(--ink-700); }
+.set-row + .set-row { border-top: 1px solid var(--border); }
+.set-row .st { flex: 1; min-width: 0; color: var(--ink-900); }
+.set-row .st b { display: block; font-weight: 600; }
+.set-row .st span { display: block; color: var(--ink-500); }
+.set-row.hl { animation: hl calc(1200ms * var(--slow)) var(--ease-color); }
+@keyframes hl { 0%, 40% { background: var(--selected); } 100% { background: transparent; } }
+.sw { width: 52px; height: 32px; border-radius: 999px; flex: none; background: var(--paper-200); border: 2px solid var(--border-strong); position: relative; }
+.sw::after { content: ""; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink-500); transition: transform var(--t-indicator) var(--spring-indicator), width var(--t-indicator) var(--spring-indicator), background-color var(--t-color) var(--ease-color); }
+.sw[aria-checked="true"] { background: var(--accent); border-color: var(--accent); }
+.sw[aria-checked="true"]::after { transform: translateX(18px); top: 2px; left: 4px; width: 24px; height: 24px; background: var(--on-accent); }
 
 /* Keyboard mock */
 .kb { flex: none; height: 232px; background: var(--kb); padding: 8px 4px 4px; display: flex; flex-direction: column; gap: 8px; user-select: none; }
@@ -214,18 +260,11 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 /* Voice panel (src/features/voice/components/voice-panel.tsx) */
 .vglow { position: absolute; left: 0; right: 0; bottom: 0; height: 440px; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--accent) 18%, var(--paper-100)) 0%, var(--paper-100) 58%, color-mix(in srgb, var(--paper-100) 0%, transparent) 100%); }
 .vpanel { position: absolute; left: 12px; right: 12px; bottom: 100%; padding-bottom: 6px; }
-.vlive { padding: 0 12px 12px; text-align: center; }
+.vlive { padding: 0 12px 12px; text-align: center; cursor: text; }
 .vwords { color: var(--ink-900); }
-.vlive.js-editall { cursor: text; }
-.w { border-radius: 6px; padding: 1px 0; }
-.vlive:not(.js-editall) .w { cursor: text; }
-.vlive:not(.js-editall) .w:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .editpill { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; background: var(--surface-container); color: var(--ink-500); }
 .vstatus { text-align: center; color: var(--ink-500); padding-bottom: 14px; }
-.vta { display: block; width: 100%; border: 0; outline: 0; background: transparent; resize: none; padding: 4px 24px; color: var(--ink-900); caret-color: var(--accent); }
-.vta.center { text-align: center; }
-.vfield { margin: 0 0 12px; border-radius: 16px; background: var(--surface-container); border: 1.5px solid var(--accent); padding: 6px 0; }
-.vfield .vta { padding: 4px 14px; }
+.vta { display: block; width: 100%; border: 0; outline: 0; background: transparent; resize: none; padding: 4px 24px; color: var(--ink-900); caret-color: var(--accent); text-align: center; }
 .vta::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
 .orb { position: relative; width: 64px; height: 64px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--ink-900); }
 .orb.glass { background: var(--glass); border: 1px solid var(--glass-edge); }
@@ -235,41 +274,21 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .wave i { width: 4px; height: 30%; border-radius: 2px; background: var(--accent); animation: wv calc(800ms * max(var(--slow), .01)) ease-in-out infinite alternate; }
 .wave i:nth-child(2) { animation-delay: -200ms; } .wave i:nth-child(3) { animation-delay: -500ms; } .wave i:nth-child(4) { animation-delay: -300ms; } .wave i:nth-child(5) { animation-delay: -650ms; }
 @keyframes wv { to { height: 100%; } }
-.wstrip { flex: none; height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--kb); border-bottom: 1px solid var(--border); }
-.wstrip .sbtn { width: 40px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--ink-900); background: var(--kbkey); }
-.wstrip .slabel { flex: 1; min-width: 0; text-align: center; color: var(--ink-700); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wstrip .slabel b { color: var(--ink-900); }
 
 /* Toast (dock notice) */
 .toasts { position: absolute; left: 16px; right: 16px; top: 40px; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
 .toast { padding: 10px 16px; border-radius: 16px; background: var(--surface-container); border: 1px solid var(--border); color: var(--ink-900); box-shadow: 0 4px 12px var(--shadow); text-align: center; }
 
-/* 4: + button, sheets, manual dock */
+/* 4: + button and sheets */
 .fab { position: absolute; right: 16px; bottom: calc(100% + 12px); width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: var(--selected); color: var(--on-selected); box-shadow: 0 4px 12px var(--shadow); }
 .ov { position: absolute; inset: 0; z-index: 20; }
 .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
-.sheet { position: absolute; left: 0; right: 0; bottom: -40px; max-height: calc(100% - 24px); overflow-y: auto; background: var(--surface-container); border-radius: 28px 28px 0 0; padding: 8px 16px 56px; scrollbar-width: none; }
-.handle { width: 32px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 4px auto 14px; }
-.sh-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-.sh-head h3 { margin: 0; flex: 1; font-weight: 700; }
-.free { padding: 2px 10px; border-radius: 999px; background: var(--forest-100); color: var(--forest-500); font-weight: 700; }
-.segc { display: flex; background: var(--paper-200); border-radius: 999px; padding: 3px; margin-bottom: 14px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: -40px; max-height: calc(100% + 16px); overflow-y: auto; background: var(--surface-container); border-radius: 28px 28px 0 0; padding: 8px 16px 52px; scrollbar-width: none; }
+.handle { width: 32px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 4px auto 12px; }
+.segc { display: flex; background: var(--paper-200); border-radius: 999px; padding: 3px; margin-bottom: 8px; }
 .segc button { flex: 1; min-height: 38px; border-radius: 999px; font-weight: 600; color: var(--ink-700); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.segc button[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); }
 .segc button[aria-pressed="true"][data-k="expense"] { background: var(--clay-100); color: var(--clay-500); }
 .segc button[aria-pressed="true"][data-k="income"] { background: var(--forest-100); color: var(--forest-500); }
-.fgrp { margin-bottom: 12px; }
-.fgrp > label { display: block; margin-bottom: 4px; color: var(--ink-900); font-weight: 500; }
-.fld { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--paper-100); display: flex; align-items: center; gap: 8px; padding: 0 14px; text-align: left; color: var(--ink-900); transition: border-color var(--t-color) var(--ease-color); }
-.fld:focus-within { border-color: var(--accent); }
-.fld.err { border-color: var(--clay-500); }
-.fld input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 10px 0; color: var(--ink-900); }
-.fld input::placeholder { color: var(--ink-500); }
-.fld .ct { flex: 1; min-width: 0; }
-.fld .ct.ph { color: var(--ink-500); }
-.ferr { margin: 4px 0 0; color: var(--clay-500); min-height: 0; }
-.ferr:empty { display: none; }
-.catchips { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
 .btn { position: relative; min-height: 48px; padding: 0 16px; border-radius: 999px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn.block { width: 100%; }
 .btn.primary { background: var(--accent); color: var(--on-accent); }
@@ -283,31 +302,63 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 .perks li { display: flex; gap: 10px; align-items: center; }
 .perks svg { color: var(--accent); }
 .center { text-align: center; }
-.padamt { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 4px 0 12px; font-weight: 700; }
+
+/* 4B number pad sheet */
+.padamt { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 2px 0 0; font-weight: 700; }
 .padamt .cur { color: var(--ink-500); }
 .padamt .v.zero { color: var(--ink-500); }
-.padrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
-.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 12px; }
+.notewrap { display: flex; justify-content: center; min-height: 40px; margin-bottom: 4px; align-items: center; }
+.notechip { min-height: 32px; max-width: 100%; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+.notechip.filled { background: var(--paper-100); color: var(--ink-900); padding: 0 2px 0 12px; }
+.notechip .nt { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: inherit; font-weight: 600; }
+.notechip .nt span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nx { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-500); flex: none; }
+.notefield { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--accent); background: var(--paper-100); display: flex; align-items: center; gap: 4px; padding: 0 4px 0 14px; }
+.notefield input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 10px 0; color: var(--ink-900); }
+.notefield input::placeholder { color: var(--ink-500); }
+.secrow { display: flex; align-items: center; gap: 8px; margin: 4px 2px 4px; color: var(--ink-500); font-weight: 600; }
+.secrow span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.secrow b { color: var(--ink-900); }
+.cgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px 4px; }
+.ctile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px 4px; border-radius: 16px; min-width: 0; }
+.cdot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--bg); color: var(--fg); transition: background-color var(--t-color) var(--ease-color), color var(--t-color) var(--ease-color), box-shadow var(--t-color) var(--ease-color); }
+.ctile.set .cdot { background: var(--fg); color: var(--bg); box-shadow: 0 0 0 3px var(--surface-container), 0 0 0 5px var(--fg); }
+.cname { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-700); font-weight: 500; }
+.ctile.set .cname { color: var(--ink-900); font-weight: 700; }
+.ctile.all .cdot { background: var(--paper-200); color: var(--ink-700); }
+.dsel { display: flex; gap: 6px; margin: 8px 0 4px; }
+.dsel button { flex: 1; min-width: 0; min-height: 40px; border-radius: 999px; background: var(--paper-100); border: 1px solid var(--border); font-weight: 600; color: var(--ink-700); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; white-space: nowrap; }
+.dsel button span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dsel button[aria-pressed="true"] { background: var(--selected); border-color: transparent; color: var(--on-selected); }
+.zone { min-height: 232px; margin: 8px 0 12px; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .keypad button { height: 50px; border-radius: 16px; background: var(--paper-100); font-weight: 600; color: var(--ink-900); display: grid; place-items: center; }
-.modesw { display: flex; justify-content: center; margin-bottom: 8px; }
-.modesw .segc { margin: 0; padding: 3px; }
-.modesw .segc button { min-height: 32px; padding: 0 12px; flex: none; }
-.modesw .ms { font-weight: 500; opacity: .75; }
-.mtray { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; align-items: center; }
-.vsep { width: 1px; height: 20px; background: var(--border-strong); flex: none; margin: 0 2px; }
+.zhead { display: flex; align-items: center; gap: 6px; min-height: 40px; margin-bottom: 4px; }
+.zhead .zt { flex: 1; min-width: 0; font-weight: 700; }
+.zhead .zt.c { text-align: center; }
+.zbtn { min-width: 36px; height: 36px; padding: 0 10px; border-radius: 999px; display: grid; place-items: center; color: var(--accent); font-weight: 700; }
+.zbtn.ic { padding: 0; color: var(--ink-900); background: var(--paper-100); }
+.zbtn:disabled { opacity: .35; }
+.allcats { max-height: 188px; overflow-y: auto; scrollbar-width: none; }
+.grp { margin: 6px 2px 2px; color: var(--ink-500); font-weight: 700; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal .wd { color: var(--ink-500); font-weight: 600; padding: 4px 0; }
+.cal button { height: 36px; border-radius: 50%; font-weight: 600; color: var(--ink-900); }
+.cal button.today { color: var(--accent); }
+.cal button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.cal button:disabled { color: var(--ink-500); opacity: .4; }
 </style>
 </head>
 <body>
 <header class="top">
   <div>
-    <h1>Ledger entry <span class="tag new">Round 1</span></h1>
-    <p>Four requests, one tab each. In every tab, the first phone is the app today and A, B, C are options. Pick one per tab, or mix. All phones are live: tap, type, save. The keyboard keys work too.</p>
+    <h1>Ledger entry <span class="tag new">Round 2</span></h1>
+    <p>Your round 1 picks are applied. Approved parts are marked green. Tab 2 has three ideas for result cards on the starters, and tab 4 has the reworked number pad. All phones are live, and the keyboard keys work too.</p>
   </div>
   <div class="controls">
     <div class="ctl">Theme <div class="tog" id="theme"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div></div>
     <div class="ctl">Phone width <div class="tog" id="pw"><button data-v="300" aria-pressed="false">300</button><button data-v="320" aria-pressed="false">320</button><button data-v="360" aria-pressed="true">360</button><button data-v="412" aria-pressed="false">412</button></div></div>
     <div class="ctl">Text size <div class="tog" id="fs"><button data-v="1" aria-pressed="true">100%</button><button data-v="1.15" aria-pressed="false">115%</button><button data-v="1.3" aria-pressed="false">130%</button></div></div>
-    <div class="ctl">User <div class="tog" id="user"><button data-v="new" aria-pressed="true">New</button><button data-v="returning" aria-pressed="false">Returning</button></div></div>
     <div class="ctl">Credits <div class="tog" id="credits"><button data-v="120" aria-pressed="true">120</button><button data-v="0" aria-pressed="false">0</button></div></div>
     <div class="ctl">Motion <div class="tog" id="slow"><button data-v="1" aria-pressed="true">Normal</button><button data-v="4" aria-pressed="false">Slow ×4</button></div></div>
     <button class="chrome-btn" id="resetAll">Reset all</button>
@@ -315,26 +366,29 @@ code { font-size: 12px; background: var(--paper-200); padding: 1px 5px; border-r
 </header>
 
 <nav class="tabs" role="tablist">
-  <button class="tab" role="tab" data-tab="1" aria-selected="true"><b>1</b>“Tap to speak” on one line</button>
-  <button class="tab" role="tab" data-tab="2" aria-selected="false"><b>2</b>Help with what to type</button>
-  <button class="tab" role="tab" data-tab="3" aria-selected="false"><b>3</b>Fix voice words</button>
-  <button class="tab" role="tab" data-tab="4" aria-selected="false"><b>4</b>Add by hand · free</button>
+  <button class="tab" role="tab" data-tab="1" aria-selected="true"><b>1</b>“Tap to speak” on one line <i>Approved</i></button>
+  <button class="tab" role="tab" data-tab="2" aria-selected="false"><b>2</b>Starters + result cards</button>
+  <button class="tab" role="tab" data-tab="3" aria-selected="false"><b>3</b>Fix voice words <i>Approved</i></button>
+  <button class="tab" role="tab" data-tab="4" aria-selected="false"><b>4</b>Add by hand</button>
 </nav>
 
 <section id="s1" role="tabpanel">
-  <p class="ask"><b>Request:</b> on a small phone, “Tap to speak” breaks into two lines. It must stay on one line at every width. Try width <b>300</b> or <b>320</b> and text <b>130%</b>. The line under each phone measures the label.</p>
+  <div class="ask"><p><b>Approved: A · Label first.</b> “Tap to speak” never wraps. The example shows only when it has 56 dp or more. Change the width and text size to check it.</p></div>
   <div class="strip"></div>
 </section>
 <section id="s2" role="tabpanel" hidden>
-  <p class="ask"><b>Request:</b> when the text field opens, a new user does not know what to type. Set User to <b>Returning</b> to see what stays after the first days. The keyboard is open in every phone; type with your own keyboard or the mock one.</p>
+  <div class="ask">
+    <p><b>Approved: starters.</b> The × at the end of the chips hides them and you can undo. Settings has a switch that turns them on or off. The first two phones are linked.</p>
+    <p><b>New: result cards (“artifacts”) on the same field.</b> A turns a starter into the approved fill-the-sentence card. B shows a live preview of the card you will get. C makes each starter a small copy of its result card. Pick one, or none.</p>
+  </div>
   <div class="strip"></div>
 </section>
 <section id="s3" role="tabpanel" hidden>
-  <p class="ask"><b>Request:</b> after “Tap to edit” in the voice panel, the caret cannot be moved, so a word cannot be fixed. The AI heard <b>405</b> but you said <b>450</b>: try to fix it in each phone. The caret bug itself is a code fix in every option; the options change how editing looks and works.</p>
+  <div class="ask"><p><b>Approved: keep today’s look, fix the caret.</b> The AI heard <b>405</b> but you said <b>450</b>. In the fixed phone, tap the “405” in the live text: editing opens with the caret there. You can also tap anywhere in the text to move the caret.</p></div>
   <div class="strip"></div>
 </section>
 <section id="s4" role="tabpanel" hidden>
-  <p class="ask"><b>Request:</b> let users add a transaction by hand, without voice, typing or camera. By hand is always free; AI uses credits. Set Credits to <b>0</b> and tap “Tap to speak” to see the out-of-credits path. Saved rows appear in the list.</p>
+  <div class="ask"><p><b>Number pad, round 2.</b> Categories are in groups, and each group has its own colour. The most-used ones show first, and “All” opens the full list. The date has Today, Yesterday and a calendar. You can close the note. The sheet does not say “free” anywhere. Set Credits to <b>0</b> and tap “Tap to speak” to see the out-of-credits path.</p></div>
   <div class="strip"></div>
 </section>
 
@@ -343,9 +397,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const rootCss = getComputedStyle(document.documentElement);
 const SPR = { morph: rootCss.getPropertyValue('--spring-morph').trim(), ind: rootCss.getPropertyValue('--spring-indicator').trim() };
-const S = { pw: 360, fs: 1, slow: 1, credits: 120, user: 'new' };
+const S = { pw: 360, fs: 1, slow: 1, credits: 120, starters: true };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ms = n => n * S.slow;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
 /* Lucide icons */
 const P = {
@@ -358,17 +413,30 @@ const P = {
   chevR: '<path d="m9 18 6-6-6-6"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
-  minus: '<path d="M5 12h14"/>',
   pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
   utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  basket: '<path d="m15 11-1 9"/><path d="m19 11-4-7"/><path d="M2 11h20"/><path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4"/><path d="M4.5 15.5h15"/><path d="m5 11 4-7"/><path d="m9 11 1 9"/>',
   bus: '<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
-  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  house: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
   zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
-  coffee: '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/>',
+  heartPulse: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+  pill: '<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>',
+  stethoscope: '<path d="M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  clapper: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  gradCap: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  creditCard: '<rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
   briefcase: '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  laptop: '<path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/>',
+  award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  trendingUp: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  rotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
   gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C9.5 3 11 5 12 8c1-3 2.5-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  grid: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   sparkles: '<path d="M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2Z"/><path d="M19 17v4M17 19h4"/>',
@@ -377,36 +445,71 @@ const P = {
   upRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
   downLeft: '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
   help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  coins: '<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  lightbulb: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/>',
 };
 const ic = (n, s = 20, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
-/* Fixture */
-const CAT_ICON = { Food: 'utensils', Transport: 'bus', Groceries: 'bag', Bills: 'zap', Coffee: 'coffee', Other: 'tag', Salary: 'briefcase', Business: 'briefcase', Gift: 'gift' };
-const CATS = { expense: ['Food', 'Transport', 'Groceries', 'Bills', 'Coffee', 'Other'], income: ['Salary', 'Business', 'Gift', 'Other'] };
+/* Categories: the backend's built-in list (backend/src/scripts/seed.ts), in groups. Each group has one tone. */
+const CATS = {
+  expense: [
+    { g: 'Daily', items: [['Food', 'utensils', 'orange'], ['Groceries', 'basket', 'orange']] },
+    { g: 'Getting around', items: [['Transportation', 'bus', 'teal'], ['Travel', 'plane', 'teal']] },
+    { g: 'Home', items: [['Rent', 'house', 'violet'], ['Bills', 'receipt', 'violet'], ['Utilities', 'zap', 'violet']] },
+    { g: 'Health', items: [['Health', 'heartPulse', 'pink'], ['Medicine', 'pill', 'pink'], ['Medical', 'stethoscope', 'pink']] },
+    { g: 'Lifestyle', items: [['Shopping', 'bag', 'amber'], ['Entertainment', 'clapper', 'amber'], ['Education', 'gradCap', 'amber']] },
+    { g: 'Payments', items: [['EMI', 'creditCard', 'slate'], ['Insurance', 'shield', 'slate']] },
+    { g: 'Other', items: [['Other', 'tag', 'gray']] },
+  ],
+  income: [
+    { g: 'Work', items: [['Salary', 'briefcase', 'green'], ['Freelance', 'laptop', 'green'], ['Bonus', 'award', 'green']] },
+    { g: 'Money back', items: [['Investment', 'trendingUp', 'teal'], ['Refund', 'rotateCcw', 'teal']] },
+    { g: 'Other', items: [['Gift', 'gift', 'pink'], ['Other Income', 'tag', 'gray']] },
+  ],
+};
+const CAT = Object.fromEntries(Object.values(CATS).flat().flatMap(g => g.items).map(c => [c[0], c]));
+// Most used first. In the app this comes from the user's own rows; a new user gets this order.
+const FREQ = { expense: ['Food', 'Groceries', 'Transportation', 'Bills', 'Shopping', 'Health', 'Rent'], income: ['Salary', 'Freelance', 'Bonus', 'Investment', 'Refund', 'Gift', 'Other Income'] };
+// Same rules as src/features/ledger/utils/get-category-icon.ts, for previews from free text.
+const ICON_RULES = [[/food|lunch|dinner|breakfast|snack|meal|restaurant|cafe|tea|coffee/i, 'utensils'], [/grocer|bazar|market/i, 'basket'], [/transport|rickshaw|bus|uber|pathao|taxi|fuel|car/i, 'bus'], [/utilit|electric|gas|water|internet|mobile|phone/i, 'zap'], [/rent|house|home/i, 'house'], [/bill|fee|tax|insurance|loan/i, 'receipt'], [/salary|wage|payroll/i, 'briefcase'], [/freelanc|business|client|project/i, 'laptop'], [/shop|cloth|fashion/i, 'bag'], [/health|medic|doctor|hospital|pharma/i, 'heartPulse'], [/educat|school|course|tuition|book/i, 'gradCap'], [/entertain|movie|game|subscription/i, 'clapper'], [/gift|donat|charity/i, 'gift'], [/travel|trip|hotel|flight/i, 'plane']];
+const iconFor = text => (ICON_RULES.find(([re]) => re.test(text)) || [null, 'tag'])[1];
+
+/* Dates: today is Thu 17 Dec 2026 in the demo. */
+const TODAY = new Date(2026, 11, 17);
+const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const daysAgo = n => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() - n);
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const shortDate = d => `${WD[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]}`;
+const dayLabel = d => sameDay(d, TODAY) ? 'Today' : sameDay(d, daysAgo(1)) ? 'Yesterday' : shortDate(d);
+
 const ROWS = [
-  { day: 'Today', title: 'Lunch at Star Kabab', cat: 'Food', kind: 'expense', amt: 450 },
-  { day: 'Today', title: 'Rickshaw', cat: 'Transport', kind: 'expense', amt: 80 },
-  { day: 'Yesterday', title: 'Salary', cat: 'Salary', kind: 'income', amt: 50000 },
-  { day: 'Yesterday', title: 'Shwapno groceries', cat: 'Groceries', kind: 'expense', amt: 2350 },
-  { day: 'Yesterday', title: 'Coffee', cat: 'Coffee', kind: 'expense', amt: 220 },
-  { day: 'Tue, 15 Dec', title: 'Electricity bill', cat: 'Bills', kind: 'expense', amt: 1840 },
-  { day: 'Tue, 15 Dec', title: 'Mobile recharge', cat: 'Bills', kind: 'expense', amt: 300 },
+  { date: daysAgo(0), title: 'Lunch at Star Kabab', cat: 'Food', kind: 'expense', amt: 450 },
+  { date: daysAgo(0), title: 'Rickshaw', cat: 'Transportation', kind: 'expense', amt: 80 },
+  { date: daysAgo(1), title: 'Salary', cat: 'Salary', kind: 'income', amt: 50000 },
+  { date: daysAgo(1), title: 'Shwapno', cat: 'Groceries', kind: 'expense', amt: 2350 },
+  { date: daysAgo(1), title: 'Coffee', cat: 'Food', kind: 'expense', amt: 220 },
+  { date: daysAgo(2), title: 'Electricity bill', cat: 'Utilities', kind: 'expense', amt: 1840 },
+  { date: daysAgo(2), title: 'Mobile recharge', cat: 'Bills', kind: 'expense', amt: 300 },
 ];
 const money = n => '৳' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
-const DAY_LABEL = { Today: 'Today, 17 Dec', Yesterday: 'Yesterday, 16 Dec' };
 
 /* Shared screen pieces */
 function rowHTML(r) {
-  return `<div class="lrow${r.isNew ? ' new' : ''}"><span class="ttile ${r.kind}">${ic(CAT_ICON[r.cat] || 'tag', 20)}</span><div class="lr-mid"><div class="lr-title t-row">${esc(r.title)}</div><div class="lr-meta t-meta">${esc(r.cat)}</div></div><span class="lr-amt t-bodyl num ${r.kind}">${r.kind === 'income' ? '+' : '−'}${money(r.amt)}</span></div>`;
+  const icon = CAT[r.cat] ? CAT[r.cat][1] : iconFor(r.cat);
+  return `<div class="lrow${r.isNew ? ' new' : ''}"><span class="ttile ${r.kind}">${ic(icon, 20)}</span><div class="lr-mid"><div class="lr-title t-row">${esc(r.title)}</div><div class="lr-meta t-meta">${esc(r.cat)}</div></div><span class="lr-amt t-bodyl num ${r.kind}">${r.kind === 'income' ? '+' : '−'}${money(r.amt)}</span></div>`;
 }
 function ledgerHTML(rows) {
-  const days = [...new Set(rows.map(r => r.day))];
+  const days = [...new Set(rows.map(r => dayLabel(r.date)))];
   // The app switches to compact values when three tiles do not fit (ledger-stats.tsx).
   const compact = (S.pw - 48) / 3 < 96 * S.fs;
   const tile = (l, v, c) => `<div class="stat"><span class="t-meta">${l}</span><b class="t-row num ${c}">${v}</b></div>`;
   return `<div class="stats">${tile('Spent', compact ? '৳5.2K' : '৳5,240', 'clay')}${tile('Income', compact ? '৳50K' : '৳50,000', 'forest')}${tile('Left', compact ? '৳44.8K' : '৳44,760', '')}</div>
     <div class="toolbar"><div class="fchips"><span class="fchip on t-label">All</span><span class="fchip t-label">Expense</span><span class="fchip t-label">Income</span></div><span class="tbi">${ic('search', 18)}</span></div>
-    <div class="list">${days.map(d => `<div class="dayh t-label">${d}</div>${rows.filter(r => r.day === d).map(rowHTML).join('')}`).join('')}</div><div class="lfade"></div>`;
+    <div class="list">${days.map(d => `<div class="dayh t-label">${d}</div>${rows.filter(r => dayLabel(r.date) === d).map(rowHTML).join('')}`).join('')}</div><div class="lfade"></div>`;
 }
 function kbHTML() {
   const row = keys => `<div class="kr">${keys.map(k => `<button class="k${k.length > 1 ? (k === 'space' ? ' sp' : ' w') : ''}" data-k="${k}">${k === '⌫' ? ic('backspace', 18) : k === 'space' ? '' : k}</button>`).join('')}</div>`;
@@ -414,15 +517,26 @@ function kbHTML() {
 }
 function shell(o) {
   return `<div class="sbar t-meta num"><span>9:41</span><span class="sb-r">${ic('wifi', 14)} 82%</span></div>
-    <div class="content">${o.content ?? ''}</div>${o.bar ?? ''}${o.strip ?? ''}${o.kb ? kbHTML() : ''}<div class="navbar"><i></i></div><div class="toasts"></div>`;
+    <div class="content">${o.content ?? ''}</div>${o.bar ?? ''}${o.kb ? kbHTML() : ''}<div class="navbar"><i></i></div><div class="toasts"></div>`;
 }
+const enter = el => el?.animate([{ opacity: 0, transform: 'translateY(8px) scale(.98)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: ms(380), easing: SPR.ind });
 function toast(ph, text) {
   const t = document.createElement('div');
   t.className = 'toast t-body';
   t.textContent = text;
   $('.toasts', ph).append(t);
-  t.animate([{ opacity: 0, transform: 'translateY(8px) scale(.98)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: ms(380), easing: SPR.ind });
+  enter(t);
   setTimeout(() => t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)' }], { duration: ms(150), fill: 'forwards' }).onfinish = () => t.remove(), 2200);
+}
+function snack(ph, text, action, fn) {
+  $('.snack', ph)?.remove();
+  const s = document.createElement('div');
+  s.className = 'snack t-body';
+  s.innerHTML = `<span>${text}</span><button class="t-label">${action}</button>`;
+  $('.bar', ph).append(s);
+  enter(s);
+  const timer = setTimeout(() => s.remove(), 5000);
+  $('button', s).onclick = e => { e.stopPropagation(); clearTimeout(timer); s.remove(); fn(); };
 }
 function shake(el) {
   el.animate([{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], { duration: Math.max(ms(320), 1) });
@@ -446,37 +560,46 @@ function overlay(ph, html) {
   scrim.onclick = close;
   return { el: sheet, close };
 }
+function caretAt(x, y) {
+  if (document.caretPositionFromPoint) {
+    const p = document.caretPositionFromPoint(x, y);
+    return p && { node: p.offsetNode, offset: p.offset };
+  }
+  if (document.caretRangeFromPoint) {
+    const r = document.caretRangeFromPoint(x, y);
+    return r && { node: r.startContainer, offset: r.startOffset };
+  }
+  return null;
+}
 
 /* The mock keyboard types into the phone's text field. */
-document.addEventListener('mousedown', e => { if (e.target.closest('.kb, .wstrip')) e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (e.target.closest('.kb')) e.preventDefault(); });
 document.addEventListener('click', e => {
   const key = e.target.closest('.k');
   if (!key) return;
-  const ta = $('textarea, .dinput input', key.closest('.screen'));
+  const ta = $('textarea', key.closest('.screen'));
   if (!ta) return;
   if (document.activeElement !== ta) ta.focus();
   const k = key.dataset.k, s = ta.selectionStart, en = ta.selectionEnd;
   if (k === '⌫') {
     if (s === en && s > 0) ta.setRangeText('', s - 1, s, 'end'); else ta.setRangeText('', s, en, 'end');
+  } else if (k === '↵') {
+    ta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    return;
   } else if (k.length === 1 || k === 'space') {
     ta.setRangeText(k === 'space' ? ' ' : k, s, en, 'end');
   } else return;
   ta.dispatchEvent(new Event('input', { bubbles: true }));
 });
 
-/* Rotating text: rise 8 + blur in on indicator, fast fade out */
-const ROT = {
-  ex: ['“Spent 250 on lunch”', '“Got salary 50,000”', '“Lent 2,000 to Rahim”', '“How much did I spend on food this month?”'],
-  one: ['<b>Tap to speak</b>', '<i class="t-body">“Spent 250 on lunch”</i>', '<b>Tap to speak</b>', '<i class="t-body">“Got salary 50,000”</i>', '<b>Tap to speak</b>', '<i class="t-body">“Lent 2,000 to Rahim”</i>'],
-  ph: ['Try “Lunch 250”', 'Try “Got salary 50,000”', 'Try “Rickshaw 80 yesterday”', 'Try “Lent 2,000 to Rahim”', 'Try “How much on food this month?”'],
-};
+/* Rotating example in the speak pill: rise 8 + blur in on indicator, fast fade out */
+const EXAMPLES = ['“Spent 250 on lunch”', '“Got salary 50,000”', '“Lent 2,000 to Rahim”', '“How much did I spend on food this month?”'];
 function rotate(el) {
-  const items = ROT[el.dataset.rot];
-  const i = ((+el.dataset.i || 0) + 1) % items.length;
+  const i = ((+el.dataset.i || 0) + 1) % EXAMPLES.length;
   el.dataset.i = i;
   const old = el.lastElementChild;
   const next = document.createElement('span');
-  next.innerHTML = items[i];
+  next.textContent = EXAMPLES[i];
   el.append(next);
   if (old) old.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-4px)', filter: 'blur(2px)' }], { duration: Math.max(ms(150), 1), easing: 'ease-in', fill: 'forwards' }).onfinish = () => old.remove();
   next.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(2px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: ms(380), easing: SPR.ind });
@@ -489,29 +612,24 @@ function startRotation() {
 
 /* ── 1: Tap to speak ─────────────────────────── */
 function speakPill(v) {
-  const mic = `<span class="micdot">${ic('mic', 18)}</span>`;
-  if (v === 'C') return `<button class="dcenter js-speak" data-measure="C">${mic}<span class="one t-row" data-rot="one"><span><b>Tap to speak</b></span></span></button>`;
-  const fit = v === 'A' || v === 'B' ? ` data-fit="${v}"` : '';
-  return `<button class="dcenter js-speak" data-measure="${v}"${fit}>${mic}<span class="speak t-row">Tap to speak</span><span class="ex t-meta" data-rot="ex"><span>“Spent 250 on lunch”</span></span></button>`;
+  const fit = v === 'A' ? ' data-fit="A"' : '';
+  return `<button class="dcenter js-speak" data-measure="${v}"${fit}><span class="micdot">${ic('mic', 18)}</span><span class="speak t-row">Tap to speak</span><span class="ex t-meta" data-rot="ex"><span>“Spent 250 on lunch”</span></span></button>`;
 }
 function dockIdle(v, extra = '') {
   return `<div class="bar">${extra}<div class="dock"><button class="dslot" aria-label="Scan a receipt">${ic('camera')}</button>${speakPill(v)}<button class="dslot js-kbd" aria-label="Type instead">${ic('keyboard')}</button></div></div>`;
 }
-/* A and B measure like onLayout would: label at its natural width, example only with 56 dp or more. */
+/* Measures like onLayout would: label at its natural width, example only with 56 dp or more. */
 function fit1() {
   $$('.dcenter[data-measure]').forEach(c => {
     if (!c.clientWidth) return;
-    const label = $('.speak', c), ex = $('.ex', c), v = c.dataset.measure;
+    const label = $('.speak', c), ex = $('.ex', c);
     const minEx = 56 * S.fs;
     const fixed = 6 + 16 + 36 + 10 + 10;
     let shrink = 1;
-    if (label && c.dataset.fit) {
-      label.textContent = 'Tap to speak';
+    if (c.dataset.fit) {
       label.style.fontSize = '';
       ex.hidden = false;
-      const free = () => c.clientWidth - fixed - label.scrollWidth;
-      if (v === 'B' && free() < minEx) label.textContent = 'Speak';
-      if (free() < minEx) ex.hidden = true;
+      if (c.clientWidth - fixed - label.scrollWidth < minEx) ex.hidden = true;
       // Last resort when even the label alone is too wide: shrink it to fit (RN adjustsFontSizeToFit).
       const room = c.clientWidth - fixed + 10;
       if (label.scrollWidth > room) {
@@ -521,16 +639,10 @@ function fit1() {
     }
     const out = c.closest('.col') && $('.try', c.closest('.col'));
     if (!out) return;
-    const pill = Math.round(c.clientWidth);
-    if (v === 'C') {
-      out.className = 'try good';
-      out.textContent = `Pill ${pill} dp · one line, cannot wrap ✓`;
-      return;
-    }
     const lines = Math.round(label.getBoundingClientRect().height / (20 * S.fs));
     const shown = !ex.hidden && ex.clientWidth >= minEx - 1;
     out.className = lines > 1 ? 'try bad' : 'try good';
-    out.textContent = `Pill ${pill} dp · “${label.textContent}” on ${lines} line${lines > 1 ? 's ✗' : ' ✓'}${shrink < 1 ? ` (text ${Math.round(shrink * 100)}%)` : ''} · example ${shown ? 'shown' : ex.hidden ? 'hidden' : `squeezed to ${Math.round(ex.clientWidth)} dp`}`;
+    out.textContent = `Pill ${Math.round(c.clientWidth)} dp · “Tap to speak” on ${lines} line${lines > 1 ? 's ✗' : ' ✓'}${shrink < 1 ? ` (text ${Math.round(shrink * 100)}%)` : ''} · example ${shown ? 'shown' : ex.hidden ? 'hidden' : `squeezed to ${Math.round(ex.clientWidth)} dp`}`;
   });
 }
 function r1(v) {
@@ -542,140 +654,258 @@ function r1(v) {
   };
 }
 
-/* ── 2: Help with what to type ─────────────────────────── */
+/* ── 2: Starters + result cards ─────────────────────────── */
 const STARTERS = [
-  { l: 'Spent', i: 'upRight', t: 'Spent ', g: '250 on lunch' },
-  { l: 'Got paid', i: 'downLeft', t: 'Got ', g: 'salary 50,000' },
-  { l: 'Lent', i: 'upRight', t: 'Lent ', g: '2,000 to Rahim' },
-  { l: 'Borrowed', i: 'downLeft', t: 'Borrowed ', g: '5,000 from Karim' },
-  { l: 'Ask', i: 'help', t: 'How much did I spend on ', g: 'food this month?' },
+  { l: 'Spent', i: 'upRight', t: 'Spent ', g: '250 on lunch', tpl: 'spent' },
+  { l: 'Got paid', i: 'downLeft', t: 'Got ', g: 'salary 50,000', tpl: 'paid' },
+  { l: 'Lent', i: 'upRight', t: 'Lent ', g: '2,000 to Rahim', tpl: 'lent' },
+  { l: 'Borrowed', i: 'downLeft', t: 'Borrowed ', g: '5,000 from Karim', tpl: 'borrowed' },
+  { l: 'Ask', i: 'help', t: 'How much did I spend on ', g: 'food this month?', tpl: 'ask' },
 ];
-const WHEN = /\b(today|yesterday|tonight|tomorrow|last (night|week|month)|this (morning|week|month)|(mon|tues|wednes|thurs|fri|satur|sun)day|\d{1,2}\s?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)\b/i;
-const FILLER = /^(on|for|at|to|from|the|and|in|of|a|an|tk|taka|bdt|spent|paid|got)$/i;
+const AMT = { k: 'amount', q: 'how much?', num: true };
+const WHEN = { k: 'when', v: 'today' };
+const TPL = {
+  spent: { label: 'New expense', parts: ['Spent ', AMT, ' on ', { k: 'what', q: 'what for?' }, ' ', WHEN] },
+  paid: { label: 'New income', parts: ['Got ', { k: 'what', q: 'what?' }, ' ', AMT, ' ', WHEN] },
+  lent: { label: 'New loan', parts: ['Lent ', AMT, ' to ', { k: 'who', q: 'who?' }, ' ', WHEN] },
+  borrowed: { label: 'New loan', parts: ['Borrowed ', AMT, ' from ', { k: 'who', q: 'who?' }, ' ', WHEN] },
+  ask: { label: 'Question', parts: ['How much did I spend on ', { k: 'what', q: 'what?' }, ' ', { k: 'when', v: 'this month' }, '?'] },
+};
+const MINI = [
+  `<span class="ttile sm expense">${ic('utensils', 14)}</span><span class="mt t-label">Lunch</span><b class="t-label clay num">−৳250</b>`,
+  `<span class="ttile sm income">${ic('briefcase', 14)}</span><span class="mt t-label">Salary</span><b class="t-label forest num">+৳50K</b>`,
+  '<span class="avatar">R</span><span class="mt t-label">Rahim owes</span><b class="t-label forest num">৳2,000</b>',
+  '<span class="avatar">K</span><span class="mt t-label">You owe Karim</span><b class="t-label clay num">৳5K</b>',
+  '<span class="mbars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:100%;opacity:1"></i></span><span class="mt t-label">Food, this month</span>',
+];
+function startersHTML(v) {
+  const items = v === 'C'
+    ? STARTERS.map((s, i) => `<button class="mcard" data-i="${i}"><span class="cap t-cap">${ic(s.i, 12, 2.5)}${s.l}</span><span class="mbody">${MINI[i]}</span></button>`).join('')
+    : STARTERS.map((s, i) => `<button class="chip t-label" data-i="${i}">${ic(s.i, 16)}${s.l}</button>`).join('');
+  return `<div class="strow"><div class="starters">${items}</div><button class="hidebtn js-hide" aria-label="Hide starters">${ic('x', 18)}</button></div>`;
+}
+const REG = {};
 function r2(v) {
   return ph => {
-    const help = S.user === 'new' && v !== 'cur';
-    const starters = v === 'B' && help ? `<div class="coll js-help"><div><div class="starters">${STARTERS.map((s, i) => `<button class="chip t-label" data-i="${i}">${ic(s.i, 16)}${s.l}</button>`).join('')}</div></div></div>` : '';
-    const coach = v === 'C' && help ? `<div class="coll js-help"><div><div class="coach">
-        <div class="coach-h"><span class="t-label">Write it like a quick note</span><button class="cx js-cx" aria-label="Hide tips">${ic('x', 16)}</button></div>
-        <div class="parts">
-          <span class="part" data-p="what"><b class="t-meta"><i class="pk">${ic('check', 12, 3)}</i>What</b><span class="pv t-label">lunch</span></span>
-          <span class="part" data-p="amt"><b class="t-meta"><i class="pk">${ic('check', 12, 3)}</i>Amount</b><span class="pv t-label num">250</span></span>
-          <span class="part" data-p="when"><b class="t-meta"><i class="pk">${ic('check', 12, 3)}</i>When</b><span class="pv t-label">optional</span></span>
-        </div>
-        <div class="coach-f t-meta">Example: Lunch 250 yesterday</div></div></div></div>` : '';
-    const field = v === 'A' && help
-      ? `<span class="phx t-bodyl" data-rot="ph"><span>Try “Lunch 250”</span></span><textarea rows="1" class="t-bodyl" aria-label="Message the assistant"></textarea>`
-      : `${v === 'B' ? '<div class="ghost t-bodyl"></div>' : ''}<textarea rows="1" class="t-bodyl" placeholder="Type a transaction" aria-label="Message the assistant"></textarea>`;
-    const hint = v === 'A' && help ? '<div class="dhint t-meta js-hint">Write it like a note: what + amount</div>' : '';
+    ph._hide = v === 'base' ? !S.starters : false;
+    ph._starter = null;
+    ph._sc = null;
     ph.innerHTML = shell({
       content: ledgerHTML(ROWS),
-      bar: `<div class="bar">${starters}${coach}<div class="dock"><button class="dslot js-back" aria-label="Back to voice">${ic('chevDown')}</button><div class="dinput">${field}</div><button class="dslot js-right" aria-label="Record a voice note">${ic('mic')}</button></div>${hint}</div>`,
+      bar: `<div class="bar"><div class="js-top"></div><div class="coll js-help${ph._hide ? ' off' : ''}"><div>${startersHTML(v)}</div></div><div class="dock"><button class="dslot js-back" aria-label="Back to voice">${ic('chevDown')}</button><div class="dinput"><div class="ghost t-bodyl"></div><textarea rows="1" class="t-bodyl" placeholder="Type a transaction" aria-label="Message the assistant"></textarea></div><button class="dslot js-right" aria-label="Record a voice note">${ic('mic')}</button></div></div>`,
       kb: true,
     });
     wire2(ph, v);
   };
 }
+function missing(ph) {
+  return TPL[ph._sc.key].parts.filter(x => typeof x === 'object' && x.q && !ph._sc.vals[x.k]).map(x => x.k);
+}
+const slotValue = (x, val) => x.num && val && !Number.isNaN(+val.replace(/,/g, '')) ? money(+val.replace(/,/g, '')) : val;
+function sentenceText(sc) {
+  return TPL[sc.key].parts.map(x => typeof x === 'string' ? x : slotValue(x, sc.vals[x.k] || x.v || '')).join('').replace(/\s+/g, ' ').replace(/\s+\?/, '?').trim();
+}
+function paintCard(ph) {
+  const sc = ph._sc, gaps = missing(ph).length;
+  $('.js-sent', ph).innerHTML = TPL[sc.key].parts.map(x => typeof x === 'string'
+    ? esc(x)
+    : `<button class="slot${sc.vals[x.k] ? '' : ' empty'}${sc.active === x.k ? ' active' : ''}" data-k="${x.k}">${esc(slotValue(x, sc.vals[x.k]) || x.q || x.v)}</button>`).join('');
+  const count = $('.js-count', ph);
+  count.className = `count t-meta js-count${gaps ? '' : ' ready'}`;
+  count.textContent = gaps ? `${gaps} left` : 'Ready';
+  $('.scard .tile', ph).className = `tile${gaps ? '' : ' done'}`;
+}
 function wire2(ph, v) {
-  const ta = $('textarea', ph), right = $('.js-right', ph), box = $('.dinput', ph), helpBox = $('.js-help', ph);
-  let starter = null, hasText = false;
+  const ta = $('textarea', ph), right = $('.js-right', ph), box = $('.dinput', ph), help = $('.js-help', ph), top = $('.js-top', ph);
+  let mode = 'mic';
+  const setRight = next => {
+    if (next === mode) return;
+    mode = next;
+    right.className = `dslot js-right${next === 'mic' ? '' : ' send'}`;
+    right.innerHTML = ic({ mic: 'mic', send: 'arrowUp', next: 'chevR' }[next]);
+    right.setAttribute('aria-label', { mic: 'Record a voice note', send: 'Send', next: 'Next blank' }[next]);
+    right.animate([{ transform: 'scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: ms(380), easing: SPR.ind });
+  };
+  const showHelp = on => help.classList.toggle('off', !on || ph._hide);
   const update = () => {
     autosize(ta, 136);
     box.classList.toggle('filled', ta.value.length > 0);
-    const has = ta.value.trim().length > 0;
-    if (has !== hasText) {
-      hasText = has;
-      right.classList.toggle('send', has);
-      right.innerHTML = ic(has ? 'arrowUp' : 'mic');
-      right.animate([{ transform: 'scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: ms(380), easing: SPR.ind });
+    if (ph._sc) {
+      ph._sc.vals[ph._sc.active] = ta.value.trim();
+      paintCard(ph);
+      setRight(missing(ph).length ? 'next' : 'send');
+      return;
     }
+    setRight(ta.value.trim() ? 'send' : 'mic');
+    showHelp(!ta.value);
+    const st = ph._starter;
+    $('.ghost', ph).innerHTML = st && ta.value === st.t ? `<span class="gt">${esc(ta.value)}</span><button class="gs js-gs">${esc(st.g)}</button>` : '';
+    if (!ta.value) ph._starter = null;
     if (v === 'B') {
-      if (helpBox) helpBox.classList.toggle('off', ta.value.length > 0);
-      const ghost = $('.ghost', ph);
-      ghost.innerHTML = starter && ta.value === starter.t ? `<span class="gt">${esc(ta.value)}</span><button class="gs js-gs">${esc(starter.g)}</button>` : '';
-      if (!ta.value) starter = null;
+      const had = top.innerHTML !== '';
+      top.innerHTML = previewHTML(ta.value, ph._starter);
+      if (!had) enter(top.firstElementChild);
     }
-    if (v === 'C' && helpBox) coach(ph, ta.value);
+  };
+  /* A: the card owns the field. The field edits the active blank; Enter or › moves to the next one. */
+  const focusSlot = k => {
+    const sc = ph._sc, part = TPL[sc.key].parts.find(x => x.k === k);
+    sc.active = k;
+    ta.value = sc.vals[k] || '';
+    ta.placeholder = cap(part.q || part.v);
+    ta.inputMode = part.num ? 'decimal' : 'text';
+    ta.focus();
+    ta.select();
+    update();
+  };
+  const openCard = key => {
+    const t = TPL[key];
+    ph._sc = { key, vals: {}, active: null };
+    t.parts.forEach(x => { if (x.v) ph._sc.vals[x.k] = x.v; });
+    top.innerHTML = `<div class="scard"><div class="card-head"><span class="tile">${ic('pencil', 16)}</span><span class="label t-label">${t.label}</span><span class="count t-meta js-count"></span><button class="cx js-sclose" aria-label="Close">${ic('x', 16)}</button></div><p class="sentence t-title js-sent"></p></div>`;
+    enter(top.firstElementChild);
+    showHelp(false);
+    focusSlot(missing(ph)[0]);
+  };
+  const nextSlot = () => {
+    const sc = ph._sc, part = TPL[sc.key].parts.find(x => x.k === sc.active);
+    if (part.q && !sc.vals[sc.active]) return shake($(`.slot[data-k="${sc.active}"]`, ph));
+    const gaps = missing(ph);
+    if (gaps.length) focusSlot(gaps[0]);
+  };
+  const reset = () => {
+    ph._sc = null;
+    ph._starter = null;
+    top.innerHTML = '';
+    ta.value = '';
+    ta.placeholder = 'Type a transaction';
+    ta.inputMode = 'text';
+    update();
+  };
+  const pick = i => {
+    const st = STARTERS[i];
+    if (v === 'A') return openCard(st.tpl);
+    ph._starter = st;
+    ta.value = st.t;
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    update();
   };
   ta.addEventListener('input', update);
+  ta.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    if (ph._sc) return missing(ph).length ? nextSlot() : right.click();
+    if (ta.value.trim()) right.click();
+  });
   ph.onclick = e => {
-    const chip = e.target.closest('.starters .chip');
-    if (chip) {
-      starter = STARTERS[+chip.dataset.i];
-      ta.value = starter.t;
-      ta.focus();
-      ta.setSelectionRange(ta.value.length, ta.value.length);
-      update();
-    }
+    const chip = e.target.closest('.starters [data-i]');
+    if (chip) return pick(+chip.dataset.i);
     if (e.target.closest('.js-gs')) {
-      ta.value = starter.t + starter.g;
-      starter = null;
+      ta.value = ph._starter.t + ph._starter.g;
       ta.focus();
       ta.setSelectionRange(ta.value.length, ta.value.length);
-      update();
+      return update();
     }
-    if (e.target.closest('.js-cx')) helpBox.classList.add('off');
+    const slot = e.target.closest('.slot');
+    if (slot) return focusSlot(slot.dataset.k);
+    if (e.target.closest('.js-sclose')) return reset();
+    if (e.target.closest('.js-hide')) {
+      ph._hide = true;
+      showHelp(false);
+      if (v === 'base') setStarters(false);
+      snack(ph, v === 'base' ? 'Starters hidden. Turn them on again in Settings.' : 'Starters hidden.', 'Undo', () => {
+        ph._hide = false;
+        showHelp(!ta.value && !ph._sc);
+        if (v === 'base') setStarters(true);
+      });
+    }
   };
   right.onclick = () => {
+    if (ph._sc) {
+      if (missing(ph).length) return nextSlot();
+      toast(ph, `Sent: “${sentenceText(ph._sc)}”`);
+      return reset();
+    }
     if (!ta.value.trim()) return toast(ph, 'Voice starts here (not in this demo)');
     toast(ph, `Sent: “${ta.value.trim()}”`);
-    ta.value = '';
-    starter = null;
-    update();
+    reset();
   };
   $('.js-back', ph).onclick = () => toast(ph, 'Closes the keyboard (as today)');
 }
-function coach(ph, text) {
-  const card = $('.coach', ph);
-  const isQuestion = /^\s*(how|what|show|when|where|which|why|did|do|am|can)\b/i.test(text);
-  const amt = text.match(/\d[\d,]*(\.\d+)?/);
-  const when = text.match(WHEN);
-  let rest = text;
-  if (amt) rest = rest.replace(amt[0], ' ');
-  if (when) rest = rest.replace(when[0], ' ');
-  const words = (rest.match(/[A-Za-z\u0980-\u09FF]{2,}/g) || []).filter(w => !FILLER.test(w));
-  const set = (p, ok, val, empty) => {
-    const el = $(`.part[data-p="${p}"]`, card);
-    el.classList.toggle('ok', ok);
-    $('.pv', el).textContent = ok ? val : empty;
+/* B: what the assistant will make, drawn from the text on the phone. The assistant still does the real reading. */
+const FILLER = /^(on|for|at|to|from|the|and|in|of|a|an|tk|taka|bdt|spent|paid|got|received|lent|borrowed|today|yesterday)$/i;
+function previewHTML(text, st) {
+  const ghosted = Boolean(st) && text === st.t;
+  const full = ghosted ? st.t + st.g : text;
+  if (!full.trim()) return '';
+  const kind = /^\s*(how|what|show|which|when)\b/i.test(full) ? 'ask' : /^\s*lent\b/i.test(full) ? 'lent' : /^\s*borrow/i.test(full) ? 'borrowed' : /^\s*(got|received|earned|salary)\b/i.test(full) ? 'income' : /\d/.test(full) ? 'expense' : null;
+  if (!kind) return '';
+  const amtM = full.match(/\d[\d,]*(\.\d+)?/);
+  const amt = amtM ? money(+amtM[0].replace(/,/g, '')) : '৳ ?';
+  const words = (full.replace(amtM?.[0] ?? '', ' ').match(/[A-Za-z\u0980-\u09FF]{2,}/g) || []).filter(w => !FILLER.test(w));
+  let body;
+  if (kind === 'expense' || kind === 'income') {
+    const title = cap(words.slice(0, 3).join(' ')) || (kind === 'income' ? 'Income' : 'Expense');
+    body = `<div class="lrow"><span class="ttile ${kind}">${ic(iconFor(title), 20)}</span><div class="lr-mid"><div class="lr-title t-row">${esc(title)}</div><div class="lr-meta t-meta">Today</div></div><span class="lr-amt t-bodyl num ${kind}">${kind === 'income' ? '+' : '−'}${amt}</span></div>`;
+  } else if (kind === 'lent' || kind === 'borrowed') {
+    const who = cap((full.match(kind === 'lent' ? /\bto\s+([A-Za-z\u0980-\u09FF]+)/i : /\bfrom\s+([A-Za-z\u0980-\u09FF]+)/i) || [])[1] || '');
+    const line = kind === 'lent' ? `${who || 'Someone'} owes you` : `You owe ${who || 'someone'}`;
+    body = `<div class="debt"><span class="avatar">${esc((who || '?')[0])}</span><div class="lr-mid"><div class="lr-title t-row">${esc(line)}</div><div class="lr-meta t-meta">New loan · Today</div></div><span class="lr-amt t-bodyl num ${kind === 'lent' ? 'income' : 'expense'}">${amt}</span></div>`;
+  } else {
+    const topic = cap((full.match(/\bon\s+([A-Za-z\u0980-\u09FF ]+?)(\s+(this|last)\b|\?|$)/i) || [])[1] || 'everything');
+    const period = (full.match(/\b(this|last)\s+(week|month|year)\b/i) || ['this month'])[0];
+    body = `<div class="qtitle t-row">Spending on ${esc(topic)}, ${esc(period)}</div><div class="bars"><i style="height:35%"></i><i style="height:60%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:50%"></i><i style="height:100%"></i></div>`;
+  }
+  const what = { expense: 'Expense row', income: 'Income row', lent: 'Loan card', borrowed: 'Loan card', ask: 'Chart' }[kind];
+  return `<div class="pv${ghosted ? ' ghosted' : ''}"><p class="pv-cap t-cap">${ic('sparkles', 12)} You’ll get: ${what}</p><div class="pv-body">${body}</div></div>`;
+}
+/* Settings phone: the switch that brings starters back. */
+function setStarters(on) {
+  S.starters = on;
+  const set = REG['2set'];
+  if (!set) return;
+  const sw = $('.js-sw', set.ph);
+  sw.setAttribute('aria-checked', on);
+  const row = sw.closest('.set-row');
+  row.classList.remove('hl');
+  void row.offsetWidth;
+  row.classList.add('hl');
+}
+function r2set(ph) {
+  ph.innerHTML = `<div class="sbar t-meta num"><span>9:41</span><span class="sb-r">${ic('wifi', 14)} 82%</span></div>
+    <div class="content">
+      <h3 class="set-h t-head">Settings</h3>
+      <div class="set-sec t-label">Assistant</div>
+      <div class="set-card">
+        <div class="set-row">${ic('lightbulb')}<span class="st"><b class="t-row">Starter ideas</b><span class="t-meta">Spent, Got paid, Lent… above the text field</span></span><button class="sw js-sw" role="switch" aria-checked="${S.starters}" aria-label="Starter ideas"></button></div>
+        <div class="set-row">${ic('coins')}<span class="st"><b class="t-row">Credits</b><span class="t-meta num">${S.credits} left</span></span>${ic('chevR', 18)}</div>
+      </div>
+      <div class="set-sec t-label">Book</div>
+      <div class="set-card">
+        <div class="set-row">${ic('globe')}<span class="st"><b class="t-row">Currency</b><span class="t-meta">BDT · Taka</span></span>${ic('chevR', 18)}</div>
+        <div class="set-row">${ic('tag')}<span class="st"><b class="t-row">Categories</b></span>${ic('chevR', 18)}</div>
+        <div class="set-row">${ic('bell')}<span class="st"><b class="t-row">Daily reminder</b><span class="t-meta">9:00 PM</span></span>${ic('chevR', 18)}</div>
+      </div>
+    </div><div class="navbar"><i></i></div><div class="toasts"></div>`;
+  $('.js-sw', ph).onclick = e => {
+    const on = e.currentTarget.getAttribute('aria-checked') !== 'true';
+    e.currentTarget.setAttribute('aria-checked', on);
+    S.starters = on;
+    REG['2base']?.render(REG['2base'].ph);
   };
-  card.classList.toggle('q', isQuestion);
-  set('what', !isQuestion && words.length > 0, words.slice(0, 3).join(' '), 'lunch');
-  set('amt', !isQuestion && Boolean(amt), amt && amt[0], '250');
-  set('when', !isQuestion && Boolean(when), when && when[0], 'optional');
-  const f = $('.coach-f', card);
-  const ready = !isQuestion && words.length > 0 && amt;
-  f.className = `coach-f t-meta${ready || isQuestion ? ' ok' : ''}`;
-  f.textContent = isQuestion ? 'Looks like a question. Send it to ask.' : ready ? (when ? 'All set. Send it.' : 'Enough to save. Today is used if you skip “when”.') : text.trim() ? (amt ? 'Add what it was for.' : 'Add the amount.') : 'Example: Lunch 250 yesterday';
 }
 
 /* ── 3: Fix voice words ─────────────────────────── */
 const VOICE = 'Spent 405 on groceries at Shwapno and 120 for rickshaw';
-function caretAt(x, y) {
-  if (document.caretPositionFromPoint) {
-    const p = document.caretPositionFromPoint(x, y);
-    return p && { node: p.offsetNode, offset: p.offset };
-  }
-  if (document.caretRangeFromPoint) {
-    const r = document.caretRangeFromPoint(x, y);
-    return r && { node: r.startContainer, offset: r.startOffset };
-  }
-  return null;
-}
-function wordsOf(t) {
-  const out = [];
-  t.replace(/\S+/g, (m, i) => out.push([i, i + m.length]));
-  return out;
-}
-function liveHTML(text, v) {
+function liveHTML(text) {
   let pos = 0;
   const spans = text.split(' ').map((w) => {
     const s = text.indexOf(w, pos);
     pos = s + w.length;
     return `<span class="w" data-s="${s}">${esc(w)}</span>`;
   }).join(' ');
-  const pill = { cur: 'Tap to edit', A: 'Tap where you want to edit', B: 'Tap a word to fix it', C: 'Tap a word to edit' }[v];
-  return `<div class="vlive${v === 'cur' ? ' js-editall' : ''}"><div class="vwords t-bodyl">${spans}</div><button class="editpill t-meta js-editend">${ic('pencil', 12)} ${pill}</button></div>`;
+  return `<div class="vlive"><div class="vwords t-bodyl">${spans}</div><button class="editpill t-meta">${ic('pencil', 12)} Tap to edit</button></div>`;
 }
 function r3(v) {
   return ph => {
@@ -686,52 +916,36 @@ function r3(v) {
 }
 function draw3(ph, v, caret) {
   const editing = ph._stage === 'edit';
-  if (editing && v === 'C') {
-    ph.innerHTML = shell({
-      content: ledgerHTML(ROWS),
-      bar: `<div class="bar"><div class="dock"><button class="dslot js-x" aria-label="Back">${ic('chevDown')}</button><div class="dinput filled"><textarea rows="1" class="t-bodyl" aria-label="Your words"></textarea></div><button class="dslot send js-send" aria-label="Send">${ic('arrowUp')}</button></div><div class="dhint t-meta">Your voice note, as text. Edit and send.</div></div>`,
-      kb: true,
-    });
-  } else {
-    const inner = !editing ? liveHTML(ph._text, v)
-      : v === 'cur' ? '<textarea rows="1" class="vta center t-bodyl" aria-label="Your words, edit before sending"></textarea>'
-        : '<div class="vfield"><textarea rows="1" class="vta t-bodyl" aria-label="Your words, edit before sending"></textarea></div>';
-    const orb = editing ? `<div class="orb glass">${ic('mic', 24)}<span class="plus">+</span></div>` : '<div class="orb live"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></div>';
-    ph.innerHTML = shell({
-      content: ledgerHTML(ROWS),
-      bar: `<div class="bar rec"><div class="vglow"></div><div class="vpanel">${inner}<div class="vstatus t-meta">${editing ? 'Review' : 'Listening…'} · ≈3 credits</div></div><div class="dock rec"><button class="dslot glass js-x" aria-label="Discard">${ic('x')}</button>${orb}<button class="dslot send js-send" aria-label="Send">${ic('arrowUp')}</button></div></div>`,
-      strip: editing && v === 'B' ? `<div class="wstrip"><button class="sbtn js-prev" aria-label="Previous word">${ic('chevL')}</button><span class="slabel t-label">Tap a word or use the arrows</span><button class="sbtn js-next" aria-label="Next word">${ic('chevR')}</button></div>` : '',
-      kb: editing,
-    });
-  }
-  wire3(ph, v, caret);
-}
-function wire3(ph, v, caret) {
-  const go = c => { ph._stage = 'edit'; draw3(ph, v, c); };
+  const inner = editing ? '<textarea rows="1" class="vta t-bodyl" aria-label="Your words, edit before sending"></textarea>' : liveHTML(ph._text);
+  const orb = editing ? `<div class="orb glass">${ic('mic', 24)}<span class="plus">+</span></div>` : '<div class="orb live"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></div>';
+  ph.innerHTML = shell({
+    content: ledgerHTML(ROWS),
+    bar: `<div class="bar rec"><div class="vglow"></div><div class="vpanel">${inner}<div class="vstatus t-meta">${editing ? 'Review' : 'Listening…'} · ≈3 credits</div></div><div class="dock rec"><button class="dslot glass js-x" aria-label="Discard">${ic('x')}</button>${orb}<button class="dslot send js-send" aria-label="Send">${ic('arrowUp')}</button></div></div>`,
+    kb: editing,
+  });
   $('.js-x', ph).onclick = () => { ph._text = VOICE; ph._stage = 'live'; draw3(ph, v, null); };
   $('.js-send', ph).onclick = () => toast(ph, `Sent: “${ph._text}”`);
-  if (ph._stage === 'live') {
-    if (v === 'cur') {
-      $('.vlive', ph).onclick = () => go(null);
-      return;
-    }
-    $$('.w', ph).forEach(w => w.onclick = e => {
-      const s = +w.dataset.s, len = w.textContent.length;
-      const hit = caretAt(e.clientX, e.clientY);
-      const off = hit && w.contains(hit.node) ? hit.offset : len;
-      go(v === 'B' ? { s, e: s + len } : { s: s + off, e: s + off });
-    });
-    $('.js-editend', ph).onclick = () => go(null);
+  if (!editing) {
+    $('.vlive', ph).onclick = e => {
+      let at = null;
+      // Fixed: the caret opens where the finger was. Today it always opens at the end.
+      const w = e.target.closest('.w');
+      if (v === 'fix' && w) {
+        const hit = caretAt(e.clientX, e.clientY);
+        at = +w.dataset.s + (hit && w.contains(hit.node) ? hit.offset : w.textContent.length);
+      }
+      ph._stage = 'edit';
+      draw3(ph, v, at);
+    };
     return;
   }
   const ta = $('textarea', ph);
-  const max = v === 'C' ? 136 : 200;
   ta.value = ph._text;
-  autosize(ta, max);
+  autosize(ta, 200);
   ta.focus();
-  const end = ta.value.length;
-  if (caret) ta.setSelectionRange(caret.s, caret.e); else ta.setSelectionRange(end, end);
-  ta.addEventListener('input', () => { ph._text = ta.value; autosize(ta, max); });
+  const at = caret ?? ta.value.length;
+  ta.setSelectionRange(at, at);
+  ta.addEventListener('input', () => { ph._text = ta.value; autosize(ta, 200); });
   if (v === 'cur') {
     // Today's bug: every tap puts the caret back at the end, so a word in the middle cannot be reached.
     const toEnd = () => requestAnimationFrame(() => ta.setSelectionRange(ta.value.length, ta.value.length));
@@ -739,107 +953,28 @@ function wire3(ph, v, caret) {
     ta.addEventListener('touchend', toEnd);
     ta.addEventListener('keydown', e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) e.preventDefault(); });
   }
-  if (v === 'B') {
-    const label = $('.slabel', ph);
-    const show = () => {
-      const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
-      label.innerHTML = sel && !/\s/.test(sel) ? `Type to replace <b>“${esc(sel)}”</b>` : 'Tap a word or use the arrows';
-    };
-    const step = dir => {
-      const ws = wordsOf(ta.value);
-      if (!ws.length) return;
-      const p = ta.selectionStart;
-      let i = ws.findIndex(([s, e]) => ta.selectionStart === s && ta.selectionEnd === e);
-      if (i >= 0) i += dir;
-      else if (dir > 0) { i = ws.findIndex(([s]) => s >= p); if (i < 0) i = ws.length - 1; }
-      else { i = ws.findLastIndex(([, e]) => e <= p); if (i < 0) i = 0; }
-      i = Math.max(0, Math.min(ws.length - 1, i));
-      ta.focus();
-      ta.setSelectionRange(ws[i][0], ws[i][1]);
-      show();
-    };
-    // A tap on a word in the field selects that whole word, ready to retype.
-    ta.addEventListener('mouseup', () => requestAnimationFrame(() => {
-      if (ta.selectionStart !== ta.selectionEnd) return show();
-      const p = ta.selectionStart;
-      const w = wordsOf(ta.value).find(([s, e]) => p >= s && p <= e);
-      if (w) ta.setSelectionRange(w[0], w[1]);
-      show();
-    }));
-    ta.addEventListener('input', show);
-    $('.js-prev', ph).onclick = () => step(-1);
-    $('.js-next', ph).onclick = () => step(1);
-    show();
-  }
 }
 
 /* ── 4: Add by hand ─────────────────────────── */
 function r4(v) {
   return ph => {
     ph._rows = ROWS.map(r => ({ ...r }));
-    ph._mode = 'ai';
-    ph._m = { kind: 'expense', cat: null, day: 'Today' };
-    draw4(ph, v);
+    const fab = v === 'pad' ? `<button class="fab js-add" aria-label="Add transaction">${ic('plus', 24)}</button>` : '';
+    ph.innerHTML = shell({ content: ledgerHTML(ph._rows), bar: dockIdle('cur', fab) });
+    $('.js-speak', ph).onclick = () => S.credits > 0 ? toast(ph, 'Voice works as today (not in this demo)') : creditsSheet(ph, v);
+    $('.js-kbd', ph).onclick = () => S.credits > 0 ? toast(ph, 'Typing works as today') : creditsSheet(ph, v);
+    $('.js-add', ph)?.addEventListener('click', () => padSheet(ph));
   };
-}
-function modeSwitchHTML(mode) {
-  return `<div class="modesw"><div class="segc js-mode"><button class="t-label" data-m="ai" aria-pressed="${mode === 'ai'}">${ic('sparkles', 14)} AI <span class="ms num">· ${S.credits} credits</span></button><button class="t-label" data-m="manual" aria-pressed="${mode === 'manual'}">${ic('pencil', 14)} By hand <span class="ms">· free</span></button></div></div>`;
-}
-function manualBarHTML(ph) {
-  const m = ph._m;
-  return `<div class="bar">${modeSwitchHTML('manual')}
-    <div class="mtray"><button class="chip sm t-label js-day">${ic('calendar', 14)} ${m.day}</button><span class="vsep"></span>${CATS[m.kind].map(c => `<button class="chip sm t-label js-cat${m.cat === c ? ' set' : ''}" data-c="${c}">${ic(CAT_ICON[c], 14)}${c}</button>`).join('')}</div>
-    <div class="dock"><button class="dslot js-kind ${m.kind}" aria-label="${m.kind === 'expense' ? 'Expense, tap for income' : 'Income, tap for expense'}">${ic(m.kind === 'expense' ? 'minus' : 'plus')}</button><div class="dinput amt"><span class="cur t-bodyl ink5">৳</span><input class="js-amt t-bodyl num" inputmode="decimal" placeholder="Amount" aria-label="Amount" value="${esc(m.amt ?? '')}"></div><button class="dslot save js-save" aria-label="Save">${ic('check')}</button></div>
-    <div class="dhint t-meta free">Free · no credits used</div></div>`;
-}
-function draw4(ph, v) {
-  const extra = v === 'A' || v === 'B' ? `<button class="fab js-add" aria-label="Add transaction by hand">${ic('plus', 24)}</button>` : v === 'C' ? modeSwitchHTML(ph._mode) : '';
-  const bar = v === 'C' && ph._mode === 'manual' ? manualBarHTML(ph) : dockIdle('cur', extra);
-  ph.innerHTML = shell({ content: ledgerHTML(ph._rows), bar });
-  wire4(ph, v);
 }
 function addRow(ph, row) {
   ph._rows.forEach(r => { r.isNew = false; });
-  const at = ph._rows.findIndex(r => r.day === row.day);
-  ph._rows.splice(at < 0 ? 0 : at, 0, { ...row, isNew: true });
+  ph._rows.unshift({ ...row, isNew: true });
+  ph._rows.sort((a, b) => b.date - a.date);
   const content = $('.content', ph);
   content.innerHTML = ledgerHTML(ph._rows);
-  toast(ph, `Saved ${row.kind === 'income' ? '+' : '−'}${money(row.amt)} · free`);
-}
-function openManual(ph, v) {
-  if (v === 'A') formSheet(ph);
-  if (v === 'B') padSheet(ph);
-  if (v === 'C') { ph._mode = 'manual'; draw4(ph, v); }
-}
-function wire4(ph, v) {
-  $('.js-speak', ph)?.addEventListener('click', () => S.credits > 0 ? toast(ph, 'Voice works as today (not in this demo)') : creditsSheet(ph, v));
-  $('.js-kbd', ph)?.addEventListener('click', () => S.credits > 0 ? toast(ph, 'Typing works as today (uses credits)') : creditsSheet(ph, v));
-  $('.js-add', ph)?.addEventListener('click', () => openManual(ph, v));
-  $$('.js-mode button', ph).forEach(b => b.onclick = () => {
-    if (ph._mode === b.dataset.m) return;
-    ph._mode = b.dataset.m;
-    draw4(ph, v);
-    $('.bar', ph).animate([{ opacity: .4, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: ms(380), easing: SPR.ind });
-  });
-  if (v !== 'C' || ph._mode !== 'manual') return;
-  const m = ph._m, amt = $('.js-amt', ph);
-  amt.oninput = () => { m.amt = amt.value; };
-  $('.js-kind', ph).onclick = () => { m.kind = m.kind === 'expense' ? 'income' : 'expense'; m.cat = null; draw4(ph, v); };
-  $('.js-day', ph).onclick = () => { m.day = m.day === 'Today' ? 'Yesterday' : 'Today'; draw4(ph, v); };
-  $$('.js-cat', ph).forEach(c => c.onclick = () => {
-    m.cat = c.dataset.c;
-    $$('.js-cat', ph).forEach(x => x.classList.toggle('set', x === c));
-  });
-  $('.js-save', ph).onclick = () => {
-    const n = parseFloat(amt.value.replace(/,/g, ''));
-    if (!(n > 0)) { shake($('.dinput', ph)); return amt.focus(); }
-    if (!m.cat) return shake($('.mtray', ph));
-    addRow(ph, { day: m.day, title: m.cat, cat: m.cat, kind: m.kind, amt: n });
-    amt.value = '';
-    m.amt = '';
-    m.cat = null;
-    $$('.js-cat', ph).forEach(x => x.classList.remove('set'));
-  };
+  const added = $('.lrow.new', content);
+  content.scrollTop = Math.max(0, added.offsetTop - 120);
+  toast(ph, `Saved ${row.kind === 'income' ? '+' : '−'}${money(row.amt)}`);
 }
 function creditsSheet(ph, v) {
   const o = overlay(ph, `<div class="handle"></div><div class="oc-hero">${ic('mic', 28)}</div>
@@ -850,150 +985,172 @@ function creditsSheet(ph, v) {
     <button class="btn primary block t-row js-get">Get credits</button>
     ${v === 'cur'
       ? '<button class="btn ghost block t-row js-close">Not now</button><p class="t-meta ink5 center" style="margin-top:8px">Adding transactions by hand is always free.</p>'
-      : `<button class="btn tonal block t-row js-hand">${ic('pencil', 16)} Add by hand · free</button><button class="btn ghost block t-row js-close">Not now</button>`}`);
+      : `<button class="btn tonal block t-row js-hand">${ic('pencil', 16)} Add by hand</button><button class="btn ghost block t-row js-close">Not now</button>`}`);
   $('.js-close', o.el).onclick = o.close;
   $('.js-get', o.el).onclick = () => toast(ph, 'Buy credits (not in this demo)');
-  $('.js-hand', o.el)?.addEventListener('click', () => { o.close(); setTimeout(() => openManual(ph, v), ms(180)); });
+  $('.js-hand', o.el)?.addEventListener('click', () => { o.close(); setTimeout(() => padSheet(ph), ms(180)); });
 }
-function catChips(kind, cat, cls = 'js-cat') {
-  return CATS[kind].map(c => `<button class="chip t-label ${cls}${cat === c ? ' set' : ''}" data-c="${c}">${ic(CAT_ICON[c], 16)}${c}</button>`).join('');
-}
-/* 4A: the edit form we already have (transaction-form-sheet.tsx), opened for a new row. */
-function formSheet(ph) {
-  const st = { kind: 'expense', cat: null, day: 'Today' };
-  const o = overlay(ph, `<div class="handle"></div>
-    <div class="sh-head"><h3 class="t-title">Add transaction</h3><span class="free t-meta">Free</span></div>
-    <div class="segc js-kind"><button class="t-label" data-k="expense" aria-pressed="true">Expense</button><button class="t-label" data-k="income" aria-pressed="false">Income</button></div>
-    <div class="fgrp"><label class="t-label">Amount</label><div class="fld js-f-amt"><input class="js-amt t-bodyl num" inputmode="decimal" placeholder="0"><span class="t-body ink5">BDT</span></div><p class="ferr t-meta" data-e="amt"></p></div>
-    <div class="fgrp"><label class="t-label">Title</label><div class="fld js-f-title"><input class="js-title t-bodyl" placeholder="What was this for?"></div><p class="ferr t-meta" data-e="title"></p></div>
-    <div class="fgrp"><label class="t-label">Category</label><button class="fld js-f-cat js-catbtn"><span class="ct ph t-bodyl">Select category</span>${ic('chevR', 18)}</button><div class="coll off js-catcoll"><div><div class="catchips">${catChips('expense', null)}</div></div></div><p class="ferr t-meta" data-e="cat"></p></div>
-    <div class="fgrp"><label class="t-label">Date</label><button class="fld js-day"><span class="ct t-bodyl num">${DAY_LABEL.Today}</span>${ic('chevR', 18)}</button></div>
-    <button class="btn primary block t-row js-save">Save</button>`);
-  const el = o.el;
-  const err = (k, msg) => { $(`[data-e="${k}"]`, el).textContent = msg; $(`.js-f-${k}`, el).classList.toggle('err', Boolean(msg)); };
-  const wireCats = () => $$('.js-cat', el).forEach(c => c.onclick = () => {
-    st.cat = c.dataset.c;
-    $$('.js-cat', el).forEach(x => x.classList.toggle('set', x === c));
-    const ct = $('.js-catbtn .ct', el);
-    ct.textContent = st.cat;
-    ct.classList.remove('ph');
-    err('cat', '');
-    $('.js-catcoll', el).classList.add('off');
-  });
-  $$('.js-kind button', el).forEach(b => b.onclick = () => {
-    st.kind = b.dataset.k;
-    st.cat = null;
-    $$('.js-kind button', el).forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('.catchips', el).innerHTML = catChips(st.kind, null);
-    const ct = $('.js-catbtn .ct', el);
-    ct.textContent = 'Select category';
-    ct.classList.add('ph');
-    wireCats();
-  });
-  wireCats();
-  $('.js-catbtn', el).onclick = () => $('.js-catcoll', el).classList.toggle('off');
-  $('.js-day', el).onclick = () => { st.day = st.day === 'Today' ? 'Yesterday' : 'Today'; $('.js-day .ct', el).textContent = DAY_LABEL[st.day]; };
-  $('.js-amt', el).oninput = () => err('amt', '');
-  $('.js-title', el).oninput = () => err('title', '');
-  $('.js-save', el).onclick = () => {
-    const n = parseFloat($('.js-amt', el).value.replace(/,/g, ''));
-    const title = $('.js-title', el).value.trim();
-    err('amt', n > 0 ? '' : 'Enter an amount');
-    err('title', title ? '' : 'Add a title');
-    err('cat', st.cat ? '' : 'Choose a category');
-    const bad = $('.fld.err', el);
-    if (bad) { shake(bad); return; }
-    o.close();
-    addRow(ph, { day: st.day, title, cat: st.cat, kind: st.kind, amt: n });
-  };
-  setTimeout(() => $('.js-amt', el).focus(), ms(300));
-}
-/* 4B: amount first, own number pad, category chips, Save. */
+const tileHTML = (name, set) => {
+  const [, icon, tone] = CAT[name];
+  return `<button class="ctile js-cat${set ? ' set' : ''}" data-c="${esc(name)}" style="--bg:var(--${tone}-bg);--fg:var(--${tone}-fg)" aria-pressed="${set}"><span class="cdot">${ic(icon, 20)}</span><span class="cname t-cap">${esc(name)}</span></button>`;
+};
+/* 4B: amount first, own number pad, grouped categories, Today / Yesterday / calendar, closable note. */
 function padSheet(ph) {
-  const st = { kind: 'expense', cat: null, day: 'Today', amt: '' };
+  const st = { kind: 'expense', cat: null, extra: null, date: TODAY, amt: '', note: '', noteOpen: false, zone: 'pad', calY: TODAY.getFullYear(), calM: TODAY.getMonth() };
   const o = overlay(ph, `<div class="handle"></div>
-    <div class="sh-head"><h3 class="t-title">Add transaction</h3><span class="free t-meta">Free</span></div>
     <div class="segc js-kind"><button class="t-label" data-k="expense" aria-pressed="true">Expense</button><button class="t-label" data-k="income" aria-pressed="false">Income</button></div>
     <div class="padamt js-amtbox"><span class="cur t-head">৳</span><span class="v zero t-display num js-amtv">0</span></div>
-    <div class="catchips js-cats" style="padding-top:0">${catChips('expense', null)}</div>
-    <div class="padrow"><button class="chip sm t-label js-day">${ic('calendar', 14)} Today</button><button class="chip sm t-label js-note">${ic('pencil', 14)} Add note</button></div>
-    <div class="coll off js-notecoll"><div><div class="fld" style="margin-bottom:4px"><input class="js-notein t-bodyl" placeholder="What was this for? (optional)"></div></div></div>
-    <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => `<button class="t-title num" data-k="${k}">${k === '⌫' ? ic('backspace', 20) : k}</button>`).join('')}</div>
+    <div class="notewrap js-note"></div>
+    <div class="secrow t-label"><span class="js-catlabel">Category</span></div>
+    <div class="cgrid js-grid"></div>
+    <div class="dsel js-dsel"></div>
+    <div class="zone js-zone"></div>
     <button class="btn primary block t-row js-save">Save</button>`);
-  const el = o.el, out = $('.js-amtv', el);
-  const show = () => {
-    const [i, d] = st.amt.split('.');
+  const el = o.el;
+  const grid = () => {
+    const names = FREQ[st.kind].slice(0, 7);
+    if (st.extra && !names.includes(st.extra)) names[6] = st.extra;
+    $('.js-grid', el).innerHTML = names.map(n => tileHTML(n, st.cat === n)).join('')
+      + `<button class="ctile all js-all" aria-label="All categories"><span class="cdot">${ic('grid', 20)}</span><span class="cname t-cap">All</span></button>`;
+    $('.js-catlabel', el).innerHTML = st.cat ? `Category · <b>${esc(st.cat)}</b>` : 'Category';
+  };
+  const dates = () => {
+    const other = !sameDay(st.date, TODAY) && !sameDay(st.date, daysAgo(1));
+    $('.js-dsel', el).innerHTML = `<button class="t-label" data-d="0" aria-pressed="${sameDay(st.date, TODAY)}">Today</button><button class="t-label" data-d="1" aria-pressed="${sameDay(st.date, daysAgo(1))}">Yesterday</button><button class="t-label js-cal" aria-pressed="${other}">${ic('calendar', 16)}<span>${other ? shortDate(st.date) : 'Pick date'}</span></button>`;
+  };
+  const note = (focus = false) => {
+    const w = $('.js-note', el);
+    if (st.noteOpen) {
+      w.innerHTML = `<div class="notefield"><input class="js-notein t-bodyl" placeholder="Note (optional)" value="${esc(st.note)}" aria-label="Note"><button class="nx js-noteclose" aria-label="Remove note">${ic('x', 16)}</button></div>`;
+      const inp = $('.js-notein', el);
+      inp.oninput = () => { st.note = inp.value; };
+      inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); };
+      // Leaving the field folds it into a chip; an empty note just closes.
+      inp.onblur = () => { if (!st.noteOpen) return; st.noteOpen = false; st.note = st.note.trim(); note(); };
+      if (focus) inp.focus();
+    } else if (st.note) {
+      w.innerHTML = `<span class="notechip filled t-label"><button class="nt js-noteedit">${ic('pencil', 14)}<span>${esc(st.note)}</span></button><button class="nx js-noteclose" aria-label="Remove note">${ic('x', 14)}</button></span>`;
+    } else {
+      w.innerHTML = `<button class="notechip t-label js-noteedit">${ic('plus', 16)} Add note</button>`;
+    }
+  };
+  // × must not blur the field first, or the field would fold before the tap lands.
+  $('.js-note', el).addEventListener('mousedown', e => { if (e.target.closest('.js-noteclose')) e.preventDefault(); });
+  const zone = () => {
+    const z = $('.js-zone', el);
+    if (st.zone === 'pad') {
+      z.innerHTML = `<div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', '⌫'].map(k => `<button class="t-title num" data-k="${k}" aria-label="${k === '⌫' ? 'Delete' : k}">${k === '⌫' ? ic('backspace', 20) : k}</button>`).join('')}</div>`;
+    } else if (st.zone === 'cats') {
+      z.innerHTML = `<div class="zhead"><span class="zt t-row">All categories</span><button class="zbtn t-label js-zback">Done</button></div>
+        <div class="allcats">${CATS[st.kind].map(g => `<div class="grp t-meta">${g.g}</div><div class="cgrid">${g.items.map(([n]) => tileHTML(n, st.cat === n)).join('')}</div>`).join('')}</div>`;
+    } else {
+      const first = new Date(st.calY, st.calM, 1).getDay(), count = new Date(st.calY, st.calM + 1, 0).getDate();
+      const atNow = st.calY === TODAY.getFullYear() && st.calM === TODAY.getMonth();
+      const cells = Array.from({ length: first }, () => '<span></span>').join('') + Array.from({ length: count }, (_, i) => {
+        const d = new Date(st.calY, st.calM, i + 1);
+        return `<button class="t-label num${sameDay(d, TODAY) ? ' today' : ''}" data-day="${i + 1}" aria-pressed="${sameDay(d, st.date)}"${d > TODAY ? ' disabled' : ''}>${i + 1}</button>`;
+      }).join('');
+      z.innerHTML = `<div class="zhead"><button class="zbtn ic js-mprev" aria-label="Previous month">${ic('chevL', 18)}</button><span class="zt c t-row">${MONTHS[st.calM]} ${st.calY}</span><button class="zbtn ic js-mnext" aria-label="Next month"${atNow ? ' disabled' : ''}>${ic('chevR', 18)}</button><button class="zbtn t-label js-zback">Cancel</button></div>
+        <div class="cal">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="wd t-meta">${d}</span>`).join('')}${cells}</div>`;
+    }
+  };
+  const setZone = z => { st.zone = z; zone(); enter($('.js-zone', el).firstElementChild); };
+  const showAmt = () => {
+    const out = $('.js-amtv', el), [i, d] = st.amt.split('.');
     out.textContent = st.amt ? Number(i || 0).toLocaleString('en-US') + (d !== undefined ? '.' + d : '') : '0';
     out.classList.toggle('zero', !st.amt);
     const n = parseFloat(st.amt);
     $('.js-save', el).textContent = n > 0 ? `Save ${money(n)}` : 'Save';
   };
-  $$('.keypad button', el).forEach(b => b.onclick = () => {
-    const k = b.dataset.k;
-    if (k === '⌫') st.amt = st.amt.slice(0, -1);
-    else if (k === '.') { if (!st.amt.includes('.')) st.amt = (st.amt || '0') + '.'; }
-    else if (!/\.\d\d$/.test(st.amt) && st.amt.replace('.', '').length < 9) st.amt = st.amt === '0' ? k : st.amt + k;
-    show();
+  el.addEventListener('click', e => {
+    const t = e.target;
+    const kind = t.closest('.js-kind button');
+    if (kind) {
+      st.kind = kind.dataset.k;
+      st.cat = null;
+      st.extra = null;
+      $$('.js-kind button', el).forEach(x => x.setAttribute('aria-pressed', x === kind));
+      grid();
+      if (st.zone === 'cats') zone();
+      return;
+    }
+    const key = t.closest('.keypad button');
+    if (key) {
+      const k = key.dataset.k;
+      if (k === '⌫') st.amt = st.amt.slice(0, -1);
+      else if (k === '.') { if (!st.amt.includes('.')) st.amt = (st.amt || '0') + '.'; }
+      else if (!/\.\d\d$/.test(st.amt) && st.amt.replace('.', '').length < 9) st.amt = st.amt === '0' ? k : st.amt + k;
+      return showAmt();
+    }
+    const cat = t.closest('.js-cat');
+    if (cat) {
+      st.cat = cat.dataset.c;
+      if (!FREQ[st.kind].slice(0, 6).includes(st.cat)) st.extra = st.cat;
+      grid();
+      if (st.zone === 'cats') setZone('pad');
+      return;
+    }
+    if (t.closest('.js-all')) return setZone(st.zone === 'cats' ? 'pad' : 'cats');
+    if (t.closest('.js-zback')) return setZone('pad');
+    const day = t.closest('.js-dsel [data-d]');
+    if (day) { st.date = daysAgo(+day.dataset.d); dates(); if (st.zone === 'cal') setZone('pad'); return; }
+    if (t.closest('.js-cal')) { st.calY = st.date.getFullYear(); st.calM = st.date.getMonth(); return setZone(st.zone === 'cal' ? 'pad' : 'cal'); }
+    if (t.closest('.js-mprev') || t.closest('.js-mnext')) {
+      const m = new Date(st.calY, st.calM + (t.closest('.js-mprev') ? -1 : 1), 1);
+      st.calY = m.getFullYear();
+      st.calM = m.getMonth();
+      return zone();
+    }
+    const d = t.closest('.cal [data-day]');
+    if (d) { st.date = new Date(st.calY, st.calM, +d.dataset.day); dates(); return setZone('pad'); }
+    if (t.closest('.js-noteclose')) { st.note = ''; st.noteOpen = false; return note(); }
+    if (t.closest('.js-noteedit')) { st.noteOpen = true; return note(true); }
+    if (t.closest('.js-save')) {
+      const n = parseFloat(st.amt);
+      if (!(n > 0)) return shake($('.js-amtbox', el));
+      if (!st.cat) return shake($('.js-grid', el));
+      o.close();
+      addRow(ph, { date: st.date, title: st.note.trim() || st.cat, cat: st.cat, kind: st.kind, amt: n });
+    }
   });
-  const wireCats = () => $$('.js-cat', el).forEach(c => c.onclick = () => {
-    st.cat = c.dataset.c;
-    $$('.js-cat', el).forEach(x => x.classList.toggle('set', x === c));
-  });
-  wireCats();
-  $$('.js-kind button', el).forEach(b => b.onclick = () => {
-    st.kind = b.dataset.k;
-    st.cat = null;
-    $$('.js-kind button', el).forEach(x => x.setAttribute('aria-pressed', x === b));
-    $('.js-cats', el).innerHTML = catChips(st.kind, null);
-    wireCats();
-  });
-  $('.js-day', el).onclick = e => { st.day = st.day === 'Today' ? 'Yesterday' : 'Today'; e.currentTarget.innerHTML = `${ic('calendar', 14)} ${st.day}`; };
-  $('.js-note', el).onclick = () => { $('.js-notecoll', el).classList.remove('off'); $('.js-notein', el).focus(); };
-  $('.js-save', el).onclick = () => {
-    const n = parseFloat(st.amt);
-    if (!(n > 0)) return shake($('.js-amtbox', el));
-    if (!st.cat) return shake($('.js-cats', el));
-    o.close();
-    addRow(ph, { day: st.day, title: $('.js-notein', el).value.trim() || st.cat, cat: st.cat, kind: st.kind, amt: n });
-  };
+  grid();
+  dates();
+  note();
+  zone();
 }
 
 /* ── Columns ─────────────────────────── */
 const SECTIONS = {
   1: [
-    { name: 'Current', tag: 'Now', render: r1('cur'), try: ' ', why: ['Label and rotating example share the blue pill.', 'When the pill is narrow (small phone or large text), the label shrinks and “Tap to speak” wraps to two lines.'] },
-    { name: 'A · Label first', tag: 'A', render: r1('A'), try: ' ', why: ['“Tap to speak” never wraps and never shrinks.', 'The example shows only when it has 56 dp or more. Otherwise it hides.', 'RN: <code>numberOfLines={1}</code> on the label + measure the pill with onLayout.'] },
-    { name: 'B · Shorter label', tag: 'B', render: r1('B'), try: ' ', why: ['When space is tight, the label becomes “Speak” so the example can stay.', 'Only on very small pills does the example hide.', 'Keeps the teaching example on more phones.'] },
-    { name: 'C · One line, taking turns', tag: 'C', render: r1('C'), try: ' ', why: ['Label and examples take turns in one line: “Tap to speak” → “Spent 250 on lunch” → back.', 'One Text with <code>numberOfLines={1}</code>: it cannot wrap at any width. Long examples end with …', 'Wide phones show more of each example.'] },
+    { name: 'Current', tag: 'Now', render: r1('cur'), try: true, why: ['Label and rotating example share the blue pill.', 'When the pill is narrow, the label shrinks and “Tap to speak” wraps to two lines.'] },
+    { name: 'Label first', tag: 'Approved', render: r1('A'), try: true, why: ['“Tap to speak” never wraps and never shrinks.', 'The example shows only when it has 56 dp or more. Otherwise it hides.', 'RN: <code>numberOfLines={1}</code> on the label + measure the pill with onLayout. The text shrinks only when the label alone cannot fit (300 dp at 130%).'] },
   ],
   2: [
-    { name: 'Current', tag: 'Now', render: r2('cur'), why: ['The empty field says only “Type a transaction”.', 'A new user does not know the format, or that questions work too.'] },
-    { name: 'A · Live examples', tag: 'A', render: r2('A'), why: ['The empty field shows a real example that changes every 3 s.', 'One short line under it: “what + amount”.', 'Smallest change. Only for new users (try User: Returning).'] },
-    { name: 'B · Starters', tag: 'B', render: r2('B'), why: ['Chips over the field: Spent, Got paid, Lent, Borrowed, Ask.', 'A chip writes the start and shows the rest in grey. Tap the grey text to use it, or type your own.', 'Chips leave once you type.'] },
-    { name: 'C · Show the parts', tag: 'C', render: r2('C'), why: ['A small card shows the parts of a good note: what, amount, when (optional).', 'Each part turns green as you type it, so you know when it is enough.', 'Checks run on the phone, free. The AI still does the real reading. Try “lunch 250 yesterday” or a question.'] },
+    { id: '2base', name: 'Starters', tag: 'Approved', render: r2('base'), why: ['Chips over the field: Spent, Got paid, Lent, Borrowed, Ask. A chip writes the start and shows the rest in grey; tap the grey text to use it.', '× hides them, with Undo. Shown to every user until hidden.', 'Linked to the Settings phone.'] },
+    { id: '2set', name: 'Settings switch', tag: 'New', render: r2set, why: ['Settings › Assistant › Starter ideas turns the chips on or off.', 'On by default. Hiding with × turns this off, and the row lights up here.'] },
+    { name: 'A · Fill the sentence', tag: 'A', render: r2('A'), why: ['A starter opens the approved sentence card above the field: “Spent [how much?] on [what for?] today”.', 'The field fills one blank at a time; Enter or › moves on. Tap any blank to change it.', 'Send when Ready. The AI gets a complete sentence, so fewer follow-up questions.'] },
+    { name: 'B · Preview the result', tag: 'B', render: r2('B'), why: ['Starters work as approved. Above the field, a small card shows what you will get: an expense row, a loan card or a chart.', 'It changes as you type. Faded while the grey example is showing.', 'Built on the phone from your words; the assistant makes the real card.'] },
+    { name: 'C · Starters as mini cards', tag: 'C', render: r2('C'), why: ['Each starter is a small copy of the card it makes: a red expense row, a green salary row, a loan, a chart.', 'Tap works like the approved chips (text + grey rest).', 'Teaches what the assistant can make before the first message.'] },
   ],
   3: [
-    { name: 'Current', tag: 'Bug', render: r3('cur'), why: ['“Tap to edit” opens centred text with the caret at the end.', 'Tapping a word does not move the caret, so 405 cannot be fixed without deleting back to it.'] },
-    { name: 'A · Caret where you tap', tag: 'A', render: r3('A'), why: ['Tap the wrong word in the live text. Editing opens with the caret at that spot.', 'Text sits left-aligned in a field, so it looks editable and the caret moves normally.'] },
-    { name: 'B · Replace a word', tag: 'B', render: r3('B'), why: ['Tap a word: it opens selected. Type to replace it.', '‹ › over the keyboard jumps to the previous or next word. No dragging a tiny caret.', 'Fits how voice goes wrong: one misheard word.'] },
-    { name: 'C · Edit in the type field', tag: 'C', render: r3('C'), why: ['Editing moves your words into the normal type field, with the caret where you tapped.', 'One place to edit text in the whole app; the voice panel closes.', 'Lose: “add more” voice from this state.'] },
+    { name: 'Current', tag: 'Bug', render: r3('cur'), why: ['“Tap to edit” opens the text with the caret at the end.', 'Tapping a word does not move the caret, so 405 cannot be fixed without deleting back to it.'] },
+    { name: 'Same look, caret fixed', tag: 'Approved', render: r3('fix'), why: ['Nothing changes visually.', 'Tap a word in the live text: editing opens with the caret at that spot.', 'While editing, a tap anywhere moves the caret. Long-press selects as normal.'] },
   ],
   4: [
-    { name: 'Current', tag: 'Now', render: r4('cur'), why: ['No way to add a transaction without AI.', 'With 0 credits, the sheet says “Adding by hand is always free” but gives no way to do it.'] },
-    { name: 'A · + button, full form', tag: 'A', render: r4('A'), why: ['A + button over the dock opens the form we already use to edit rows, with a Free tag.', 'Out of credits: “Add by hand · free” opens it.', 'Least new code.'] },
-    { name: 'B · + button, number pad', tag: 'B', render: r4('B'), why: ['Same + button. The sheet opens on the amount, with its own number pad.', 'Tap a category, Save: 3 taps for a usual expense. Date and note are optional chips.', 'Title = note, or the category name.'] },
-    { name: 'C · AI / By hand switch', tag: 'C', render: r4('C'), why: ['A switch over the dock: AI (credits) or By hand (free). The choice stays.', 'By hand turns the dock into ± · amount · category · Save. No sheet.', 'Shows the cost of each path every day.'] },
+    { name: 'Current', tag: 'Now', render: r4('cur'), why: ['No way to add a transaction without AI.', 'With 0 credits, the sheet points to adding by hand but gives no way to do it. That line is removed in the new design.'] },
+    { name: '+ button, number pad · round 2', tag: 'B', render: r4('pad'), why: ['Categories: 7 most-used + All. All shows every category in groups (Daily, Getting around, Home, Health, Lifestyle, Payments). Each group has its own colour.', 'Date: Today, Yesterday, or the calendar for any past day.', 'Note: “Add note” opens a field with ×. When you leave the field, the note becomes a chip with ×.'] },
   ],
 };
 
 function build() {
   for (const [k, cols] of Object.entries(SECTIONS)) {
     const strip = $(`#s${k} .strip`);
-    strip.innerHTML = cols.map(c => `<div class="col"><div class="col-head"><h2>${c.name} <span class="tag ${c.tag === 'Now' ? '' : c.tag === 'Bug' ? 'bug' : 'new'}">${c.tag}</span></h2><button class="replay">Replay</button></div><ul class="why">${c.why.map(w => `<li>${w}</li>`).join('')}</ul><div class="phone"><div class="screen"></div></div>${c.try ? '<p class="try"></p>' : ''}</div>`).join('');
+    strip.innerHTML = cols.map(c => `<div class="col"><div class="col-head"><h2>${c.name} <span class="tag ${{ Now: '', Bug: 'bug', Approved: 'ok' }[c.tag] ?? 'new'}">${c.tag}</span></h2><button class="replay">Replay</button></div><ul class="why">${c.why.map(w => `<li>${w}</li>`).join('')}</ul><div class="phone"><div class="screen"></div></div>${c.try ? '<p class="try"></p>' : ''}</div>`).join('');
     $$('.col', strip).forEach((colEl, i) => {
-      const ph = $('.screen', colEl);
-      cols[i].render(ph);
-      $('.replay', colEl).onclick = () => cols[i].render(ph);
+      const ph = $('.screen', colEl), c = cols[i];
+      if (c.id) REG[c.id] = { ph, render: c.render };
+      c.render(ph);
+      $('.replay', colEl).onclick = () => c.render(ph);
     });
   }
   requestAnimationFrame(fit1);
@@ -1011,9 +1168,8 @@ toggle('theme', v => { root.dataset.theme = v; });
 toggle('pw', v => { S.pw = +v; root.style.setProperty('--pw', v); build(); });
 toggle('fs', v => { S.fs = +v; root.style.setProperty('--fs', v); build(); });
 toggle('slow', v => { S.slow = +v; root.style.setProperty('--slow', v); startRotation(); });
-toggle('user', v => { S.user = v; build(); });
 toggle('credits', v => { S.credits = +v; build(); });
-$('#resetAll').onclick = build;
+$('#resetAll').onclick = () => { S.starters = true; build(); };
 function showTab(n) {
   $$('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === n));
   $$('section[role="tabpanel"]').forEach(s => { s.hidden = s.id !== `s${n}`; });
@@ -1022,7 +1178,7 @@ function showTab(n) {
 }
 $$('.tab').forEach(t => t.onclick = () => showTab(t.dataset.tab));
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) S.slow = 0;
-// Controls can be preset from the URL, e.g. ledger-entry.html?pw=320&fs=1.3#1
+// Controls can be preset from the URL when opened as a file, e.g. ledger-entry.html?pw=320&fs=1.3#1
 new URLSearchParams(location.search).forEach((v, k) => $(`#${k} button[data-v="${v}"]`)?.click());
 build();
 showTab(/^#[1-4]$/.test(location.hash) ? location.hash.slice(1) : '1');
